@@ -303,7 +303,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.5';
+const STORE_VER = '3.8.6';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -485,12 +485,12 @@ function bindX(el){
 
 const RES_PAGE = 30;
 const RES = { local: [], localShown: RES_PAGE, sfda: [], sfdaShown: RES_PAGE, cosm: [], cosmShown: RES_PAGE };
-function prodRow(p){
+function prodRow(p, otc){
   const q = cart[p.id] || 0, k = 'p:' + p.id;
   const act = !inStock(k) ? (STOCK[k] === undefined ? OOS : '')
     : q === 0 ? `<button type="button" class="btn btn-add" data-add="${p.id}">أضف</button>`
     : `<div class="stepper"><button type="button" class="step" data-inc="${p.id}">+</button><span class="qty">${q}</span><button type="button" class="step" data-dec="${p.id}">−</button></div>`;
-  return `<li class="drug"><div class="cmain"><div class="tt">${p.title}</div>${p.detail ? `<div class="dt">${p.detail}</div>` : ''}</div>${stkBadge(k)}<span class="price">${p.price || ''}</span>${p.was ? `<span class="was">${p.was}</span>` : ''}${act}</li>`;
+  return `<li class="drug"><div class="cmain"><div class="tt">${p.title}</div>${p.detail ? `<div class="dt">${p.detail}</div>` : ''}</div>${otc ? '<span class="otc">بدون وصفة</span>' : ''}${stkBadge(k)}<span class="price">${p.price || ''}</span>${p.was ? `<span class="was">${p.was}</span>` : ''}${act}</li>`;
 }
 function renderLocalDrugs(){
   const items = RES.local.slice(0, RES.localShown);
@@ -919,8 +919,7 @@ async function renderMoreCat(id){
   rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   $('moreBody').innerHTML = head +
     `<p class="caption">${cat.sub}. المصنف رسميًا «بدون وصفة» فقط — أسعار الهيئة المعروضة رسمية استرشادية.</p>` +
-    (tiles.length ? `<h3 class="msub">من منتجات الصيدلية</h3><div class="grid">${tiles.map(tile).join('')}</div>` : '') +
-    (rows.length ? `<h3 class="msub">من سجل هيئة الغذاء والدواء (${rows.length.toLocaleString('ar-SA')} صنفًا)</h3><ul class="drugs">${rows.map(sfdaRow).join('')}</ul>` : '') +
+    ((tiles.length || rows.length) ? `<h3 class="msub">بدون وصفة طبقًا لسجلات الغذاء والدواء</h3><ul class="drugs">${tiles.map(p => prodRow(p, true)).join('')}${rows.map(sfdaRow).join('')}</ul>` : '') +
     (!tiles.length && !rows.length ? '<p class="caption">لا أصناف مطابقة حاليًا.</p>' : '');
   bindTiles();
   bindX($('moreBody'));
