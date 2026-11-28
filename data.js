@@ -258,6 +258,17 @@ const DATA = {
    "was": "",
    "photo": "img/ph-generic.png",
    "bc": ""
+  },
+  {
+   "id": "pmx0gzwzz",
+   "cat": "meds",
+   "title": "بانادول إكسترا 24 قرص",
+   "src": "owner",
+   "detail": "باراسيتامول + كافيين · 500 مج + 65 مج · أقراص",
+   "price": "8.00 ر.س",
+   "was": "",
+   "photo": "img/ph-generic.png",
+   "bc": ""
   }
  ],
  "drugs": [
@@ -399,8 +410,14 @@ const DATA = {
   "showSeed": true,
   "showStock": true,
   "stockMode": false,
-  "stock": {},
-  "stockLabels": {},
+  "stock": {
+   "p:pmx0gibtu": 5,
+   "p:pmx0gzwzz": ""
+  },
+  "stockLabels": {
+   "p:pmx0gibtu": "PANADOL SOLUBLE 500MG TAB",
+   "p:pmx0gzwzz": "بانادول إكسترا 24 قرص"
+  },
   "audit": [
    {
     "at": "2026-11-28T13:10:52.985Z",
@@ -457,6 +474,46 @@ const DATA = {
     "id": "p:pmx0gibtu",
     "label": "PANADOL SOLUBLE 500MG TAB",
     "b": 5,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T13:52:50.258Z",
+    "act": "stock-on",
+    "id": "p:pmx0gibtu",
+    "label": "PANADOL SOLUBLE 500MG TAB",
+    "b": null,
+    "a": 5
+   },
+   {
+    "at": "2026-11-28T13:52:56.784Z",
+    "act": "add",
+    "id": "pmx0gzwzz",
+    "label": "بانادول إكسترا 24 قرص",
+    "b": null,
+    "a": "8.00 ر.س"
+   },
+   {
+    "at": "2026-11-28T13:52:56.808Z",
+    "act": "stock-on",
+    "id": "p:pmx0gzwzz",
+    "label": "بانادول إكسترا 24 قرص",
+    "b": null,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T13:54:08.259Z",
+    "act": "stock-on",
+    "id": "l:d01",
+    "label": "بانادول إكسترا 24 قرص",
+    "b": null,
+    "a": 20
+   },
+   {
+    "at": "2026-11-28T13:54:12.257Z",
+    "act": "stock-off",
+    "id": "l:d01",
+    "label": "بانادول إكسترا 24 قرص",
+    "b": 20,
     "a": null
    }
   ]
