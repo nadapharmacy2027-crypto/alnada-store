@@ -409,7 +409,7 @@ const DATA = {
   "fullCatalog": true,
   "showSeed": true,
   "showStock": true,
-  "stockMode": true,
+  "stockMode": false,
   "stock": {
    "p:pmx0gzwzz": ""
   },
@@ -525,6 +525,14 @@ const DATA = {
    {
     "at": "2026-11-28T14:25:16.073Z",
     "act": "mode-on",
+    "id": "",
+    "label": "وضع «كل شيء غير متوفر»",
+    "b": null,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T15:00:24.001Z",
+    "act": "mode-off",
     "id": "",
     "label": "وضع «كل شيء غير متوفر»",
     "b": null,
