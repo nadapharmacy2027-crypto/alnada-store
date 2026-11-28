@@ -258,7 +258,9 @@ var GROUPS = [
 ['painkiller','مسكن','مسكنات'],
 ['diarrhea','اسهال'],
 ['constipation','امساك'],
-['vitamins','فيتامينات']
+['vitamins','فيتامينات'],
+['moisturizing','ترطيب','مرطب'],
+['cleanser','غسول','منظف']
 ];
 
 // فهرس: المصطلح الموحد -> مجموعة مرادفاته الموحدة + الترميز الصوتي للعربية
@@ -383,7 +385,93 @@ function scoreRecord(prep, rawQuery) {
   return total;
 }
 
+// مفتاح مطابقة الصنف الواحد عبر المصادر (منتجات المتجر/دليل الأدوية/سجل الهيئة/التجميل):
+// اسم متعارف عليه (عربي/إنجليزي عبر جدول المرادفات) + التركيز + الشكل الصيدلاني — لدمج البطاقات المكررة
+var FORM_CANON = [
+  [/^(tab|tabs|tablet|tablets|caplet|caplets|f\/c|f\.c|fc|film|coated|film-coated|حبوب|قرص|اقراص)$/, 'tab'],
+  [/^(cap|caps|capsule|capsules|كبسوله|كبسولات)$/, 'cap'],
+  [/^(syr|syrup|susp|suspension|شراب|معلق)$/, 'syrup'],
+  [/^(cream|كريم)$/, 'cream'],
+  [/^(ointment|مرهم)$/, 'ointment'],
+  [/^(gel|جل)$/, 'gel'],
+  [/^(lotion|لوشن)$/, 'lotion'],
+  [/^(shampoo|شامبو)$/, 'shampoo'],
+  [/^(spray|بخاخ)$/, 'spray'],
+  [/^(drop|drops|نقط|قطره)$/, 'drops'],
+  [/^(sachet|sachets|اكياس|كيس)$/, 'sachet'],
+  [/^(eff|effervescent|فوار)$/, 'eff'],
+  [/^(patch|patches|لاصقه|لصقه)$/, 'patch'],
+  [/^(supp|suppository|لبوس|تحاميل)$/, 'supp'],
+  [/^(amp|ampoule|ampoules|امبول|امبوله|حقن|inj|injection|vial|فيال|infusion)$/, 'inj'],
+  [/^(soap|صابون)$/, 'soap'],
+  [/^(serum|سيروم)$/, 'serum'],
+  [/^(powder|بودره|بودر)$/, 'powder']
+];
+var FILLER_TOKS = { adult:1, adults:1, kids:1, children:1, baby:1, men:1, women:1, original:1, and:1, '&':1, بالغين:1, للبالغين:1, اطفال:1, للاطفال:1, اصلي:1, اند:1 };
+var UNIT_TOKS = { mg:1, mcg:1, ml:1, g:1, iu:1, 'ملجم':1, 'مليجرام':1, 'مج':1, 'مجم':1, 'مكجم':1, 'ميكروجرام':1, 'جم':1, 'غم':1, 'مل':1, '%':1 };
+var UNIT_MAP = { mg: 'mg', mcg: 'mcg', ml: 'ml', g: 'g', iu: 'iu', 'ملجم': 'mg', 'مليجرام': 'mg', 'مج': 'mg', 'مجم': 'mg', 'مكجم': 'mcg', 'ميكروجرام': 'mcg', 'جم': 'g', 'غم': 'g', 'مل': 'ml' };
+// كلمات إنجليزية شائعة تُكتب صوتيًا بالعربية: توحَّد بعد الترميز الصوتي حتى تلتقي مع نظيرتها اللاتينية
+var MOD_CANON = { nait: 'night', akstra: 'extra', ekstra: 'extra', kold: 'cold', plas: 'plus', bles: 'plus', fort: 'forte', maks: 'max', adfans: 'advance', komblit: 'complete', soliobl: 'soluble', flo: 'flu', aktif: 'active', aktib: 'active', jionior: 'junior', soblimaal: 'sublingual' };
+function canonKey(title) {
+  var n = norm(title);
+  if (!n) return '';
+  var toks = n.split(' ').filter(Boolean);
+  var strength = '', kept = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (!strength) {
+      var m = t.match(/^(\d+(?:\.\d+)?)(mg|mcg|ml|g|iu)$/);
+      if (m) { strength = m[1] + m[2]; continue; }
+      if (/^\d+(?:\.\d+)?$/.test(t) && i + 1 < toks.length && UNIT_MAP[toks[i + 1]]) { strength = t + UNIT_MAP[toks[i + 1]]; i++; continue; }
+      if (/^\d{2,4}$/.test(t) && +t >= 50) { strength = t; continue; }
+    }
+    kept.push(t);
+  }
+  var form = '', nameToks = [];
+  for (var j = 0; j < kept.length; j++) {
+    var tk = kept[j];
+    var lat = hasArabic(tk) ? ar2lat(tk) : tk;
+    var fhit = '';
+    for (var f = 0; f < FORM_CANON.length; f++) {
+      if (FORM_CANON[f][0].test(tk) || FORM_CANON[f][0].test(lat)) { fhit = FORM_CANON[f][1]; break; }
+    }
+    if (fhit) { if (!form) form = fhit; continue; }
+    if (UNIT_TOKS[tk] || /^\d+(?:\.\d+)?$/.test(tk) || FILLER_TOKS[tk] || FILLER_TOKS[lat]) continue;
+    nameToks.push(tk);
+  }
+  var out = [];
+  for (var k = 0; k < nameToks.length; k++) {
+    var t1 = nameToks[k], l1 = hasArabic(t1) ? ar2lat(t1) : t1;
+    l1 = MOD_CANON[l1] || l1;
+    if (k + 1 < nameToks.length) {
+      var t2 = nameToks[k + 1], l2 = hasArabic(t2) ? ar2lat(t2) : t2;
+      l2 = MOD_CANON[l2] || l2;
+      var bg = ALIAS[t1 + ' ' + t2] || ALIAS[l1 + ' ' + l2] || ALIAS[l1 + ' ' + t2] || ALIAS[t1 + ' ' + l2];
+      if (bg) { bg[0].split(' ').forEach(function (x) { out.push(x); }); k++; continue; }
+    }
+    var g = ALIAS[t1] || ALIAS[l1];
+    out.push(g ? g[0] : l1);
+  }
+  out.sort();
+  return out.join(' ') + '|' + strength + '|' + form;
+}
+// مطابقة مرنة: الاسم يجب أن يتطابق، والتركيز/الشكل يتطابقان إن وُجدا في الطرفين (غيابهما في أحدهما لا يمنع الدمج)
+function sameItem(k1, k2) {
+  if (!k1 || !k2) return false;
+  if (k1 === k2) return true;
+  var a = k1.split('|'), b = k2.split('|');
+  if (a[0] !== b[0]) return false;
+  if (a[1] && b[1] && a[1] !== b[1]) {
+    var na = a[1].match(/^\d+(?:\.\d+)?/), nb = b[1].match(/^\d+(?:\.\d+)?/);
+    var ua = a[1].replace(/^[\d.]+/, ''), ub = b[1].replace(/^[\d.]+/, '');
+    if (!na || !nb || na[0] !== nb[0] || (ua && ub && ua !== ub)) return false;
+  }
+  if (a[2] && b[2] && a[2] !== b[2]) return false;
+  return true;
+}
+
 root.SEARCHX = {
+  canonKey: canonKey, sameItem: sameItem,
   norm: norm, ar2lat: ar2lat, hasArabic: hasArabic,
   tokenVariants: tokenVariants, prepFields: prepFields, scoreRecord: scoreRecord,
   firstLetters: function (rawQuery) {

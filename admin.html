@@ -129,7 +129,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.3</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.4</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -459,8 +459,8 @@ function renderRows() {
   const smNow = stockMap();
   $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
-    const sk = 'p:' + p.id, son = smNow[sk] !== undefined;
-    const sqty = son && smNow[sk] !== '' && smNow[sk] != null ? String(smNow[sk]) : '';
+    const sk = 'p:' + p.id, pav = effAvail([sk]);
+    const sqty = smNow[sk] !== undefined && smNow[sk] !== '' && smNow[sk] != null ? String(smNow[sk]) : '';
     return `<div class="pcard${p.was ? ' offer' : ''}${p.hide ? ' hidrow' : ''}">
       <div class="pcard-top">
         <img class="pimg-lg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';">
@@ -478,8 +478,9 @@ function renderRows() {
       </div>
       <div class="prowstk">
         <label class="fld">العدد بالمخزون<input class="input" dir="ltr" inputmode="decimal" data-pqty="${p.id}" placeholder="اختياري" value="${esc(sqty)}"></label>
-        <button class="btn ${son ? 'btn-danger' : 'btn-main'}" data-pstk="${p.id}" type="button">${son ? 'إيقاف التوفر' : 'متوفر'}</button>
+        <button class="btn ${pav ? 'btn-danger' : 'btn-main'}" data-pstk="${p.id}" type="button">${pav ? 'إيقاف التوفر' : 'إتاحة للعميل'}</button>
       </div>
+      <div class="dt" style="margin-top:-4px">${pav ? '<span style="color:var(--green,#1C9D75);font-weight:600">متاح للعميل الآن</span>' : '<span style="color:var(--red);font-weight:600">غير متاح للعميل الآن</span>'}${smNow[sk] === undefined && !DATA.settings.stockMode ? ' (تلقائيًا — لا إدخال يدوي)' : ''}</div>
       <div class="pcard-act">
         <button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button>
         <button class="btn" data-hide="${i}" type="button">${p.hide ? 'إظهار' : 'إخفاء'}</button>
@@ -529,19 +530,24 @@ function renderRows() {
     const m = stockMap();
     const p = DATA.products.find(x => x.id === b.dataset.pstk);
     const lab = p ? p.title : key;
-    if (m[key] !== undefined) {
-      const prev = m[key];
-      delete m[key]; delete DATA.settings.stockLabels[key];
-      audit('stock-off', key, lab, prev === '' ? null : prev, null);
+    const prev = m[key];
+    if (effAvail([key])) {
+      m[key] = '0'; DATA.settings.stockLabels[key] = lab;
+      audit('stock-off', key, lab, (prev === '' || prev === undefined) ? null : prev, 0);
+      status(`أُوقف توفر «${lab}» — سيظهر للعميل بشارة «غير متوفر». اضغط «حفظ ونشر».`, 'ok');
     } else {
       const qin = $('rows').querySelector('[data-pqty="' + b.dataset.pstk + '"]');
       const qv = qin ? fmtNum(qin.value) : null;
-      m[key] = qv !== null ? qv : '';
-      DATA.settings.stockLabels[key] = lab;
-      audit('stock-on', key, lab, null, qv);
+      m[key] = qv !== null ? qv : ''; DATA.settings.stockLabels[key] = lab;
+      audit('stock-on', key, lab, (prev === '' || prev === undefined) ? null : prev, qv);
+      status(`أُتيح «${lab}» للعميل${qv !== null ? ' بعدد ' + qv : ''}. اضغط «حفظ ونشر».`, 'ok');
     }
     renderRows(); renderStkMine();
-    status(m[key] !== undefined ? 'أُضيف للمتوفر. اضغط «حفظ ونشر».' : 'أُزيل من المتوفر. اضغط «حفظ ونشر».', 'ok');
+  });
+  $('rows').querySelectorAll('[data-pqty]').forEach(inp => inp.onchange = () => {
+    const key = 'p:' + inp.dataset.pqty;
+    const m = stockMap();
+    if (m[key] !== undefined) { const qv = fmtNum(inp.value); m[key] = qv !== null ? qv : ''; markDirty(); }
   });
   $('rows').querySelectorAll('[data-pqty]').forEach(inp => inp.onchange = () => {
     const key = 'p:' + inp.dataset.pqty;
@@ -769,75 +775,113 @@ $('sWa').oninput = markDirty;
 
 // ===== مدير المخزون: بحث في القاعدة كلها وضبط التوفر لكل صنف =====
 function stockMap() { DATA.settings = DATA.settings || {}; DATA.settings.stock = DATA.settings.stock || {}; DATA.settings.stockLabels = DATA.settings.stockLabels || {}; return DATA.settings.stock; }
+// الحالة الفعلية كما يراها العميل تمامًا: أي إدخال صريح يحسم (العدد صفر = غير متوفر)، وبلا إدخال تتبع الحالة الوضع العام
+function stkEntryOf(keys) { const m = stockMap(); for (const k of keys) { if (m[k] !== undefined) return k; } return null; }
+function effAvail(keys) {
+  const k = stkEntryOf(keys);
+  if (!k) return !(DATA.settings && DATA.settings.stockMode);
+  const v = stockMap()[k];
+  return v === '' || v == null || +v > 0;
+}
+function setStockKeys(keys, val, label) {
+  const m = stockMap();
+  keys.forEach(k => { m[k] = val; DATA.settings.stockLabels[k] = label; });
+}
 function scoreLocalAdmin(items, q) {
   return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.sci, p.sciAr, p.detail]), q) }))
     .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.p);
 }
 const STK = { didx: null, cidx: null, shards: {}, health: null, seq: 0 };
-let stkT = null, stkLast = { q: '', rows: [] };
+let stkT = null, stkLast = { q: '', groups: [] };
 async function stkDidx() { if (STK.didx) return STK.didx; try { STK.didx = await fetch('data/drugs-index.json').then(r => r.ok ? r.json() : { t: {}, s: {} }); } catch (e) { STK.didx = { t: {}, s: {} }; } return STK.didx; }
 async function stkCidx() { if (STK.cidx) return STK.cidx; try { STK.cidx = await fetch('data/cosm-index.json').then(r => r.ok ? r.json() : []); } catch (e) { STK.cidx = []; } return STK.cidx; }
 async function stkShard(u) { if (STK.shards[u]) return STK.shards[u]; try { const a = await fetch(u).then(r => r.ok ? r.json() : []); STK.shards[u] = a; return a; } catch (e) { return []; } }
 async function ensureHealth() { if (STK.health) return; try { STK.health = await fetch('data/guide-health.json').then(r => r.ok ? r.json() : []); } catch (e) { STK.health = []; } }
 
-function stkRow(key, title, meta, mode) {
+// keys: كل مفاتيح الصنف الواحد عبر المصادر (منتجاتك/الدليل/الهيئة/التجميل) — الضبط يسري عليها كلها حتى يظهر أثره في تطبيق العميل مهما كانت البطاقة المعروضة
+function stkRow(keys, title, meta, mode) {
   // mode: 'ctl' = زر توفر + عدد | 'rx' = بوصفة بلا ضبط | 'none' = بلا ضبط
+  const ks = Array.isArray(keys) ? keys : [keys];
   const m = stockMap();
-  const on = m[key] !== undefined;
-  const qty = on ? String(m[key] === '' || m[key] == null ? '' : m[key]) : '';
-  const ek = encodeURIComponent(key), et = encodeURIComponent(title);
+  const k0 = stkEntryOf(ks);
+  const qty = k0 && m[k0] !== '' && m[k0] != null ? String(m[k0]) : '';
+  const ek = encodeURIComponent(JSON.stringify(ks)), et = encodeURIComponent(title);
+  const state = mode === 'ctl'
+    ? (effAvail(ks)
+      ? '<div class="dt" style="color:var(--green,#1C9D75);font-weight:600">متاح للعميل الآن</div>'
+      : '<div class="dt" style="color:var(--red);font-weight:600">غير متاح للعميل الآن</div>')
+    : '';
   return `<div class="stkrow">
-    <div class="cmain"><div class="tt">${esc(title)}</div>${meta ? `<div class="dt">${esc(meta)}</div>` : ''}</div>
+    <div class="cmain"><div class="tt">${esc(title)}</div>${meta ? `<div class="dt">${esc(meta)}</div>` : ''}${state}</div>
     ${mode === 'ctl'
-      ? `<input class="input qtyin" dir="ltr" inputmode="decimal" placeholder="العدد" title="اختياري: الكمية المتوفرة" data-qty="${ek}" value="${esc(qty)}"><button class="btn ${on ? 'btn-danger' : 'btn-main'}" data-stk="${ek}" data-title="${et}" type="button">${on ? 'إيقاف التوفر' : 'متوفر'}</button>`
+      ? `<input class="input qtyin" dir="ltr" inputmode="decimal" placeholder="العدد" title="اختياري: الكمية المتوفرة" data-qty="${ek}" value="${esc(qty)}"><button class="btn ${effAvail(ks) ? 'btn-danger' : 'btn-main'}" data-stk="${ek}" data-title="${et}" type="button">${effAvail(ks) ? 'إيقاف التوفر' : 'إتاحة للعميل'}</button>`
       : mode === 'rx' ? '<span class="oos2">يُصرف بوصفة</span>' : ''}
   </div>`;
 }
 function bindStk(el) {
   el.querySelectorAll('[data-stk]').forEach(b => b.onclick = () => {
-    const key = decodeURIComponent(b.dataset.stk);
+    const keys = JSON.parse(decodeURIComponent(b.dataset.stk));
+    const title = decodeURIComponent(b.dataset.title);
     const m = stockMap();
-    if (m[key] !== undefined) {
-      const prev = m[key];
-      delete m[key]; delete DATA.settings.stockLabels[key];
-      audit('stock-off', key, decodeURIComponent(b.dataset.title), prev === '' ? null : prev, null);
+    const prevK = stkEntryOf(keys);
+    const prev = prevK ? m[prevK] : undefined;
+    if (effAvail(keys)) {
+      setStockKeys(keys, '0', title);
+      audit('stock-off', keys[0], title, (prev === '' || prev === undefined) ? null : prev, 0);
+      status(`أُوقف توفر «${title}» — سيظهر للعميل بشارة «غير متوفر». اضغط «حفظ ونشر».`, 'ok');
     } else {
       const qin = el.querySelector('[data-qty="' + b.dataset.stk + '"]');
       const qv = qin ? fmtNum(qin.value) : null;
-      m[key] = qv !== null ? qv : '';
-      DATA.settings.stockLabels[key] = decodeURIComponent(b.dataset.title);
-      audit('stock-on', key, decodeURIComponent(b.dataset.title), null, qv);
+      setStockKeys(keys, qv !== null ? qv : '', title);
+      audit('stock-on', keys[0], title, (prev === '' || prev === undefined) ? null : prev, qv);
+      status(`أُتيح «${title}» للعميل${qv !== null ? ' بعدد ' + qv : ''}. اضغط «حفظ ونشر».`, 'ok');
     }
-    renderStkMine(); stkRenderLast();
-    status(m[key] !== undefined ? 'أُضيف للمتوفر. اضغط «حفظ ونشر».' : 'أُزيل من المتوفر. اضغط «حفظ ونشر».', 'ok');
+    renderStkMine(); stkRenderLast(); renderRows();
   });
   el.querySelectorAll('[data-qty]').forEach(inp => inp.onchange = () => {
-    const key = decodeURIComponent(inp.dataset.qty);
-    const m = stockMap();
-    if (m[key] !== undefined) { const qv = fmtNum(inp.value); m[key] = qv !== null ? qv : ''; markDirty(); }
+    const keys = JSON.parse(decodeURIComponent(inp.dataset.qty));
+    const prevK = stkEntryOf(keys);
+    if (prevK) {
+      const qv = fmtNum(inp.value);
+      setStockKeys(keys, qv !== null ? qv : '', DATA.settings.stockLabels[prevK]);
+      markDirty(); stkRenderLast(); renderStkMine();
+    }
   });
 }
 function stkRenderLast() {
-  $('stkRes').innerHTML = stkLast.rows.length ? stkLast.rows.join('') : (stkLast.q ? '<div class="dt" style="padding:8px 0">لا نتائج مطابقة.</div>' : '');
+  const groups = stkLast.groups || [];
+  $('stkRes').innerHTML = groups.length
+    ? groups.map(g => stkRow(g.keys, g.title, g.meta, g.mode)).join('')
+    : (stkLast.q ? '<div class="dt" style="padding:8px 0">لا نتائج مطابقة.</div>' : '');
   bindStk($('stkRes'));
 }
 function renderStkMine() {
   const m = stockMap(); const labels = DATA.settings.stockLabels || {};
   const keys = Object.keys(m);
-  $('stkMine').innerHTML = '<div class="dt" style="font-weight:600;margin-bottom:2px">الأصناف المتوفرة حاليًا (' + keys.length + ')</div>' +
+  $('stkMine').innerHTML = '<div class="dt" style="font-weight:600;margin-bottom:2px">أصناف ضبطتَ توفرها يدويًا (' + keys.length + ')</div>' +
     (keys.length
       ? '<div style="max-height:230px;overflow:auto;border:1px solid var(--hair);border-radius:10px;padding:0 10px">' + keys.map(k => {
           const lab = labels[k] || k.replace(/^[pxcl]:/, '').split('|')[0];
-          const qty = (m[k] === '' || m[k] == null) ? 'بدون عدد محدد' : 'العدد: ' + m[k];
-          return `<div class="stkrow"><div class="cmain"><div class="tt">${esc(lab)}</div><div class="dt">${qty}</div></div><button class="btn btn-danger" data-unstk="${encodeURIComponent(k)}" type="button">إيقاف</button></div>`;
+          const off = m[k] !== '' && m[k] != null && +m[k] <= 0;
+          const state = off
+            ? '<div class="dt" style="color:var(--red);font-weight:600">غير متوفر للعميل</div>'
+            : '<div class="dt" style="color:var(--green,#1C9D75);font-weight:600">' + ((m[k] === '' || m[k] == null) ? 'متاح — بدون عدد محدد' : 'متاح — العدد: ' + m[k]) + '</div>';
+          return `<div class="stkrow"><div class="cmain"><div class="tt">${esc(lab)}</div>${state}</div><button class="btn ${off ? 'btn-main' : 'btn-danger'}" data-unstk="${encodeURIComponent(k)}" data-mkoff="${off ? '' : '1'}" type="button">${off ? 'إتاحة' : 'إيقاف'}</button></div>`;
         }).join('') + '</div>'
-      : '<div class="dt">لا شيء بعد — ابحث بالأعلى واضغط «متوفر» على ما لديك في الصيدلية.</div>');
+      : '<div class="dt">لا شيء بعد — ابحث بالأعلى واضبط توفر ما لديك في الصيدلية.</div>');
   $('stkMine').querySelectorAll('[data-unstk]').forEach(b => b.onclick = () => {
     const k = decodeURIComponent(b.dataset.unstk);
-    const prev = stockMap()[k];
-    delete stockMap()[k]; delete DATA.settings.stockLabels[k];
-    audit('stock-off', k, b.closest('.stkrow').querySelector('.tt').textContent, prev === '' ? null : prev, null);
-    renderStkMine(); stkRenderLast();
+    const m = stockMap();
+    const lab = b.closest('.stkrow').querySelector('.tt').textContent;
+    const prev = m[k];
+    if (b.dataset.mkoff) {
+      m[k] = '0';
+      audit('stock-off', k, lab, (prev === '' || prev === undefined) ? null : prev, 0);
+    } else {
+      m[k] = '';
+      audit('stock-on', k, lab, (prev === '' || prev === undefined) ? null : prev, null);
+    }
+    renderStkMine(); stkRenderLast(); renderRows();
   });
 }
 $('sStockMode').onchange = () => {
@@ -852,13 +896,29 @@ $('stkQ').oninput = () => { clearTimeout(stkT); stkT = setTimeout(stkSearch, 350
 async function stkSearch() {
   const q = $('stkQ').value.trim();
   const seq = ++STK.seq;
-  if (q.length < 2) { stkLast = { q: '', rows: [] }; stkRenderLast(); return; }
+  if (q.length < 2) { stkLast = { q: '', groups: [] }; stkRenderLast(); return; }
   $('stkRes').innerHTML = '<div class="dt" style="padding:8px 0">جارٍ البحث في القاعدة…</div>';
-  const rows = [];
-  scoreLocalAdmin(DATA.products, q).slice(0, 5).forEach(p => rows.push(stkRow('p:' + p.id, p.title, 'من منتجاتك' + (p.price ? ' · ' + p.price : ''), 'ctl')));
+  // تجميع نتائج المصادر المختلفة لنفس الصنف في صف واحد — الضبط يسري على كل مفاتيحه معًا
+  const groups = [];
+  function gadd(title, skey, src, metaBits, mode, sc) {
+    const ck = SEARCHX.canonKey(title);
+    let g = groups.find(x => SEARCHX.sameItem(x.ck, ck));
+    if (!g) { g = { ck, keys: [], title, srcs: [], bits: [], ctl: false, rx: false, sc: 0 }; groups.push(g); }
+    if (skey && g.keys.indexOf(skey) < 0) g.keys.push(skey);
+    if (g.srcs.indexOf(src) < 0) g.srcs.push(src);
+    metaBits.forEach(b => { if (b && g.bits.indexOf(b) < 0 && g.bits.length < 4) g.bits.push(b); });
+    if (mode === 'ctl') g.ctl = true;
+    if (mode === 'rx') g.rx = true;
+    g.sc = Math.max(g.sc, sc || 0);
+  }
+  DATA.products.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.detail]), q) }))
+    .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 5)
+    .forEach(({ p, sc }) => gadd(p.title, 'p:' + p.id, 'من منتجاتك', [p.price || ''], 'ctl', sc));
   await ensureHealth(); if (seq !== STK.seq) return;
   const localDrugs = (typeof DRUGS !== 'undefined' ? DRUGS : []).concat((STK.health || []).map(r => ({ id: 'h-' + r[0], title: r[0], sci: r[1], sciAr: '', detail: (r[2] ? r[2] + ' · ' : '') + r[3] })));
-  scoreLocalAdmin(localDrugs, q).slice(0, 5).forEach(d => rows.push(stkRow('l:' + (d.id || d.title), d.title, ['دليل الأدوية', d.sci, d.detail].filter(Boolean).join(' · '), d.rx === false ? 'ctl' : 'rx')));
+  localDrugs.map(d => ({ d, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([d.title, d.sci, d.detail]), q) }))
+    .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 5)
+    .forEach(({ d, sc }) => gadd(d.title, 'l:' + (d.id || d.title), 'دليل الأدوية', [d.sci, d.detail], d.rx === false ? 'ctl' : 'rx', sc));
   const didx = await stkDidx(); if (seq !== STK.seq) return;
   const seen = new Set(); const srows = [];
   const jobs = [];
@@ -874,8 +934,8 @@ async function stkSearch() {
       if (sc > 0) { seen.add(k); srows.push({ it, sc }); }
     });
   }
-  srows.sort((a, b) => b.sc - a.sc).slice(0, 15).forEach(({ it }) =>
-    rows.push(stkRow('x:' + it[0] + '|' + (it[2] || ''), it[0], ['سجل الهيئة', it[2], it[3], it[5] ? 'سعر الهيئة: ' + it[5] : ''].filter(Boolean).join(' · '), it[4] === 'O' ? 'ctl' : (it[4] === 'P' ? 'rx' : 'none'))));
+  srows.sort((a, b) => b.sc - a.sc).slice(0, 15).forEach(({ it, sc }) =>
+    gadd(it[0] + ' ' + (it[2] || '') + ' ' + (it[3] || ''), 'x:' + it[0] + '|' + (it[2] || ''), 'سجل الهيئة', [it[2], it[3], it[5] ? 'سعر الهيئة: ' + it[5] : ''], it[4] === 'O' ? 'ctl' : (it[4] === 'P' ? 'rx' : 'none'), sc));
   let L0 = (SEARCHX.norm(q) || '')[0] || '';
   if (L0 && L0 !== '#') {
     L0 = L0.toLowerCase();
@@ -887,11 +947,16 @@ async function stkSearch() {
       const arr = await stkShard(u); if (seq !== STK.seq) return;
       arr.forEach(r => { const sc = SEARCHX.scoreRecord(SEARCHX.prepFields([r[0], r[1], r[2]]), q); if (sc > 0) crows.push({ r, sc }); });
     }
-    crows.sort((a, b) => b.sc - a.sc).slice(0, 10).forEach(({ r }) =>
-      rows.push(stkRow('c:' + r[0] + '|' + (r[2] || ''), r[0], ['تجميل', r[2] ? 'العلامة: ' + r[2] : ''].filter(Boolean).join(' · '), 'ctl')));
+    crows.sort((a, b) => b.sc - a.sc).slice(0, 10).forEach(({ r, sc }) =>
+      gadd(r[0], 'c:' + r[0] + '|' + (r[2] || ''), 'تجميل', [r[2] ? 'العلامة: ' + r[2] : ''], 'ctl', sc));
   }
   if (seq !== STK.seq) return;
-  stkLast = { q, rows };
+  groups.sort((a, b) => b.sc - a.sc);
+  groups.slice(0, 20).forEach(g => {
+    g.meta = g.srcs.join(' + ') + (g.bits.length ? ' — ' + g.bits.filter(Boolean).join(' · ') : '');
+    g.mode = g.ctl ? 'ctl' : (g.rx ? 'rx' : 'none');
+  });
+  stkLast = { q, groups: groups.slice(0, 20) };
   stkRenderLast();
 }
 
@@ -946,7 +1011,7 @@ function undoEntry(e) {
   else if (e.act === 'show') { const p = byId(e.id); if (p) p.hide = true; }
   else if (e.act === 'add') { const i = DATA.products.findIndex(p => p.id === e.id); if (i > -1) DATA.products.splice(i, 1); }
   else if (e.act === 'del') { try { DATA.products.push(JSON.parse(e.b)); } catch (x) {} }
-  else if (e.act === 'stock-on') { delete stockMap()[e.id]; delete DATA.settings.stockLabels[e.id]; }
+  else if (e.act === 'stock-on') { if (e.b == null) { delete stockMap()[e.id]; delete DATA.settings.stockLabels[e.id]; } else { stockMap()[e.id] = e.b; if (e.label) DATA.settings.stockLabels[e.id] = e.label; } }
   else if (e.act === 'stock-off') { stockMap()[e.id] = e.b == null ? '' : e.b; if (e.label) DATA.settings.stockLabels[e.id] = e.label; }
   else if (e.act === 'bulk') { (e.items || []).forEach(it => { const p = byId(it.id); if (p) p.price = it.b || ''; }); }
   const L = auditLog(); const ix = L.lastIndexOf(e); if (ix > -1) L.splice(ix, 1);

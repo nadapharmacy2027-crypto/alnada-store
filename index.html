@@ -264,6 +264,16 @@ const stkBadge = k => {
   if (n <= 0) return OOS;
   return n <= 3 ? `<span class="instock low">باقي ${n} فقط</span>` : `<span class="instock">متوفر · العدد ${n}</span>`;
 };
+// دمج التكرار: الصنف الواحد يظهر بطاقة واحدة مهما تعددت مصادره (منتجات الصيدلية/دليل الأدوية/سجل الهيئة)
+let CUR_PKEYS = [];   // مفاتيح منتجات الصيدلية الظاهرة في البحث الحالي
+let SFDA_MATCH = [];  // نتائج الهيئة الحالية قبل الترشيح — لإثراء صفوف الدليل (سعر رسمي/تصنيف) ومطابقة التوفر
+const stkKeyOf = keys => { for (const k of keys) { if (STOCK[k] !== undefined) return k; } return null; };
+const inStockAny = keys => {
+  const k = stkKeyOf(keys);
+  if (k) { const v = STOCK[k]; return v === '' || v === null || +v > 0; }
+  return !STOCK_MODE;
+};
+const stkBadgeAny = keys => { const k = stkKeyOf(keys); return k ? stkBadge(k) : ''; };
 if (!FULL_CAT) $('q').placeholder = 'ابحث في منتجات الصيدلية…';
 
 document.getElementById('rxBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد توصيل أدويتي بوصفة طبية. سأرفق صورة الوصفة في هذه المحادثة.');
@@ -320,16 +330,26 @@ function tile(p){
 
 function drugRow(d){
   const sf = [d.strength, d.form].filter(Boolean).join(' · ');
-  const badge = d.rx === true ? '<span class="rx">يُصرف بوصفة</span>'
-              : d.rx === false ? '<span class="otc">بدون وصفة</span>'
+  const ck = SEARCHX.canonKey(d.title);
+  // نفس الدواء في سجل الهيئة؟ يُدمج هنا: السعر الرسمي والتصنيف والتوفر يُقرأ من أيٍّ من المصدرين
+  const xm = SFDA_MATCH.find(it => SEARCHX.sameItem(SEARCHX.canonKey(it[0] + ' ' + (it[2] || '') + ' ' + (it[3] || '')), ck));
+  const keys = ['l:' + (d.id || d.title)];
+  if (xm) keys.push('x:' + xm[0] + '|' + (xm[2] || ''));
+  const rx = d.rx === true || (xm && xm[4] === 'P') ? true
+           : d.rx === false ? false
+           : (xm ? (xm[4] === 'O' ? false : (xm[4] === 'P' ? true : undefined)) : undefined);
+  const badge = rx === true ? '<span class="rx">يُصرف بوصفة</span>'
+              : rx === false ? '<span class="otc">بدون وصفة</span>'
               : (d.badge ? `<span class="rx">${d.badge}</span>` : '');
-  const act = d.rx === false
-    ? (inStock('l:' + (d.id || d.title)) ? stkBadge('l:' + (d.id || d.title)) + xBtn('l:' + (d.id || d.title), d.title, [sf, d.detail].filter(Boolean).join(' · '), d.price || '') : (STOCK['l:' + (d.id || d.title)] === undefined ? OOS : ''))
+  const price = d.price || (xm && xm[5] ? String(xm[5]).replace(/ ?ر\.س$/, '') + ' ر.س' : '');
+  const priceNote = (!d.price && xm && xm[5]) ? ' title="السعر الرسمي للهيئة — مرجع وليس سعر الصيدلية"' : '';
+  const act = rx === false && pval(String(price)) !== null
+    ? (inStockAny(keys) ? stkBadgeAny(keys) + xBtn(keys[0], d.title, [sf, d.detail].filter(Boolean).join(' · '), price) : (stkBadgeAny(keys) || OOS))
     : '';
   return `<li class="drug">
     <div class="cmain"><div class="tt">${d.title}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
     ${badge}
-    <span class="price">${d.price||''}</span>${act}</li>`;
+    <span class="price"${priceNote}>${price}</span>${act}</li>`;
 }
 // تجميع نتائج الأدوية حسب المادة الفعالة: البحث بالاسم العلمي يعرض كل البدائل التجارية
 function drugGroups(list){
@@ -375,10 +395,17 @@ function renderLocalDrugs(){
 }
 function renderSfda(){
   if (!FULL_CAT) { $('resSfda').innerHTML = ''; return; }
-  const items = RES.sfda.slice(0, RES.sfdaShown);
-  const more = RES.sfda.length - items.length;
+  const guideKeys = RES.local.map(d => SEARCHX.canonKey(d.title));
+  const filtered = RES.sfda.filter(it => {
+    const ck = SEARCHX.canonKey(it[0] + ' ' + (it[2] || '') + ' ' + (it[3] || ''));
+    return !CUR_PKEYS.some(k => SEARCHX.sameItem(k, ck)) && !guideKeys.some(k => SEARCHX.sameItem(k, ck));
+  });
+  const items = filtered.slice(0, RES.sfdaShown);
+  const more = filtered.length - items.length;
   if (!items.length) {
-    $('resSfda').innerHTML = '<li class="spin">لا نتائج في سجل الهيئة لهذا البحث.</li>';
+    $('resSfda').innerHTML = RES.sfda.length
+      ? '<li class="spin">نتائج الهيئة المطابقة ظاهرة بالفعل مدمجة في البطاقات بالأعلى.</li>'
+      : '<li class="spin">لا نتائج في سجل الهيئة لهذا البحث.</li>';
     return;
   }
   $('resSfda').innerHTML =
@@ -404,7 +431,9 @@ function drawAll(){
     $('sections').innerHTML = '';
     $('nores').style.display = 'none';
     const prods = scoreLocal(visProds(), q);
-    RES.local = FULL_CAT ? scoreLocal(DRUG_LIST, q) : [];
+    CUR_PKEYS = prods.map(p => SEARCHX.canonKey(p.title));
+    SFDA_MATCH = [];
+    RES.local = FULL_CAT ? scoreLocal(DRUG_LIST, q).filter(d => !CUR_PKEYS.some(k => SEARCHX.sameItem(k, SEARCHX.canonKey(d.title)))) : [];
     RES.localShown = RES_PAGE;
     $('resProdH').style.display = prods.length ? '' : 'none';
     $('resProd').innerHTML = prods.map(tile).join('');
@@ -562,7 +591,7 @@ function sfdaRow(it){
   let act = '';
   // زر السلة للأدوية المصنفة بدون وصفة (O) حصرًا وبسعر معروف؛ الموصوفة وغير المعروفة لا زر لها أبدًا
   if (it[4] === 'O' && pval(String(priceRaw || '')) !== null) {
-    act = inStock(key) ? stkBadge(key) + xBtn(key, it[0], sf, Number(pval(String(priceRaw))).toFixed(2) + ' ر.س') : (STOCK[key] === undefined ? OOS : '');
+    act = inStock(key) ? stkBadge(key) + xBtn(key, it[0], sf, Number(pval(String(priceRaw))).toFixed(2) + ' ر.س') : (stkBadge(key) || OOS);
   }
   return `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${meta ? `<div class="dt">${meta}</div>` : ''}</div>${badge}<span class="price" title="السعر المرجعي لهيئة الغذاء والدواء">${priceRaw ? String(priceRaw).replace(/ ?ر\.س$/, '') + ' ر.س' : ''}</span>${act}</li>`;
 }
@@ -597,9 +626,10 @@ function unifiedSearch(q){
     if (!jobs.length) { RES.sfda = []; RES.sfdaTotal = 0; RES.cosm = []; RES.cosmTotal = 0; renderSfda(); renderCosmRes(); return; }
     const apply = r => {
       if (seq !== sfdaSeq || $('q').value.trim() !== myQ) return;
+      SFDA_MATCH = r.sfda.rows;
       RES.sfda = r.sfda.rows; RES.sfdaTotal = r.sfda.total; RES.sfdaShown = RES_PAGE;
       RES.cosm = r.cosm.rows; RES.cosmTotal = r.cosm.total; RES.cosmShown = RES_PAGE;
-      renderSfda(); renderCosmRes();
+      renderLocalDrugs(); renderSfda(); renderCosmRes();
     };
     wkRun(jobs, myQ).then(r => {
       if (r) { apply(r); return; }
@@ -637,7 +667,7 @@ function renderCosmRes(){
   $('resCosm').innerHTML = items.map(r => {
     const dt = [r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ');
     const ck = 'c:' + r[0] + '|' + (r[2] || '');
-    const act = inStock(ck) ? stkBadge(ck) + xBtn(ck, r[0], dt, '') : (STOCK[ck] === undefined ? OOS : '');
+    const act = inStock(ck) ? stkBadge(ck) + xBtn(ck, r[0], dt, '') : (stkBadge(ck) || OOS);
     return `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${dt}</div></div>${act}</div>`;
   }).join('')
     + (more > 0 ? `<div class="more"><button type="button" class="btn btn-add" id="cosmMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></div>`
