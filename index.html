@@ -251,7 +251,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.1.0';
+const STORE_VER = '3.1.1';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -736,6 +736,11 @@ const MORE_CATS = [
   { id:'sk-dry', label:'عناية للبشرة الجافة', sub:'ترطيب عميق وكريمات مغذية', kind:'skin',
     icon:'<rect x="5" y="10" width="14" height="9" rx="2"/><path d="M7 10V8h10v2M10 5h4"/>',
     kw:['جاف','ترطيب','moistur','كريم','هيالورونيك','hyaluron','شيا','shea'] },
+  { id:'hair', label:'العناية بالشعر', sub:'شامبو وبلسم وسيروم ومنتجات الشعر', kind:'skin', cats:null,
+    icon:'<path d="M6 4v16M6 8h6M6 12h6M6 16h6M12 4v16"/>',
+    kw:['شعر','شامبو','shampoo','hair','بلسم','conditioner'] },
+  { id:'other-care', label:'منتجات العناية الأخرى', sub:'مطهرات وعناية شخصية عامة', kind:'skin', cats:['personal'], kw:null,
+    icon:'<rect x="9" y="10" width="7" height="10" rx="1.5"/><path d="M12.5 10V7M10 7h5M15 7l2.5-1.5"/>' },
 ];
 const MORE_VIEW = { cat: null };
 const CH_CACHE = {};
@@ -777,7 +782,9 @@ async function renderMoreCat(id){
   $('moreBack').onclick = renderMoreMenu;
   const vis = visProds();
   if (cat.kind === 'skin') {
-    const tiles = vis.filter(p => p.cat === 'skincare' && (() => { const t = ((p.title || '') + ' ' + (p.detail || '')).toLowerCase(); return cat.kw.some(k => t.indexOf(k.toLowerCase()) > -1); })());
+    const tiles = vis.filter(p =>
+      (!('cats' in cat) ? p.cat === 'skincare' : (cat.cats === null ? true : cat.cats.indexOf(p.cat) > -1)) &&
+      (cat.kw ? (() => { const t = ((p.title || '') + ' ' + (p.detail || '')).toLowerCase(); return cat.kw.some(k => t.indexOf(k.toLowerCase()) > -1); })() : true));
     $('moreBody').innerHTML = head + `<p class="caption">${cat.sub}.</p>` +
       (tiles.length ? `<div class="grid">${tiles.map(tile).join('')}</div>`
                     : '<p class="caption">لا توجد منتجات مطابقة في المتجر حاليًا — ما يضاف من لوحة التحكم بهذا الوصف يظهر هنا تلقائيًا.</p>');
