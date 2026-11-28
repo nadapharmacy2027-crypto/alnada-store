@@ -383,9 +383,18 @@ const DATA = {
   "fullCatalog": true,
   "showSeed": true,
   "showStock": true,
-  "stockMode": false,
+  "stockMode": true,
   "stock": {},
   "stockLabels": {},
-  "audit": []
+  "audit": [
+   {
+    "at": "2026-11-28T13:10:52.985Z",
+    "act": "mode-on",
+    "id": "",
+    "label": "وضع «كل شيء غير متوفر»",
+    "b": null,
+    "a": null
+   }
+  ]
  }
 };
