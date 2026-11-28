@@ -10,7 +10,7 @@
 :root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
-.wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 96px; }
 h1 { font-size: 24px; margin: 8px 0 2px; }
 .sub { color: var(--ink2); margin: 0 0 16px; font-size: 14px; }
 .callout { border: 1px solid var(--hair); border-radius: 12px; background: var(--sand); padding: 14px; line-height: 1.8; margin: 12px 0; }
@@ -33,7 +33,7 @@ tr.offrow td { background: #fdf3f4; }
 .toast.show { opacity: 1; transform: none; }
 .toast.ok { background: var(--teal); }
 .toast.err { background: var(--red); }
-#dirtyBar { position: fixed; bottom: 0; inset-inline: 0; z-index: 40; background: #fff; border-top: 1px solid var(--hair); box-shadow: 0 -4px 14px rgba(0,0,0,.10); padding: 10px 14px; display: none; align-items: center; gap: 10px; }
+#dirtyBar { position: fixed; bottom: 62px; inset-inline: 0; z-index: 40; background: #fff; border-top: 1px solid var(--hair); box-shadow: 0 -4px 14px rgba(0,0,0,.10); padding: 10px 14px; display: none; align-items: center; gap: 10px; }
 #dirtyBar.on { display: flex; }
 #dirtyBar .txt { flex: 1; font-size: 13px; color: var(--ink2); }
 .sq { width: 22px; height: 22px; accent-color: var(--teal); flex: none; margin-top: 2px; }
@@ -56,6 +56,25 @@ tr.offrow td { background: #fdf3f4; }
 .hidrow { opacity: .5; }
 textarea.input { resize: vertical; min-height: 46px; line-height: 1.5; }
 .bulkrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--hair); font-size: 13px; }
+.tabsec { display: none; }
+.tabsec.on { display: block; }
+.topbar { position: sticky; top: 0; z-index: 25; background: var(--page); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); margin-bottom: 4px; }
+.topbar h1 { font-size: 17px; margin: 0; }
+#tabbar { position: fixed; bottom: 0; inset-inline: 0; z-index: 35; background: #fff; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(6, 1fr); }
+.tabbtn { border: 0; background: none; font-family: inherit; padding: 7px 2px 8px; font-size: 10.5px; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.tabbtn .ic { font-size: 21px; line-height: 1; }
+.tabbtn.on { color: var(--teal); font-weight: 700; }
+.pcards { display: grid; gap: 10px; margin-top: 10px; }
+.pcard { position: relative; border: 1px solid var(--hair); border-radius: 14px; padding: 12px; background: var(--page); display: flex; flex-direction: column; gap: 8px; }
+.pcard.offer { border-color: var(--red); }
+.pcard-top { display: flex; gap: 10px; align-items: flex-start; }
+.pcard-id { flex: 1; min-width: 0; }
+.pimg-lg { width: 56px; height: 56px; object-fit: contain; background: var(--sand); border-radius: 10px; flex: none; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); }
+.prow3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+.pcard-act { display: flex; gap: 8px; flex-wrap: wrap; }
+.pcard-act .btn { flex: 1; padding: 10px 6px; font-size: 13px; text-align: center; }
+@media (min-width: 700px) { .pcards { grid-template-columns: 1fr 1fr; } }
 .pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
 .rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
 h2 { font-size: 18px; margin: 0; }
@@ -101,21 +120,18 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم</h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+
+    <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
       أي تعديل تضغط بعده «حفظ ونشر» يصل كل العملاء. الأسعار بالريال السعودي. حقل «السعر قبل الخصم» اختياري: إن وضعت سعراً أعلى من السعر الحالي يظهر المنتج كعرض مع السعر القديم مشطوباً. دليل الأدوية (أدوية الوصفة) لا يُعدَّل من هنا ولا يُضاف للسلة أبداً — لتعديله راسل المساعد.
     </div>
-    <div class="rowhead"><h2>المنتجات</h2><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-      <input class="input" id="rowSearch" placeholder="ابحث هنا للوصول لصنف بسرعة (بالاسم أو الوصف)…" style="flex:1">
-      <label style="display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" id="offersOnly"> العروض فقط</label>
+    <div class="rowhead"><h2>لوحة المعلومات</h2></div>
+    <div class="addbox">
+      <div class="dashchips" id="dashChips"></div>
+      <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">آخر التغييرات</h2><button class="btn btn-danger" id="undoBtn" type="button" style="display:none">تراجع عن آخر تغيير</button></div>
+      <div id="auditList"></div>
     </div>
-    <div id="rowCount" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
-    <table>
-      <caption>عدّل الخلايا مباشرة ثم اضغط «حفظ ونشر». زر «أضف للعروض» ينقل الصنف لقسم العروض في المتجر: اكتب سعرًا أعلى من سعره الحالي في خانة «قبل الخصم» ثم اضغطه. «إنهاء العرض» يعيده لسعره فقط.</caption>
-      <thead><tr><th>صورة</th><th>الاسم</th><th>الوصف</th><th>القسم</th><th>السعر</th><th>قبل الخصم</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-
     <div class="rowhead"><h2>إعدادات المتجر</h2></div>
     <div class="addbox">
       <div class="sqrow">
@@ -147,29 +163,17 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       </div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">يصل تغيير الرقم لكل العملاء بعد «حفظ ونشر»، لكل أزرار واتساب في المتجر.</div>
     </div>
+    </section>
 
-    <div class="rowhead"><h2>لوحة المعلومات</h2></div>
-    <div class="addbox">
-      <div class="dashchips" id="dashChips"></div>
-      <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">آخر التغييرات</h2><button class="btn btn-danger" id="undoBtn" type="button" style="display:none">تراجع عن آخر تغيير</button></div>
-      <div id="auditList"></div>
+    <section class="tabsec" id="sec-prods">
+    <div class="rowhead"><h2>المنتجات</h2></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+      <input class="input" id="rowSearch" placeholder="ابحث هنا للوصول لصنف بسرعة (بالاسم أو الوصف)…" style="flex:1">
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" id="offersOnly"> العروض فقط</label>
     </div>
-
-    <div class="rowhead"><h2>المخزون والتوفر</h2></div>
-    <div class="addbox">
-      <div class="sqrow" style="margin-top:0">
-        <input type="checkbox" class="sq" id="sStockMode">
-        <span>وضع «كل شيء غير متوفر حتى أضيفه»<br>
-          <span class="note">عند تفعيله يرى العملاء كل القاعدة (منتجاتك وأدوية الهيئة والتجميل والأعشاب) لكن بشارة «غير متوفر» وبلا زر إضافة للسلة، إلا الأصناف التي تضبطها كمتوفر من البحث بالأسفل. أدوية الوصفة لا تتأثر (لا تُضاف للسلة أصلًا وتُطلب عبر واتساب). يسري بعد «حفظ ونشر».</span>
-        </span>
-      </div>
-      <label class="field" style="margin-top:10px">ابحث في القاعدة كلها (منتجاتك + دليل الأدوية + سجل الهيئة + التجميل) واضبط المتوفر
-        <input class="input" id="stkQ" placeholder="مثال: panadol أو سيتافيل أو فيتامين…">
-      </label>
-      <div id="stkRes"></div>
-      <div id="stkMine" style="margin-top:10px"></div>
-    </div>
-
+    <div id="rowCount" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
+    <div class="dt" style="margin-top:6px">عدّل الخلايا مباشرة ثم اضغط «حفظ ونشر». لإدخال صنف في العروض: اكتب في «قبل الخصم» سعرًا أعلى من سعره ثم اضغط «أضف للعروض».</div>
+    <div id="rows" class="pcards"></div>
     <div class="addbox">
       <h2 style="margin-bottom:8px">إضافة صنف</h2>
       <div class="field">طريقة الإضافة
@@ -203,7 +207,34 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">بعد الإضافة اضغط «حفظ ونشر» لتظهر للعملاء.</div>
       </div>
     </div>
+    </section>
 
+    <section class="tabsec" id="sec-stock">
+    <div class="rowhead"><h2>المخزون والتوفر</h2></div>
+    <div class="addbox">
+      <div class="sqrow" style="margin-top:0">
+        <input type="checkbox" class="sq" id="sStockMode">
+        <span>وضع «كل شيء غير متوفر حتى أضيفه»<br>
+          <span class="note">عند تفعيله يرى العملاء كل القاعدة (منتجاتك وأدوية الهيئة والتجميل والأعشاب) لكن بشارة «غير متوفر» وبلا زر إضافة للسلة، إلا الأصناف التي تضبطها كمتوفر من البحث بالأسفل. أدوية الوصفة لا تتأثر (لا تُضاف للسلة أصلًا وتُطلب عبر واتساب). يسري بعد «حفظ ونشر».</span>
+        </span>
+      </div>
+      <label class="field" style="margin-top:10px">ابحث في القاعدة كلها (منتجاتك + دليل الأدوية + سجل الهيئة + التجميل) واضبط المتوفر
+        <input class="input" id="stkQ" placeholder="مثال: panadol أو سيتافيل أو فيتامين…">
+      </label>
+      <div id="stkRes"></div>
+      <div id="stkMine" style="margin-top:10px"></div>
+    </div>
+    </section>
+
+    <section class="tabsec" id="sec-offers">
+    <div class="rowhead"><h2>العروض</h2></div>
+    <div class="addbox">
+      <div class="dt" style="margin-bottom:6px">الأصناف التي لها «سعر قبل الخصم» تظهر للعملاء كعروض مع السعر القديم مشطوبًا. الإضافة تتم من تبويب «المنتجات».</div>
+      <div id="offList"></div>
+    </div>
+    </section>
+
+    <section class="tabsec" id="sec-rep">
     <div class="addbox">
       <h2 style="margin-bottom:8px">تعديل جماعي وتقارير</h2>
       <div class="grid2">
@@ -237,9 +268,24 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div id="bRes" style="margin-top:8px"></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">المعاينة تعرض ما سيتغيّر قبل التطبيق. التعديل الجماعي يطال أصناف القائمة فقط (منتجاتك والأساسية)، ولا يمس أسعار سجل الهيئة الاسترشادية ولا أدوية الوصفة. يسري بعد «حفظ ونشر».</div>
     </div>
+    </section>
 
+    <section class="tabsec" id="sec-hist">
+    <div class="rowhead"><h2>سجل التغييرات</h2></div>
+    <div class="addbox">
+      <div id="histList" style="max-height:60vh;overflow:auto"></div>
+    </div>
+    </section>
     <div id="status"></div>
     <div style="margin-top:20px;margin-bottom:70px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
+  </div>
+  <div id="tabbar">
+    <button class="tabbtn on" id="tab-home" type="button" title="نظرة عامة وإعدادات المتجر"><span class="ic">🏠</span>الرئيسية</button>
+    <button class="tabbtn" id="tab-prods" type="button" title="بحث وتعديل وإضافة الأصناف"><span class="ic">📦</span>المنتجات</button>
+    <button class="tabbtn" id="tab-stock" type="button" title="ضبط التوفر والمخزون"><span class="ic">📋</span>المخزون</button>
+    <button class="tabbtn" id="tab-offers" type="button" title="العروض الحالية"><span class="ic">🏷️</span>العروض</button>
+    <button class="tabbtn" id="tab-rep" type="button" title="كشوف وتعديل جماعي واستيراد"><span class="ic">📊</span>التقارير</button>
+    <button class="tabbtn" id="tab-hist" type="button" title="سجل التغييرات والتراجع"><span class="ic">🕓</span>السجل</button>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -392,16 +438,28 @@ function renderRows() {
   $('rowCount').textContent = (q || onlyOffers) ? `عرض ${list.length} من ${DATA.products.length} صنف` : '';
   $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
-    return `<tr class="${p.was ? 'offrow' : ''}${p.hide ? ' hidrow' : ''}">
-      <td><img class="pimg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';"><button class="btn btn-danger" style="color:var(--teal);border-color:var(--teal)" data-img="${i}" type="button" title="تغيير الصورة">📷</button></td>
-      <td><textarea class="input" data-i="${i}" data-k="title" rows="2">${esc(p.title)}</textarea>${p.was ? '<span class="offbadge">عرض</span>' : ''}<div class="srctag${p.src === 'owner' ? '' : ' seed'}">${p.src === 'owner' ? 'رصيدك' : 'أساسي'}</div></td>
-      <td><input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></td>
-      <td><select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></td>
-      <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></td>
-      <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></td>
-      <td><div class="actcell"><button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button><button class="btn" data-hide="${i}" type="button">${p.hide ? 'إظهار' : 'إخفاء'}</button><button class="btn btn-danger" data-del="${i}" type="button">حذف</button></div></td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ink2);padding:18px">لا أصناف مطابقة لبحثك.</td></tr>';
+    return `<div class="pcard${p.was ? ' offer' : ''}${p.hide ? ' hidrow' : ''}">
+      <div class="pcard-top">
+        <img class="pimg-lg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';">
+        <div class="pcard-id">
+          <textarea class="input" data-i="${i}" data-k="title" rows="2">${esc(p.title)}</textarea>
+          <div>${p.was ? '<span class="offbadge">عرض</span>' : ''}<span class="srctag${p.src === 'owner' ? '' : ' seed'}">${p.src === 'owner' ? 'رصيدك' : 'أساسي'}</span></div>
+        </div>
+        <button class="btn" data-img="${i}" type="button" title="تغيير الصورة" style="padding:8px 10px">📷</button>
+      </div>
+      <label class="fld">الوصف<input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></label>
+      <div class="prow3">
+        <label class="fld">القسم<select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></label>
+        <label class="fld">السعر (ر.س)<input class="input" dir="ltr" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></label>
+        <label class="fld">قبل الخصم<input class="input" dir="ltr" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></label>
+      </div>
+      <div class="pcard-act">
+        <button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button>
+        <button class="btn" data-hide="${i}" type="button">${p.hide ? 'إظهار' : 'إخفاء'}</button>
+        <button class="btn btn-danger" data-del="${i}" type="button">حذف</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="dt" style="text-align:center;padding:18px">لا أصناف مطابقة لبحثك.</div>';
   $('rows').querySelectorAll('input[data-k], select[data-k], textarea[data-k]').forEach(el => {
     el.onchange = () => {
       const p = DATA.products[+el.dataset.i], k = el.dataset.k;
@@ -446,7 +504,47 @@ function renderRows() {
     renderRows();
     status(p.hide ? `أُخفي «${p.title}» عن العملاء دون حذف. اضغط «حفظ ونشر».` : `أُعيد إظهار «${p.title}» للعملاء. اضغط «حفظ ونشر».`, 'ok');
   });
+  renderOffers();
 }
+function renderOffers() {
+  const offs = DATA.products.map((p, i) => ({ p, i })).filter(x => x.p.was);
+  $('offList').innerHTML = offs.length ? offs.map(({ p, i }) =>
+    `<div class="stkrow"><div class="cmain"><div class="tt">${esc(p.title)}</div><div class="dt">السعر ${esc(p.price || '—')} · قبل الخصم <s>${esc(p.was)}</s></div></div><button class="btn btn-danger" data-offend="${i}" type="button">إنهاء العرض</button></div>`).join('')
+    : '<div class="dt" style="padding:6px 0">لا عروض حالية. لإضافة عرض: من تبويب «المنتجات» اكتب سعرًا أعلى في خانة «قبل الخصم» ثم اضغط «أضف للعروض».</div>';
+  $('offList').querySelectorAll('[data-offend]').forEach(b => b.onclick = () => {
+    const p = DATA.products[+b.dataset.offend];
+    const ow = p.was; p.was = '';
+    audit('offer-off', p.id, p.title, ow, '');
+    renderRows();
+    status(`أُزيل «${p.title}» من العروض. اضغط «حفظ ونشر».`, 'ok');
+  });
+}
+
+// ===== التبويبات السفلية =====
+const TABS = [
+  ['home', 'نظرة عامة: عدادات المتجر، آخر التغييرات مع التراجع، وإعدادات المتجر.'],
+  ['prods', 'بحث وتعديل الأسعار والأقسام والصور، وإضافة صنف جديد أو نسخ من الأساسية.'],
+  ['stock', 'وضع «كل شيء غير متوفر» وضبط الأصناف المتوفرة وأعدادها.'],
+  ['offers', 'الأصناف المخفَّضة حاليًا وإنهاء العروض. الإضافة من تبويب المنتجات.'],
+  ['rep', 'تعديل جماعي، تنزيل كشوف المخزون والنواقص والكتالوج، واستيراد CSV.'],
+  ['hist', 'كل التغييرات المسجلة بالوقت، مع التراجع عن آخر تغيير.']
+];
+function showTab(id) {
+  TABS.forEach(t => {
+    const s = $('sec-' + t[0]); if (s) s.classList.toggle('on', t[0] === id);
+    const b = $('tab-' + t[0]); if (b) b.classList.toggle('on', t[0] === id);
+  });
+  window.scrollTo(0, 0);
+}
+TABS.forEach(t => {
+  const b = $('tab-' + t[0]); if (!b) return;
+  b.onclick = () => showTab(t[0]);
+  let lp = null;
+  b.addEventListener('touchstart', () => { lp = setTimeout(() => toast(t[1], 'info'), 480); }, { passive: true });
+  b.addEventListener('touchend', () => clearTimeout(lp));
+  b.addEventListener('touchmove', () => clearTimeout(lp));
+  b.oncontextmenu = e => { e.preventDefault(); toast(t[1], 'info'); };
+});
 $('rowSearch').oninput = renderRows;
 $('offersOnly').onchange = renderRows;
 function setMode(pick) {
@@ -644,9 +742,13 @@ function renderDash() {
     `<span class="chip">مخفية <b>${hid}</b></span>` +
     `<span class="chip">مخزون منخفض <b>${low}</b></span>`;
   const L = auditLog();
+  const rowHtml = e => `<div class="audrow"><span class="at">${new Date(e.at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(audDesc(e))}</span></div>`;
   $('auditList').innerHTML = L.length
-    ? L.slice(-8).reverse().map(e => `<div class="audrow"><span class="at">${new Date(e.at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(audDesc(e))}</span></div>`).join('')
+    ? L.slice(-8).reverse().map(rowHtml).join('')
     : '<div class="dt" style="padding:6px 0">لا تغييرات مسجلة بعد — أي تعديل سعر أو توفر أو إخفاء يُسجَّل هنا.</div>';
+  $('histList').innerHTML = L.length
+    ? L.slice().reverse().map(rowHtml).join('')
+    : '<div class="dt" style="padding:6px 0">لا تغييرات مسجلة بعد.</div>';
   const lastUndo = L.slice().reverse().find(undoable);
   $('undoBtn').style.display = lastUndo ? '' : 'none';
   $('undoBtn').onclick = lastUndo ? () => undoEntry(lastUndo) : null;
