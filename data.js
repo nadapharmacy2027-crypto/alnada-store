@@ -399,12 +399,8 @@ const DATA = {
   "showSeed": true,
   "showStock": true,
   "stockMode": false,
-  "stock": {
-   "p:pmx0gibtu": 5
-  },
-  "stockLabels": {
-   "p:pmx0gibtu": "PANADOL SOLUBLE 500MG TAB"
-  },
+  "stock": {},
+  "stockLabels": {},
   "audit": [
    {
     "at": "2026-11-28T13:10:52.985Z",
@@ -453,6 +449,14 @@ const DATA = {
     "id": "p:pmx0gibtu",
     "label": "PANADOL SOLUBLE 500MG TAB",
     "b": null,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T13:52:14.719Z",
+    "act": "stock-off",
+    "id": "p:pmx0gibtu",
+    "label": "PANADOL SOLUBLE 500MG TAB",
+    "b": 5,
     "a": null
    }
   ]
