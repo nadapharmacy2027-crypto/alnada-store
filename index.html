@@ -286,7 +286,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.4.0';
+const STORE_VER = '3.5.0';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -578,6 +578,15 @@ function drawCartState(){
   $('cartBtn2').disabled = count === 0;
 }
 
+// تسجيل الطلب عند ضغط زر الإرسال لواتساب (للوحة الإدارة). لا أسماء أدوية للطلبات الشهرية/بالصورة ولا بيانات صحية: نوع الطلب فقط.
+const SB_URL = 'https://vpykewgggdoxlacywzgz.supabase.co', SB_KEY = 'sb_publishable_oGmBfRBl3vOTY_fJx4JvQA_AozorB9v';
+function logOrder(kind, body){
+  try {
+    fetch(SB_URL + '/rest/v1/orders', { method: 'POST', keepalive: true,
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify(Object.assign({ kind: kind, status: 'new', items: [], total: 0 }, body || {})) }).catch(() => {});
+  } catch(e) {}
+}
 let name = '', phone = '', handover = 'الاستلام من الصيدلية';
 function orderUrl(){
   const L = lines();
@@ -613,6 +622,7 @@ function openCart(){
       <p class="caption">يفتح واتساب برسالة مجهزة بتفاصيل طلبك لإرسالها للصيدلية.</p>`;
     $('cartBody').querySelectorAll('[data-cinc]').forEach(b => b.onclick = () => { setQty(b.dataset.cinc, (cart[b.dataset.cinc]||0)+1); openCart(); });
     $('cartBody').querySelectorAll('[data-cdec]').forEach(b => b.onclick = () => { setQty(b.dataset.cdec, (cart[b.dataset.cdec]||0)-1); openCart(); });
+    $('orderBtn').addEventListener('click', logCart);
     $('fName').oninput = e => { name = e.target.value; $('orderBtn').href = orderUrl(); };
     $('fPhone').oninput = e => { phone = e.target.value; $('orderBtn').href = orderUrl(); };
     $('cartBody').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { handover = b.dataset.h; openCart(); });
@@ -621,7 +631,14 @@ function openCart(){
 }
 
 $('cartBtn').onclick = openCart;
-$('barOrder').onclick = () => { window.open(orderUrl(), '_blank'); };
+const logCart = () => {
+  const L = lines();
+  logOrder('cart', { items: L.map(l => ({ id: l.p.id, t: l.p.title, q: l.qty, p: pval(l.p.price) })), total: L.reduce((n, l) => n + (pval(l.p.price) || 0) * l.qty, 0), customer_name: name.trim() || null, customer_phone: phone.trim() || null, handover: handover });
+};
+$('barOrder').onclick = () => {
+  logCart();
+  window.open(orderUrl(), '_blank');
+};
 // زر «استشر الصيدلي» أصبح عائمًا (askFab) — الربط مع بقية أزرار «المزيد»
 $('barRx').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، سأرفق صورة الوصفة الطبية في هذه المحادثة.');
 $('askClose').onclick = () => $('askDlg').close();
@@ -919,6 +936,8 @@ function drawPlan(){
 $('planBtn').onclick = () => { drawPlan(); $('planDlg').showModal(); };
 // «اطلب علاجك بالصورة»: نفس مسار صورة الوصفة الحالي — واتساب فقط، لا صور داخل التطبيق
 $('photoBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، سأرفق صورة العلاج أو الوصفة الطبية في هذه المحادثة.');
+$('photoBtn').addEventListener('click', () => logOrder('photo', {}));
+$('planOrder').addEventListener('click', () => logOrder('monthly', {}));
 $('planClose').onclick = () => $('planDlg').close();
 $('planAdd').onclick = () => {
   const v = $('planName').value.trim();
