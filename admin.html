@@ -24,6 +24,10 @@ table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13p
 th, td { border-bottom: 1px solid var(--hair); padding: 8px 6px; text-align: right; vertical-align: top; }
 th { color: var(--ink2); font-size: 12px; }
 td .input { padding: 7px 8px; font-size: 13px; }
+tr.offrow td { background: #fdf3f4; }
+.offbadge { display: inline-block; background: var(--red); color: #fff; font-size: 11px; border-radius: 6px; padding: 1px 7px; margin-inline-start: 6px; }
+.actcell { display: flex; flex-direction: column; gap: 4px; }
+.btn-off { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 .pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
 .rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
 h2 { font-size: 18px; margin: 0; }
@@ -72,14 +76,25 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       أي تعديل تضغط بعده «حفظ ونشر» يصل كل العملاء. الأسعار بالريال السعودي. حقل «السعر قبل الخصم» اختياري: إن وضعت سعراً أعلى من السعر الحالي يظهر المنتج كعرض مع السعر القديم مشطوباً. دليل الأدوية (أدوية الوصفة) لا يُعدَّل من هنا ولا يُضاف للسلة أبداً — لتعديله راسل المساعد.
     </div>
     <div class="rowhead"><h2>المنتجات</h2><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+      <input class="input" id="rowSearch" placeholder="ابحث هنا للوصول لصنف بسرعة (بالاسم أو الوصف)…" style="flex:1">
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" id="offersOnly"> العروض فقط</label>
+    </div>
+    <div id="rowCount" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
     <table>
-      <caption>عدّل الخلايا مباشرة ثم اضغط «حفظ ونشر».</caption>
+      <caption>عدّل الخلايا مباشرة ثم اضغط «حفظ ونشر». زر «أضف للعروض» ينقل الصنف لقسم العروض في المتجر: اكتب سعرًا أعلى من سعره الحالي في خانة «قبل الخصم» ثم اضغطه. «إنهاء العرض» يعيده لسعره فقط.</caption>
       <thead><tr><th>صورة</th><th>الاسم</th><th>الوصف</th><th>القسم</th><th>السعر</th><th>قبل الخصم</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
 
     <div class="rowhead"><h2>إعدادات المتجر</h2></div>
     <div class="addbox">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px">
+        <input type="checkbox" id="sFullCat" style="margin-top:3px">
+        <span>عرض دليل الأدوية وسجلات هيئة الغذاء والدواء في المتجر<br>
+          <span style="color:var(--ink2);font-size:12px">إن أزلت التحديد يعرض المتجر ونتائج البحث الأصناف التي أضفتها أنت فقط (قائمة المنتجات بالأعلى)، ويختفي دليل الأدوية وسجل الهيئة وسجل التجميل. طلبات الوصفة عبر واتساب تبقى كما هي دائمًا. يسري التغيير بعد «حفظ ونشر».</span>
+        </span>
+      </label>
       <label class="field">رقم واتساب استقبال الطلبات والوصفات (بصيغة دولية بلا + مثل 9665xxxxxxxx)<input class="input" id="sWa" dir="ltr" inputmode="tel"></label>
       <div class="field">سعر دواء بدون وصفة (يتجاوز السعر المرجعي لهيئة الغذاء والدواء). اكتب الاسم التجاري كما يظهر في نتيجة البحث تمامًا، ثم القوة كما تظهر (اختياري إن لم تظهر قوة)
         <input class="input" id="dpName" dir="ltr" placeholder="PANADOL 500 mg film-coated tablet">
@@ -209,6 +224,7 @@ async function loadData() {
   DATA = JSON.parse(txt.slice(start, end + 1));
   DATA.settings = DATA.settings || {};
   $('sWa').value = DATA.settings.wa || '';
+  $('sFullCat').checked = DATA.settings.fullCatalog !== false;
   renderDP();
   renderRows();
   status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
@@ -220,18 +236,26 @@ function priceStr(n) { return n === null ? '' : n.toFixed(2) + ' ر.س'; }
 function renderRows() {
   const cats = DATA.categories;
   $('nCat').innerHTML = cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
-  $('rows').innerHTML = DATA.products.map((p, i) => {
+  const q = $('rowSearch').value.trim().toLowerCase();
+  const onlyOffers = $('offersOnly').checked;
+  const list = DATA.products.map((p, i) => ({ p, i })).filter(x => {
+    if (onlyOffers && !x.p.was) return false;
+    if (!q) return true;
+    return ((x.p.title || '') + ' ' + (x.p.detail || '')).toLowerCase().indexOf(q) >= 0;
+  });
+  $('rowCount').textContent = (q || onlyOffers) ? `عرض ${list.length} من ${DATA.products.length} صنف` : '';
+  $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
-    return `<tr>
+    return `<tr${p.was ? ' class="offrow"' : ''}>
       <td><img class="pimg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';"><button class="btn btn-danger" style="color:var(--teal);border-color:var(--teal)" data-img="${i}" type="button" title="تغيير الصورة">📷</button></td>
-      <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}"></td>
+      <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}">${p.was ? '<span class="offbadge">عرض</span>' : ''}</td>
       <td><input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></td>
       <td><select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></td>
       <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></td>
       <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></td>
-      <td><button class="btn btn-danger" data-del="${i}" type="button">حذف</button></td>
+      <td><div class="actcell"><button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button><button class="btn btn-danger" data-del="${i}" type="button">حذف</button></div></td>
     </tr>`;
-  }).join('');
+  }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ink2);padding:18px">لا أصناف مطابقة لبحثك.</td></tr>';
   $('rows').querySelectorAll('input[data-k], select[data-k]').forEach(el => {
     el.onchange = () => {
       const p = DATA.products[+el.dataset.i], k = el.dataset.k;
@@ -240,10 +264,37 @@ function renderRows() {
     };
   });
   $('rows').querySelectorAll('[data-img]').forEach(b => b.onclick = () => { rowImgTarget = +b.dataset.img; $('rowImg').click(); });
+  // زر العروض: الوضع محفوظ لحظة العرض حتى لا يلتبس مع حفظ الخلية عند الضغط
+  $('rows').querySelectorAll('[data-off]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.off, p = DATA.products[i];
+    if (b.dataset.mode === 'rm') {
+      p.was = ''; renderRows();
+      status(`أُزيل «${p.title}» من العروض. اضغط «حفظ ونشر».`, 'ok');
+      return;
+    }
+    const inp = $('rows').querySelector('input[data-k="was"][data-i="' + i + '"]');
+    const n = inp ? fmtNum(inp.value) : null;
+    const pv = pval(p.price);
+    if (n === null || pv === null || n <= pv) {
+      if (n !== null && pv !== null && n <= pv) p.was = '';
+      status(`لكي يدخل «${p.title}» في العروض: اكتب في خانة «قبل الخصم» سعرًا أعلى من سعره الحالي (${pv === null ? '—' : pv} ر.س) ثم اضغط «أضف للعروض».`, 'err');
+      return;
+    }
+    p.was = priceStr(n);
+    renderRows();
+    status(`أُضيف «${p.title}» إلى العروض وسيظهر السعر القديم (${p.was}) مشطوبًا للعملاء. اضغط «حفظ ونشر».`, 'ok');
+  });
   $('rows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(+b.dataset.del, 1); renderRows(); }
   });
 }
+$('rowSearch').oninput = renderRows;
+$('offersOnly').onchange = renderRows;
+$('sFullCat').onchange = () => {
+  DATA.settings = DATA.settings || {};
+  DATA.settings.fullCatalog = $('sFullCat').checked;
+  status($('sFullCat').checked ? 'سيُعرض دليل الأدوية وسجلات الهيئة في المتجر. اضغط «حفظ ونشر».' : 'سيُقتصر المتجر والبحث على الأصناف التي أضفتها فقط. اضغط «حفظ ونشر».', 'ok');
+};
 
 // تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
 let rowImgTarget = null;
@@ -319,6 +370,7 @@ $('publishBtn').onclick = async () => {
     }
     status('جارٍ حفظ المنتجات…');
     DATA.settings = DATA.settings || {};
+    DATA.settings.fullCatalog = $('sFullCat').checked;
     const wa = $('sWa').value.replace(/[^0-9]/g, '');
     if (wa) DATA.settings.wa = wa;
     const body = 'const DATA = ' + JSON.stringify(DATA, null, 1) + ';\n';

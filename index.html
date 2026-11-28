@@ -230,6 +230,9 @@ const saveExt = () => { try { localStorage.setItem('nada-ext', JSON.stringify(EX
 const getP = id => byId[id] || EXT[id];
 const XREG = {};
 const DPO = (DATA.settings && DATA.settings.drugPrices) || {};
+// وضع المتجر: fullCatalog=false (من لوحة التحكم) يعرض فقط أصناف الصيدلية المضافة من اللوحة، ويُخفي دليل الأدوية وسجلات الهيئة من البحث
+const FULL_CAT = !DATA.settings || DATA.settings.fullCatalog !== false;
+if (!FULL_CAT) $('q').placeholder = 'ابحث في منتجات الصيدلية…';
 
 document.getElementById('rxBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد توصيل أدويتي بوصفة طبية. سأرفق صورة الوصفة في هذه المحادثة.');
 
@@ -334,6 +337,7 @@ function renderLocalDrugs(){
   bindX($('resDrug'));
 }
 function renderSfda(){
+  if (!FULL_CAT) { $('resSfda').innerHTML = ''; return; }
   const items = RES.sfda.slice(0, RES.sfdaShown);
   const more = RES.sfda.length - items.length;
   if (!items.length) {
@@ -363,16 +367,16 @@ function drawAll(){
     $('sections').innerHTML = '';
     $('nores').style.display = 'none';
     const prods = scoreLocal(DATA.products, q);
-    RES.local = scoreLocal(DRUG_LIST, q);
+    RES.local = FULL_CAT ? scoreLocal(DRUG_LIST, q) : [];
     RES.localShown = RES_PAGE;
     $('resProdH').style.display = prods.length ? '' : 'none';
     $('resProd').innerHTML = prods.map(tile).join('');
-    $('resDrugH').style.display = (RES.local.length || q.length >= 2) ? '' : 'none';
+    $('resDrugH').style.display = (FULL_CAT && (RES.local.length || q.length >= 2)) ? '' : 'none';
     renderLocalDrugs();
-    $('resSfda').innerHTML = q.length >= 2 ? '<li class="spin">جارٍ البحث في سجلات هيئة الغذاء والدواء…</li>' : '';
+    $('resSfda').innerHTML = (FULL_CAT && q.length >= 2) ? '<li class="spin">جارٍ البحث في سجلات هيئة الغذاء والدواء…</li>' : '';
     $('resCosmH').style.display = 'none'; $('resCosm').innerHTML = '';
     $('resNone').style.display = (prods.length || RES.local.length) ? 'none' : '';
-    if (q.length >= 2) unifiedSearch(q); else { RES.sfda = []; RES.cosm = []; }
+    if (FULL_CAT && q.length >= 2) unifiedSearch(q); else { RES.sfda = []; RES.cosm = []; }
     $('results').style.display = '';
     bindTiles();
     drawCartState();
@@ -487,7 +491,7 @@ drawAll();
 if (location.hash.indexOf('#q=') === 0) { try { $('q').value = decodeURIComponent(location.hash.slice(3)); drawAll(); } catch(e) {} }
 
 // سجل المستحضرات العشبية والصحية (SFDA 2023): يُدمج مع دليل الأدوية بعد التحميل، معلومات فقط
-fetch('data/guide-health.json').then(r => r.ok ? r.json() : []).then(rows => {
+if (FULL_CAT) fetch('data/guide-health.json').then(r => r.ok ? r.json() : []).then(rows => {
   rows.forEach(r => DRUG_LIST.push({ id: 'h-' + r[0], title: r[0], sci: r[1], sciAr: '', detail: (r[2] ? r[2] + ' · ' : '') + r[3] }));
   if ($('q').value.trim()) drawAll();
 }).catch(() => {});
@@ -588,6 +592,7 @@ async function mainThreadSearch(jobs, q){
   return { sfda: { rows: sRows.slice(0, 300).map(r => r.it), total: sRows.length }, cosm: { rows: cRows.slice(0, 300).map(r => r.it), total: cRows.length } };
 }
 function renderCosmRes(){
+  if (!FULL_CAT) { $('resCosmH').style.display = 'none'; $('resCosm').innerHTML = ''; return; }
   const items = RES.cosm.slice(0, RES.cosmShown);
   const more = RES.cosm.length - items.length;
   $('resCosmH').style.display = items.length ? '' : 'none';
