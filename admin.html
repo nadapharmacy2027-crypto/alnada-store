@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة تحكم صيدلية الندى</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="img/logo.jpg">
+<style>
+:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 24px; margin: 8px 0 2px; }
+.sub { color: var(--ink2); margin: 0 0 16px; font-size: 14px; }
+.callout { border: 1px solid var(--hair); border-radius: 12px; background: var(--sand); padding: 14px; line-height: 1.8; margin: 12px 0; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); margin-top: 8px; }
+.input, select.input { font: inherit; padding: 9px 10px; border: 1px solid var(--hair); border-radius: 8px; color: var(--ink); background: var(--page); width: 100%; }
+.btn { font: inherit; font-weight: 600; border: 1px solid var(--hair); border-radius: 8px; padding: 11px 16px; background: var(--page); color: var(--ink); cursor: pointer; }
+.btn-main { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-danger { color: var(--red); border-color: var(--red); background: none; padding: 8px 12px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: default; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--hair); padding: 8px 6px; text-align: right; vertical-align: top; }
+th { color: var(--ink2); font-size: 12px; }
+td .input { padding: 7px 8px; font-size: 13px; }
+.pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
+.rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+h2 { font-size: 18px; margin: 0; }
+#status { margin-top: 12px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+.ok { color: var(--teal); } .err { color: var(--red); }
+.hidden { display: none; }
+.addbox { border: 1px dashed var(--ink4); border-radius: 12px; padding: 14px; margin-top: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة تحكم صيدلية الندى</h1>
+  <p class="sub">تعديل الأسعار والخصومات وإضافة الأصناف — التعديلات تظهر لكل العملاء بعد الحفظ بحوالي دقيقة.</p>
+
+  <div id="gate">
+    <div class="callout">
+      <b>الدخول للوحة التحكم</b>
+      أدخل رمز التعديل (GitHub token) الذي استلمته. يُحفظ في هذا الجهاز فقط ولا يظهر لأحد غيرك.
+    </div>
+    <label class="field">رمز التعديل<input class="input" id="token" dir="ltr" type="password" autocomplete="off"></label>
+    <div style="margin-top:12px"><button class="btn btn-main" id="gateBtn" type="button">دخول</button></div>
+    <div id="gateMsg" class="err" style="margin-top:8px"></div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="callout" style="font-size:13px">
+      أي تعديل تضغط بعده «حفظ ونشر» يصل كل العملاء. الأسعار بالريال السعودي. حقل «السعر قبل الخصم» اختياري: إن وضعت سعراً أعلى من السعر الحالي يظهر المنتج كعرض مع السعر القديم مشطوباً. دليل الأدوية (أدوية الوصفة) لا يُعدَّل من هنا ولا يُضاف للسلة أبداً — لتعديله راسل المساعد.
+    </div>
+    <div class="rowhead"><h2>المنتجات</h2><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <table>
+      <caption>عدّل الخلايا مباشرة ثم اضغط «حفظ ونشر».</caption>
+      <thead><tr><th>صورة</th><th>الاسم</th><th>الوصف</th><th>القسم</th><th>السعر</th><th>قبل الخصم</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="addbox">
+      <h2 style="margin-bottom:8px">إضافة صنف جديد</h2>
+      <div class="grid2">
+        <label class="field">الاسم<input class="input" id="nTitle"></label>
+        <label class="field">الوصف (اختياري)<input class="input" id="nDetail"></label>
+        <label class="field">السعر (ر.س)<input class="input" id="nPrice" dir="ltr" inputmode="decimal"></label>
+        <label class="field">السعر قبل الخصم (اختياري)<input class="input" id="nWas" dir="ltr" inputmode="decimal"></label>
+        <label class="field">القسم<select class="input" id="nCat"></select></label>
+        <label class="field">صورة المنتج (اختياري)<input class="input" id="nImg" type="file" accept="image/*"></label>
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-main" id="addBtn" type="button">أضف إلى القائمة</button></div>
+      <div style="font-size:12px;color:var(--ink2);margin-top:6px">بعد الإضافة اضغط «حفظ ونشر» لتظهر للعملاء.</div>
+    </div>
+
+    <div id="status"></div>
+    <div style="margin-top:20px"><button class="btn" id="logoutBtn" type="button">مسح رمز التعديل من هذا الجهاز</button></div>
+  </div>
+</div>
+
+<script>
+const OWNER = 'nadapharmacy2027-crypto';
+const REPO = 'alnada-store';
+const API = 'https://api.github.com';
+const $ = id => document.getElementById(id);
+const enc = s => btoa(unescape(encodeURIComponent(s)));
+const dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+let token = localStorage.getItem('nada-gh-token') || '';
+let DATA = null, dataSha = null;
+const pendingImages = {}; // filename -> base64
+
+function hdr() { return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; }
+function status(msg, cls) { $('status').textContent = msg; $('status').className = cls || ''; }
+
+async function api(path, opts) {
+  const r = await fetch(API + path, Object.assign({ headers: hdr() }, opts || {}));
+  if (!r.ok) { const t = await r.text(); throw new Error('GitHub: ' + r.status + ' ' + t.slice(0, 200)); }
+  return r.status === 204 ? null : r.json();
+}
+
+async function loadData() {
+  status('جارٍ تحميل البيانات…');
+  const f = await api('/repos/' + OWNER + '/' + REPO + '/contents/data.js');
+  dataSha = f.sha;
+  const txt = dec(f.content);
+  const start = txt.indexOf('{'), end = txt.lastIndexOf('}');
+  DATA = JSON.parse(txt.slice(start, end + 1));
+  renderRows();
+  status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
+}
+
+function fmtNum(v) { const n = parseFloat(v); return isNaN(n) ? null : n; }
+function priceStr(n) { return n === null ? '' : n.toFixed(2) + ' ر.س'; }
+
+function renderRows() {
+  const cats = DATA.categories;
+  $('nCat').innerHTML = cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+  $('rows').innerHTML = DATA.products.map((p, i) => {
+    const pv = pval(p.price), wv = pval(p.was);
+    return `<tr>
+      <td><img class="pimg" src="${p.photo}" alt=""></td>
+      <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}"></td>
+      <td><input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></td>
+      <td><select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></td>
+      <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></td>
+      <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></td>
+      <td><button class="btn btn-danger" data-del="${i}" type="button">حذف</button></td>
+    </tr>`;
+  }).join('');
+  $('rows').querySelectorAll('input[data-k], select[data-k]').forEach(el => {
+    el.onchange = () => {
+      const p = DATA.products[+el.dataset.i], k = el.dataset.k;
+      if (k === 'price' || k === 'was') { const n = fmtNum(el.value); p[k] = n === null ? (k === 'was' ? '' : p[k]) : priceStr(n); }
+      else p[k] = el.value;
+    };
+  });
+  $('rows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(+b.dataset.del, 1); renderRows(); }
+  });
+}
+
+function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+const pval = p => { const m = (p || '').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
+
+$('addBtn').onclick = () => {
+  const title = $('nTitle').value.trim();
+  const price = fmtNum($('nPrice').value);
+  if (!title || price === null) { status('أدخل اسم الصنف وسعره على الأقل.', 'err'); return; }
+  const id = 'p' + Date.now().toString(36);
+  const p = {
+    id, cat: $('nCat').value, title,
+    detail: $('nDetail').value.trim(),
+    price: priceStr(price),
+    was: (fmtNum($('nWas').value) !== null && fmtNum($('nWas').value) > price) ? priceStr(fmtNum($('nWas').value)) : '',
+    photo: 'img/logo.jpg'
+  };
+  const file = $('nImg').files[0];
+  if (file) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const fname = 'img/' + id + '.' + ext;
+    const rd = new FileReader();
+    rd.onload = () => { pendingImages[fname] = rd.result.split(',')[1]; p.photo = fname; DATA.products.push(p); renderRows(); status('أُضيف «' + title + '» مع صورته. اضغط «حفظ ونشر».', 'ok'); };
+    rd.readAsDataURL(file);
+  } else {
+    DATA.products.push(p); renderRows();
+    status('أُضيف «' + title + '» (بصورة الشعار مؤقتاً). اضغط «حفظ ونشر».', 'ok');
+  }
+  $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = '';
+};
+
+$('publishBtn').onclick = async () => {
+  $('publishBtn').disabled = true;
+  try {
+    for (const [path, b64] of Object.entries(pendingImages)) {
+      status('جارٍ رفع ' + path + '…');
+      await api('/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
+        method: 'PUT',
+        body: JSON.stringify({ message: 'admin: add product image ' + path, content: b64 })
+      });
+      delete pendingImages[path];
+    }
+    status('جارٍ حفظ المنتجات…');
+    const body = 'const DATA = ' + JSON.stringify(DATA, null, 1) + ';\n';
+    const res = await api('/repos/' + OWNER + '/' + REPO + '/contents/data.js', {
+      method: 'PUT',
+      body: JSON.stringify({ message: 'admin: update catalog', content: enc(body), sha: dataSha })
+    });
+    dataSha = res.content.sha;
+    status('تم الحفظ والنشر بنجاح. تظهر التعديلات للعملاء خلال دقيقة تقريباً.', 'ok');
+  } catch (e) {
+    status('تعذر الحفظ: ' + e.message + '\nإن تكرر، امسح الرمز وأعد إدخاله، أو راسل المساعد.', 'err');
+  } finally {
+    $('publishBtn').disabled = false;
+  }
+};
+
+$('logoutBtn').onclick = () => { localStorage.removeItem('nada-gh-token'); location.reload(); };
+
+async function enter() {
+  token = $('token').value.trim() || token;
+  if (!token) { $('gateMsg').textContent = 'أدخل الرمز أولاً.'; return; }
+  $('gateMsg').textContent = '';
+  try {
+    await api('/repos/' + OWNER + '/' + REPO);
+    localStorage.setItem('nada-gh-token', token);
+    $('gate').classList.add('hidden');
+    $('panel').classList.remove('hidden');
+    loadData();
+  } catch (e) {
+    $('gateMsg').textContent = 'الرمز غير صحيح أو لا يملك صلاحية المستودع.';
+  }
+}
+$('gateBtn').onclick = enter;
+
+if (token) {
+  $('gate').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  loadData().catch(() => { localStorage.removeItem('nada-gh-token'); location.reload(); });
+}
+</script>
+</body>
+</html>
