@@ -1315,5 +1315,27 @@ $('setupBtn').onclick = setup;
   }
 })();
 </script>
+<audio id="welcomeSnd" src="media/welcome.mp3" preload="auto"></audio>
+<script>
+// صوت الترحيب: يُشغَّل مرة واحدة عند فتح التطبيق — مباشرة حيث يسمح النظام، وإلا عند أول لمسة (قيود التشغيل التلقائي)
+(function () {
+  var a = document.getElementById('welcomeSnd');
+  if (!a) return;
+  var played = false;
+  function cleanup() { document.removeEventListener('pointerdown', onTouch); document.removeEventListener('touchstart', onTouch); }
+  function attempt() {
+    if (played) return;
+    try {
+      var pr = a.play();
+      if (pr && pr.then) pr.then(function () { played = true; cleanup(); }).catch(function () {});
+      else { played = true; cleanup(); }
+    } catch (e) {}
+  }
+  function onTouch() { attempt(); }
+  document.addEventListener('pointerdown', onTouch);
+  document.addEventListener('touchstart', onTouch);
+  window.addEventListener('load', function () { setTimeout(attempt, 800); });
+})();
+</script>
 </body>
 </html>
