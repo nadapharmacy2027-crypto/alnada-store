@@ -115,6 +115,10 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .input { font: inherit; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 8px; color: var(--ink); }
 .mini { font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--hair); background: var(--page); cursor: pointer; }
 .drugs { list-style: none; margin: 12px 0 0; padding: 0; }
+.drug { flex-wrap: wrap; }
+.drug .cmain { flex: 1 1 60%; min-width: 0; }
+.drug .btn-add { flex: 1 1 100%; padding: 8px 10px; font-size: 13px; }
+.drug .stepper { flex: 1 1 100%; justify-content: center; }
 .drug { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .rx { font-size: 12px; font-weight: 600; color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
 .otc { font-size: 12px; font-weight: 600; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
@@ -224,6 +228,13 @@ let cart = {};
 try { cart = JSON.parse(localStorage.getItem('nada-cart') || '{}'); } catch(e) {}
 const save = () => { try { localStorage.setItem('nada-cart', JSON.stringify(cart)); } catch(e) {} };
 const byId = {}; DATA.products.forEach(p => byId[p.id] = p);
+// أدوية بدون وصفة (OTC) فقط تُضاف للسلة من نتائج البحث؛ بيانات الصنف تُحفظ محليًا مع السلة
+let EXT = {};
+try { EXT = JSON.parse(localStorage.getItem('nada-ext') || '{}'); } catch(e) {}
+const saveExt = () => { try { localStorage.setItem('nada-ext', JSON.stringify(EXT)); } catch(e) {} };
+const getP = id => byId[id] || EXT[id];
+const XREG = {};
+const DPO = (DATA.settings && DATA.settings.drugPrices) || {};
 
 document.getElementById('rxBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد توصيل أدويتي بوصفة طبية. سأرفق صورة الوصفة في هذه المحادثة.');
 
@@ -323,6 +334,13 @@ function renderSfda(){
   $('resNone').style.display = 'none';
   const b = $('sfdaMore');
   if (b) b.onclick = () => { RES.sfdaShown += RES_PAGE; renderSfda(); };
+  const xset = (k, q) => {
+    if (q <= 0) delete cart[k]; else { cart[k] = q; if (XREG[k]) { EXT[k] = XREG[k]; saveExt(); } }
+    save(); drawCartState(); renderSfda();
+  };
+  $('resSfda').querySelectorAll('[data-xadd]').forEach(e => e.onclick = () => xset(decodeURIComponent(e.dataset.xadd), 1));
+  $('resSfda').querySelectorAll('[data-xinc]').forEach(e => { const k = decodeURIComponent(e.dataset.xinc); e.onclick = () => xset(k, (cart[k]||0)+1); });
+  $('resSfda').querySelectorAll('[data-xdec]').forEach(e => { const k = decodeURIComponent(e.dataset.xdec); e.onclick = () => xset(k, (cart[k]||0)-1); });
 }
 function drawAll(){
   const q = $('q').value.trim();
@@ -386,7 +404,7 @@ function setQty(id, q){
   save(); drawAll();
 }
 
-const lines = () => Object.entries(cart).map(([id,qty]) => ({p: byId[id], qty})).filter(l => l.p && l.qty > 0);
+const lines = () => Object.entries(cart).map(([id,qty]) => ({p: getP(id), qty})).filter(l => l.p && l.qty > 0);
 
 function drawCartState(){
   const L = lines();
@@ -489,7 +507,17 @@ function sfdaRow(it){
   const badge = it[4] === 'P' ? '<span class="rx">يُصرف بوصفة</span>' : it[4] === 'O' ? '<span class="otc">بدون وصفة</span>' : '';
   const sf = [it[2], it[3]].filter(Boolean).join(' · ');
   const meta = [it[6], it[7] ? 'ATC: ' + it[7] : ''].filter(Boolean).join(' · ');
-  return `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${meta ? `<div class="dt">${meta}</div>` : ''}</div>${badge}<span class="price" title="السعر الرسمي لهيئة الغذاء والدواء — مرجع فقط">${it[5] ? it[5] + ' ر.س' : ''}</span></li>`;
+  const key = 'x:' + it[0] + '|' + (it[2] || '');
+  const priceRaw = (DPO[key] !== undefined && DPO[key] !== '') ? DPO[key] : it[5];
+  let act = '';
+  // زر السلة للأدوية المصنفة بدون وصفة (O) حصرًا وبسعر معروف؛ الموصوفة وغير المعروفة لا زر لها أبدًا
+  if (it[4] === 'O' && pval(String(priceRaw || '')) !== null) {
+    XREG[key] = { id: key, title: it[0], detail: sf, price: Number(pval(String(priceRaw))).toFixed(2) + ' ر.س' };
+    const q = cart[key] || 0;
+    act = q === 0 ? `<button type="button" class="btn btn-add" data-xadd="${encodeURIComponent(key)}">أضف إلى السلة</button>`
+      : `<div class="stepper"><button type="button" class="step" data-xinc="${encodeURIComponent(key)}">+</button><span class="qty">${q}</span><button type="button" class="step" data-xdec="${encodeURIComponent(key)}">−</button></div>`;
+  }
+  return `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${meta ? `<div class="dt">${meta}</div>` : ''}</div>${badge}<span class="price" title="السعر المرجعي لهيئة الغذاء والدواء">${priceRaw ? String(priceRaw).replace(/ ?ر\.س$/, '') + ' ر.س' : ''}</span>${act}</li>`;
 }
 function sfdaGroups(items){
   const map = new Map();

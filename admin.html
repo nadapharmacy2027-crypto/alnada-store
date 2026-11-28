@@ -65,6 +65,13 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <div class="rowhead"><h2>إعدادات المتجر</h2></div>
     <div class="addbox">
       <label class="field">رقم واتساب استقبال الطلبات والوصفات (بصيغة دولية بلا + مثل 9665xxxxxxxx)<input class="input" id="sWa" dir="ltr" inputmode="tel"></label>
+      <div class="field">سعر دواء بدون وصفة (يتجاوز السعر المرجعي لهيئة الغذاء والدواء). اكتب الاسم التجاري كما يظهر في نتيجة البحث تمامًا، ثم القوة كما تظهر (اختياري إن لم تظهر قوة)
+        <input class="input" id="dpName" dir="ltr" placeholder="PANADOL 500 mg film-coated tablet">
+        <input class="input" id="dpStr" dir="ltr" placeholder="القوة (مثل 500)" style="margin-top:6px">
+        <input class="input" id="dpPrice" dir="ltr" inputmode="decimal" placeholder="السعر ر.س" style="margin-top:6px">
+        <button class="btn" id="dpAdd" type="button" style="margin-top:6px">إضافة السعر</button>
+        <ul id="dpList" style="padding-inline-start:18px;font-size:13px"></ul>
+      </div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">يصل تغيير الرقم لكل العملاء بعد «حفظ ونشر»، لكل أزرار واتساب في المتجر.</div>
     </div>
 
@@ -135,6 +142,7 @@ async function loadData() {
   DATA = JSON.parse(txt.slice(start, end + 1));
   DATA.settings = DATA.settings || {};
   $('sWa').value = DATA.settings.wa || '';
+  renderDP();
   renderRows();
   status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
 }
@@ -187,6 +195,19 @@ $('rowImg').onchange = async () => {
   } catch (e) { status('تعذرت معالجة الصورة.', 'err'); }
 };
 
+function renderDP() {
+  const m = (DATA.settings && DATA.settings.drugPrices) || {};
+  $('dpList').innerHTML = Object.keys(m).map(k => `<li>${esc(k.slice(2))} : ${esc(String(m[k]))} ر.س <button class="btn btn-danger" data-dp="${encodeURIComponent(k)}" type="button">حذف</button></li>`).join('') || '<li>لا أسعار مخصصة.</li>';
+  $('dpList').querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { delete DATA.settings.drugPrices[decodeURIComponent(b.dataset.dp)]; renderDP(); });
+}
+$('dpAdd').onclick = () => {
+  const n = $('dpName').value.trim(), pr = fmtNum($('dpPrice').value);
+  if (!n || pr === null) { status('أدخل اسم الدواء والسعر.', 'err'); return; }
+  DATA.settings = DATA.settings || {}; DATA.settings.drugPrices = DATA.settings.drugPrices || {};
+  DATA.settings.drugPrices['x:' + n + '|' + $('dpStr').value.trim()] = pr.toFixed(2);
+  $('dpName').value = $('dpStr').value = $('dpPrice').value = ''; renderDP();
+  status('أُضيف السعر. اضغط «حفظ ونشر».', 'ok');
+};
 function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 const pval = p => { const m = (p || '').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 
