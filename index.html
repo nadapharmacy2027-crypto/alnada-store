@@ -55,10 +55,10 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 #bar .btn { flex: 1; padding: 12px 6px; font-size: 14px; white-space: nowrap; }
 .blogo, .slogo { position: relative; }
 .drop { position: absolute; background: #1C9D75; border-radius: 50% 50% 55% 55%; opacity: 0; animation: dropFall 1.7s ease-in infinite; }
-.blogo .drop { width: 11px; height: 15px; left: 52%; top: 19%; animation-name: dropFall; }
-.slogo .drop { width: 8px; height: 11px; left: 56.5%; top: 17%; animation-name: dropFallS; }
-@keyframes dropFall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 82% { transform: translateY(50px); opacity: 1; } 100% { transform: translateY(56px); opacity: 0; } }
-@keyframes dropFallS { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 82% { transform: translateY(36px); opacity: 1; } 100% { transform: translateY(42px); opacity: 0; } }
+.blogo .drop { width: 9px; height: 12px; left: 45%; top: 35%; animation-name: dropFall; }
+.slogo .drop { width: 7px; height: 9px; left: 45%; top: 35%; animation-name: dropFallS; }
+@keyframes dropFall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 82% { transform: translateY(26px); opacity: 1; } 100% { transform: translateY(31px); opacity: 0; } }
+@keyframes dropFallS { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 82% { transform: translateY(19px); opacity: 1; } 100% { transform: translateY(23px); opacity: 0; } }
 .chip { font: inherit; padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--ink2); cursor: pointer; }
 .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
 h2 { font-size: 21px; margin: 26px 0 12px; }
@@ -116,8 +116,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <p class="sub">تسوّق واطلب عبر واتساب</p>
   <p class="intro">متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل بأسعار الصيدلية. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.</p>
   <p class="caption">أسعار استرشادية تُحدَّث من إدارة الصيدلية. صور المنتجات: المواقع الرسمية للعلامات التجارية.</p>
-  <p style="margin:12px 0 0"><a class="btn btn-order" style="max-width:420px;margin:0 auto;display:block" href="https://github.com/nadapharmacy2027-crypto/alnada-store/releases/download/v1.8/alnada-pharmacy.apk">حمّل تطبيق الأندرويد (APK)</a></p>
-  <div class="strip" id="strip"></div>
+    <div class="strip" id="strip"></div>
 
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث في المنتجات">
