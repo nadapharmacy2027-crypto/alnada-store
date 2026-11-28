@@ -129,7 +129,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 
 <script src="data.js"></script>
 <script>
-const WA = '966593864479';
+const WA = (DATA.settings && DATA.settings.wa) || '966593864479';
 const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);

@@ -301,5 +301,8 @@ const DATA = {
    "title": "كتافلام 50 مج 20 قرص",
    "id": "d-cataflam"
   }
- ]
+ ],
+ "settings": {
+  "wa": "966593864479"
+ }
 };
