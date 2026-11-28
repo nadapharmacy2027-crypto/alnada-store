@@ -453,7 +453,8 @@ function renderRows() {
   })
     .filter(x => x.sc > 0 && (!onlyOffers || x.p.was))
     .sort((a, b) => b.sc - a.sc);
-  $('rowCount').textContent = (q || onlyOffers) ? `عرض ${list.length} من ${DATA.products.length} صنف` : '';
+  storeCountText = (q || onlyOffers) ? `منتجاتك: عرض ${list.length} من ${DATA.products.length}` : '';
+  syncCounts();
   const smNow = stockMap();
   $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
@@ -484,7 +485,7 @@ function renderRows() {
         <button class="btn btn-danger" data-del="${i}" type="button">حذف</button>
       </div>
     </div>`;
-  }).join('') : '<div class="dt" style="text-align:center;padding:18px">لا أصناف مطابقة لبحثك.</div>';
+  }).join('') : (q ? '<div class="dt" style="text-align:center;padding:18px">لا نتائج في منتجاتك — نتائج القاعدة تظهر بالأسفل إن وُجدت.</div>' : '<div class="dt" style="text-align:center;padding:18px">لا أصناف بعد.</div>');
   $('rows').querySelectorAll('input[data-k], select[data-k], textarea[data-k]').forEach(el => {
     el.onchange = () => {
       const p = DATA.products[+el.dataset.i], k = el.dataset.k;
@@ -570,14 +571,38 @@ function renderOffers() {
 }
 
 // ===== بحث المنتجات الشامل: كل القاعدة مع التحكم الكامل (سعر/خصم/صورة/مخزون) =====
-const DBROWS = {};  // key -> {title, price, cat, detail}
+const DBROWS = {};  // key -> {title, price, cat, catLabel, detail}
 const DBIMG = {};   // key -> b64 (صورة مرفقة قبل الإضافة)
 let dbSeq = 0, dbImgTarget = null;
-function dbRenderLast() {
-  $('rowDb').innerHTML = dbLast.rows.length
-    ? '<div class="dbnote">نتائج من القاعدة (سجل الهيئة والتجميل والأعشاب) — عدّل السعر والخصم والعدد وأرفق صورة ثم «أضف للمتجر». أدوية الوصفة للعرض فقط بسعر الهيئة ولا تُضاف للسلة.</div>' + dbLast.rows.join('')
-    : '';
+let dbState = { q: '', g: [], x: [], c: [], lim: { g: 8, x: 25, c: 12 } };
+const DB_MAX_X = 300, DB_MAX_C = 100;
+let storeCountText = '';
+function syncCounts() {
+  const total = dbState.g.length + dbState.x.length + dbState.c.length;
+  let t = storeCountText;
+  if (dbState.q) t += (t ? ' · ' : '') + (total ? 'القاعدة: ' + total + ' نتيجة (بالأسفل)' : 'لا نتائج في القاعدة');
+  $('rowCount').textContent = t;
+}
+function dbRender() {
+  const st = dbState;
+  const total = st.g.length + st.x.length + st.c.length;
+  if (!total) { $('rowDb').innerHTML = ''; syncCounts(); return; }
+  const rows = [];
+  st.g.slice(0, st.lim.g).forEach(r => rows.push(r.html));
+  st.x.slice(0, st.lim.x).forEach(r => rows.push(r.html));
+  st.c.slice(0, st.lim.c).forEach(r => rows.push(r.html));
+  const shown = Math.min(st.lim.g, st.g.length) + Math.min(st.lim.x, st.x.length) + Math.min(st.lim.c, st.c.length);
+  const head = '<div class="dbnote">نتائج القاعدة (سجل الهيئة والتجميل والأعشاب): عرض ' + shown + ' من ' + total + ' — عدّل السعر والخصم والعدد وأرفق صورة ثم «أضف للمتجر». أدوية الوصفة للعرض فقط بسعر الهيئة ولا تُضاف للسلة.</div>';
+  $('rowDb').innerHTML = head + rows.join('') +
+    (shown < total ? '<div style="text-align:center;padding:10px"><button class="btn" id="dbMore" type="button">عرض كل النتائج (' + total + ')</button></div>' : '');
+  const mb = $('dbMore');
+  if (mb) mb.onclick = () => {
+    dbState.lim = { g: st.g.length, x: Math.min(st.x.length, DB_MAX_X), c: Math.min(st.c.length, DB_MAX_C) };
+    dbRender();
+    if (st.x.length > DB_MAX_X || st.c.length > DB_MAX_C) status('النتائج كثيرة جدًا — عُرض حتى ' + DB_MAX_X + ' من سجل الهيئة و' + DB_MAX_C + ' من التجميل. اكتب حروفًا أكثر لتحديد ما تريد.', 'ok');
+  };
   bindDb($('rowDb'));
+  syncCounts();
 }
 function dbRow(key, title, meta, opts) {
   const ek = encodeURIComponent(key);
@@ -612,7 +637,7 @@ function bindDb(el) {
     m['p:' + id] = qv !== null ? qv : '';
     DATA.settings.stockLabels['p:' + id] = p.title;
     audit('stock-on', 'p:' + id, p.title, null, qv);
-    renderRows(); renderStkMine(); dbRenderLast();
+    renderRows(); renderStkMine(); dbRender();
     status(`أُضيف «${p.title}» إلى منتجاتك (ومتاحٌ الآن${qv !== null ? ' بعدد ' + qv : ''}) وظهر في نتائج منتجاتك بالأعلى للتعديل الكامل. اضغط «حفظ ونشر».`, 'ok');
   });
 }
@@ -620,16 +645,16 @@ async function dbSearch() {
   const q = $('rowSearch').value.trim();
   const seq = ++dbSeq;
   Object.keys(DBROWS).forEach(k => delete DBROWS[k]);
-  if (q.length < 2 || /^[0-9]{4,}$/.test(q)) { dbLast = { q: '', rows: [] }; dbRenderLast(); return; }
-  const rows = [];
+  if (!q || /^[0-9]{4,}$/.test(q)) { dbState = { q: '', g: [], x: [], c: [], lim: dbState.lim }; dbRender(); return; }
+  const g = [], x = [], c = [];
   await ensureHealth(); if (seq !== dbSeq) return;
   const localDrugs = (typeof DRUGS !== 'undefined' ? DRUGS : []).concat((STK.health || []).map(r => ({ id: 'h-' + r[0], title: r[0], sci: r[1], sciAr: '', detail: (r[2] ? r[2] + ' · ' : '') + r[3], health: true })));
-  scoreLocalAdmin(localDrugs, q).slice(0, 6).forEach(d => {
+  scoreLocalAdmin(localDrugs, q).forEach(d => {
     const key = 'l:' + (d.id || d.title);
     const isRx = !d.health && d.rx !== false;
     const pr = d.health ? '' : String(pval(d.price) !== null ? pval(d.price) : '');
     DBROWS[key] = { title: d.title, price: pr, cat: d.health ? 'vitamins' : 'meds', catLabel: d.health ? 'الفيتامينات والمكملات' : 'الأدوية', detail: d.health ? (d.sci || '') : [d.sciAr || d.sci, d.strength, d.form].filter(Boolean).join(' · ') };
-    rows.push(dbRow(key, d.title, [d.health ? 'دليل الأعشاب والصحية' : 'دليل الأدوية', d.sci || '', d.detail || ''].filter(Boolean).join(' · '), { rx: isRx, price: pr }));
+    g.push({ key, html: dbRow(key, d.title, [d.health ? 'دليل الأعشاب والصحية' : 'دليل الأدوية', d.sci || '', d.detail || ''].filter(Boolean).join(' · '), { rx: isRx, price: pr }) });
   });
   const didx = await stkDidx(); if (seq !== dbSeq) return;
   const seen = new Set(); const srows = [];
@@ -646,33 +671,33 @@ async function dbSearch() {
       if (sc > 0) { seen.add(k); srows.push({ it, sc }); }
     });
   }
-  srows.sort((a, b) => b.sc - a.sc).slice(0, 12).forEach(({ it }) => {
+  srows.sort((a, b) => b.sc - a.sc).forEach(({ it }) => {
     const key = 'x:' + it[0] + '|' + (it[2] || '');
     const isRx = it[4] !== 'O';
     const pr = it[5] || '';
     DBROWS[key] = { title: it[0], price: pr, cat: 'meds', catLabel: 'الأدوية', detail: [it[1], it[2], it[3]].filter(Boolean).join(' · ') };
-    rows.push(dbRow(key, it[0], ['سجل الهيئة', it[2], it[3], it[5] ? 'سعر الهيئة: ' + it[5] + ' ر.س' : ''].filter(Boolean).join(' · '), { rx: isRx, price: isRx ? '' : pr }));
+    x.push({ key, html: dbRow(key, it[0], ['سجل الهيئة', it[2], it[3], it[5] ? 'سعر الهيئة: ' + it[5] + ' ر.س' : ''].filter(Boolean).join(' · '), { rx: isRx, price: isRx ? '' : pr }) });
   });
   let L0 = (SEARCHX.norm(q) || '')[0] || '';
   if (L0 && L0 !== '#') {
     L0 = L0.toLowerCase();
     const cidx = await stkCidx(); if (seq !== dbSeq) return;
     const cjobs = [];
-    cidx.forEach(c => { if (c.shards[L0]) cjobs.push('data/cosm/' + c.k + '-' + encodeURIComponent(L0) + '.json'); });
+    cidx.forEach(cc => { if (cc.shards[L0]) cjobs.push('data/cosm/' + cc.k + '-' + encodeURIComponent(L0) + '.json'); });
     const crows = [];
     for (const u of cjobs.slice(0, 6)) {
       const arr = await stkShard(u); if (seq !== dbSeq) return;
       arr.forEach(r => { const sc = SEARCHX.scoreRecord(SEARCHX.prepFields([r[0], r[1], r[2]]), q); if (sc > 0) crows.push({ r, sc }); });
     }
-    crows.sort((a, b) => b.sc - a.sc).slice(0, 8).forEach(({ r }) => {
+    crows.sort((a, b) => b.sc - a.sc).forEach(({ r }) => {
       const key = 'c:' + r[0] + '|' + (r[2] || '');
       DBROWS[key] = { title: r[0], price: '', cat: 'personal', catLabel: 'العناية الشخصية', detail: r[2] || '' };
-      rows.push(dbRow(key, r[0], ['تجميل', r[2] ? 'العلامة: ' + r[2] : ''].filter(Boolean).join(' · '), { rx: false, price: '' }));
+      c.push({ key, html: dbRow(key, r[0], ['تجميل', r[2] ? 'العلامة: ' + r[2] : ''].filter(Boolean).join(' · '), { rx: false, price: '' }) });
     });
   }
   if (seq !== dbSeq) return;
-  dbLast = { q, rows };
-  dbRenderLast();
+  dbState = { q, g, x, c, lim: { g: 8, x: 25, c: 12 } };
+  dbRender();
 }
 
 // ===== التبويبات السفلية =====
@@ -1128,7 +1153,7 @@ $('rowImg').onchange = async () => {
     try {
       status('جارٍ معالجة الصورة…');
       DBIMG[k] = await resizeImage(f);
-      dbRenderLast();
+      dbRender();
       status('أُرفقت الصورة وستُحفظ مع الصنف عند إضافته للمتجر.', 'ok');
     } catch (e) { status('تعذرت معالجة الصورة.', 'err'); }
     return;
