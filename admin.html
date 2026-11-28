@@ -42,13 +42,29 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   <p class="sub">تعديل الأسعار والخصومات وإضافة الأصناف — التعديلات تظهر لكل العملاء بعد الحفظ بحوالي دقيقة.</p>
 
   <div id="gate">
-    <div class="callout">
-      <b>الدخول للوحة التحكم</b>
-      أدخل رمز التعديل (GitHub token) الذي استلمته. يُحفظ في هذا الجهاز فقط ولا يظهر لأحد غيرك.
+    <div id="loginBox">
+      <div class="callout">
+        <b>الدخول للوحة التحكم</b>
+        الدخول باسم المستخدم وكلمة السر. رمز النشر مشفَّر ولا يُحفظ نصيًا في أي مكان.
+      </div>
+      <label class="field">اسم المستخدم<input class="input" id="lUser" dir="ltr" autocomplete="username"></label>
+      <label class="field">كلمة السر<input class="input" id="lPass" dir="ltr" type="password" autocomplete="current-password"></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="lRemember"> تذكر دخولي على هذا الجهاز</label>
+      <div style="margin-top:12px"><button class="btn btn-main" id="gateBtn" type="button">دخول</button></div>
+      <div id="gateMsg" class="err" style="margin-top:8px"></div>
     </div>
-    <label class="field">رمز التعديل<input class="input" id="token" dir="ltr" type="password" autocomplete="off"></label>
-    <div style="margin-top:12px"><button class="btn btn-main" id="gateBtn" type="button">دخول</button></div>
-    <div id="gateMsg" class="err" style="margin-top:8px"></div>
+    <div id="setupBox" class="hidden">
+      <div class="callout">
+        <b>الإعداد الأول</b>
+        أنشئ اسم مستخدم وكلمة سر للوحة. سيُشفَّر رمز النشر بمفتاح مشتق من كلمة السر (PBKDF2 + AES-GCM) ويُحفظ مشفَّرًا فقط — لا يمكن استرجاع كلمة السر إن نُسيت، فقط إعادة ضبطها عبر المساعد.
+      </div>
+      <label class="field">اسم المستخدم<input class="input" id="sUser" dir="ltr" autocomplete="username"></label>
+      <label class="field">كلمة السر (8 أحرف أو أكثر)<input class="input" id="sPass" dir="ltr" type="password" autocomplete="new-password"></label>
+      <label class="field">تأكيد كلمة السر<input class="input" id="sPass2" dir="ltr" type="password" autocomplete="new-password"></label>
+      <label class="field">رمز النشر (GitHub token) — يُستخدم مرة واحدة للتشفير ولا يُحفظ نصيًا<input class="input" id="sToken" dir="ltr" type="password" autocomplete="off"></label>
+      <div style="margin-top:12px"><button class="btn btn-main" id="setupBtn" type="button">إنشاء وتشفير</button></div>
+      <div id="setupMsg" class="err" style="margin-top:8px"></div>
+    </div>
   </div>
 
   <div id="panel" class="hidden">
@@ -91,7 +107,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     </div>
 
     <div id="status"></div>
-    <div style="margin-top:20px"><button class="btn" id="logoutBtn" type="button">مسح رمز التعديل من هذا الجهاز</button></div>
+    <div style="margin-top:20px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
 </div>
 
@@ -102,8 +118,59 @@ const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 const enc = s => btoa(unescape(encodeURIComponent(s)));
 const dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
-let token = localStorage.getItem('nada-gh-token') || '';
+let token = ''; // رمز النشر: في الذاكرة فقط بعد فك التشفير، لا يُخزَّن نصيًا أبدًا
 let DATA = null, dataSha = null;
+let AUTH = null; // كتلة التشفير المنشورة admin-auth.js
+let aesKey = null;
+const ITER = 310000;
+const KEY_S = 'nada-admin-key-s', KEY_L = 'nada-admin-key-l', LOCK = 'nada-admin-lock';
+localStorage.removeItem('nada-gh-token'); // إزالة التخزين النصي القديم إن وُجد
+
+const b64e = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pass, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+async function encToken(key, tok){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(tok));
+  return { iv: b64e(iv), ct: b64e(ct) };
+}
+async function decToken(key, a){
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(a.iv) }, key, b64d(a.ct));
+  return new TextDecoder().decode(pt);
+}
+async function fetchAuth(){
+  const r = await fetch('admin-auth.js?x=' + Date.now());
+  if (!r.ok) return null;
+  const t = await r.text();
+  return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+}
+// قفل المحاولات: 5 محاولات فاشلة ثم قفل 15 دقيقة
+function lockState(){
+  try { return JSON.parse(localStorage.getItem(LOCK) || '{}'); } catch(e) { return {}; }
+}
+function lockRemaining(){
+  const l = lockState();
+  return l.until && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 60000) : 0;
+}
+function failAttempt(){
+  const l = lockState(); l.n = (l.n || 0) + 1;
+  if (l.n >= 5) { l.until = Date.now() + 15 * 60 * 1000; l.n = 0; }
+  localStorage.setItem(LOCK, JSON.stringify(l));
+}
+function clearAttempts(){ localStorage.removeItem(LOCK); }
+async function exportKey(key, remember){
+  const raw = b64e(await crypto.subtle.exportKey('raw', key));
+  (remember ? localStorage : sessionStorage).setItem(remember ? KEY_L : KEY_S, raw);
+}
+async function importSavedKey(){
+  const raw = sessionStorage.getItem(KEY_S) || localStorage.getItem(KEY_L);
+  if (!raw) return null;
+  try { return await crypto.subtle.importKey('raw', b64d(raw), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']); }
+  catch(e) { return null; }
+}
 const pendingImages = {}; // filename -> base64
 
 // تصغير الصور وضغطها قبل الرفع: حد أقصى 800px وجودة JPEG 0.82
@@ -268,29 +335,92 @@ $('publishBtn').onclick = async () => {
   }
 };
 
-$('logoutBtn').onclick = () => { localStorage.removeItem('nada-gh-token'); location.reload(); };
+$('logoutBtn').onclick = () => { sessionStorage.removeItem(KEY_S); localStorage.removeItem(KEY_L); token = ''; location.reload(); };
+
+function openPanel(){
+  $('gate').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  loadData();
+}
 
 async function enter() {
-  token = $('token').value.trim() || token;
-  if (!token) { $('gateMsg').textContent = 'أدخل الرمز أولاً.'; return; }
-  $('gateMsg').textContent = '';
+  const msg = $('gateMsg');
+  const left = lockRemaining();
+  if (left) { msg.textContent = 'المحاولات مقفلة مؤقتًا. حاول بعد ' + left + ' دقيقة.'; return; }
+  const u = $('lUser').value.trim(), pw = $('lPass').value;
+  if (!u || !pw) { msg.textContent = 'أدخل اسم المستخدم وكلمة السر.'; return; }
+  msg.textContent = '';
+  $('gateBtn').disabled = true;
   try {
-    await api('/repos/' + OWNER + '/' + REPO);
-    localStorage.setItem('nada-gh-token', token);
-    $('gate').classList.add('hidden');
-    $('panel').classList.remove('hidden');
-    loadData();
+    if (!AUTH) AUTH = await fetchAuth();
+    if (!AUTH) { msg.textContent = 'تعذر تحميل إعدادات الدخول. تحقق من الاتصال.'; return; }
+    if (u !== AUTH.user) { failAttempt(); msg.textContent = 'بيانات الدخول غير صحيحة.'; return; }
+    const key = await deriveKey(pw, b64d(AUTH.salt));
+    let tok;
+    try { tok = await decToken(key, AUTH); }
+    catch(e) { failAttempt(); const l2 = lockRemaining(); msg.textContent = l2 ? 'قُفلت المحاولات 15 دقيقة بعد محاولات فاشلة متكررة.' : 'بيانات الدخول غير صحيحة.'; return; }
+    clearAttempts();
+    aesKey = key; token = tok;
+    await exportKey(key, $('lRemember').checked);
+    openPanel();
   } catch (e) {
-    $('gateMsg').textContent = 'الرمز غير صحيح أو لا يملك صلاحية المستودع.';
+    msg.textContent = 'تعذر الدخول: ' + e.message;
+  } finally {
+    $('gateBtn').disabled = false;
   }
 }
 $('gateBtn').onclick = enter;
 
-if (token) {
-  $('gate').classList.add('hidden');
-  $('panel').classList.remove('hidden');
-  loadData().catch(() => { localStorage.removeItem('nada-gh-token'); location.reload(); });
+async function setup(){
+  const msg = $('setupMsg');
+  const u = $('sUser').value.trim(), p1 = $('sPass').value, p2 = $('sPass2').value, tok = $('sToken').value.trim();
+  if (!u || p1.length < 8) { msg.textContent = 'أدخل اسم مستخدم وكلمة سر من 8 أحرف على الأقل.'; return; }
+  if (p1 !== p2) { msg.textContent = 'كلمتا السر غير متطابقتين.'; return; }
+  if (!tok) { msg.textContent = 'أدخل رمز النشر.'; return; }
+  msg.textContent = '';
+  $('setupBtn').disabled = true;
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const key = await deriveKey(p1, salt);
+    const { iv, ct } = await encToken(key, tok);
+    const blob = { v: 1, user: u, algo: 'PBKDF2-SHA256', iter: ITER, salt: b64e(salt), iv, ct };
+    const body = 'const ADMIN_AUTH = ' + JSON.stringify(blob, null, 1) + ';\n';
+    token = tok;
+    await api('/repos/' + OWNER + '/' + REPO + '/contents/admin-auth.js', {
+      method: 'PUT',
+      body: JSON.stringify({ message: 'admin: setup encrypted auth', content: enc(body) })
+    });
+    $('sToken').value = ''; $('sPass').value = ''; $('sPass2').value = '';
+    AUTH = blob; aesKey = key;
+    await exportKey(key, false);
+    openPanel();
+  } catch (e) {
+    msg.textContent = 'تعذر الإعداد: ' + e.message;
+    token = '';
+  } finally {
+    $('setupBtn').disabled = false;
+  }
 }
+$('setupBtn').onclick = setup;
+
+(async function boot(){
+  try { AUTH = await fetchAuth(); } catch(e) { AUTH = null; }
+  if (!AUTH) {
+    // وضع الإعداد الأول: لا توجد كتلة تشفير منشورة بعد
+    $('loginBox').classList.add('hidden');
+    $('setupBox').classList.remove('hidden');
+    return;
+  }
+  const key = await importSavedKey();
+  if (key) {
+    try {
+      token = await decToken(key, AUTH);
+      aesKey = key;
+      openPanel();
+      return;
+    } catch(e) { sessionStorage.removeItem(KEY_S); localStorage.removeItem(KEY_L); }
+  }
+})();
 </script>
 </body>
 </html>
