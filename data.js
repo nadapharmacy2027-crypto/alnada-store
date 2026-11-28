@@ -411,11 +411,9 @@ const DATA = {
   "showStock": true,
   "stockMode": false,
   "stock": {
-   "p:pmx0gibtu": 5,
    "p:pmx0gzwzz": ""
   },
   "stockLabels": {
-   "p:pmx0gibtu": "PANADOL SOLUBLE 500MG TAB",
    "p:pmx0gzwzz": "بانادول إكسترا 24 قرص"
   },
   "audit": [
@@ -514,6 +512,14 @@ const DATA = {
     "id": "l:d01",
     "label": "بانادول إكسترا 24 قرص",
     "b": 20,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T14:04:04.233Z",
+    "act": "stock-off",
+    "id": "p:pmx0gibtu",
+    "label": "PANADOL SOLUBLE 500MG TAB",
+    "b": 5,
     "a": null
    }
   ]
