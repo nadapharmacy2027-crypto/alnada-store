@@ -9,7 +9,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": false,
   "detail": "مسكن وخافض حرارة",
-  "price": "13.25 ر.س"
+  "price": "8.00 ر.س"
  },
  {
   "id": "d02",
@@ -20,7 +20,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": false,
   "detail": "مسكن وخافض حرارة",
-  "price": "9.75 ر.س"
+  "price": "5.05 ر.س"
  },
  {
   "id": "d03",
@@ -42,7 +42,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": false,
   "detail": "مسكن ومضاد التهاب",
-  "price": "16.75 ر.س"
+  "price": "13.60 ر.س"
  },
  {
   "id": "d05",
@@ -53,7 +53,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "مضاد التهاب",
-  "price": "17.50 ر.س"
+  "price": "19.80 ر.س"
  },
  {
   "id": "d06",
@@ -64,7 +64,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "مضاد التهاب",
-  "price": "15.25 ر.س"
+  "price": "31.70 ر.س"
  },
  {
   "id": "d07",
@@ -75,7 +75,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "مضاد حيوي",
-  "price": "51.60 ر.س"
+  "price": "78.30 ر.س"
  },
  {
   "id": "d08",
@@ -97,7 +97,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": false,
   "detail": "مضاد حساسية",
-  "price": "21.40 ر.س"
+  "price": "16.20 ر.س"
  },
  {
   "id": "d10",
@@ -119,7 +119,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": false,
   "detail": "مضاد حساسية",
-  "price": "19.90 ر.س"
+  "price": "19.60 ر.س"
  },
  {
   "id": "d12",
@@ -130,7 +130,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "مثبط مضخة البروتون",
-  "price": "62.30 ر.س"
+  "price": "48.05 ر.س"
  },
  {
   "id": "d13",
@@ -141,7 +141,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "مضاد غثيان ومنظم حركة المعدة",
-  "price": "24.10 ر.س"
+  "price": "17.10 ر.س"
  },
  {
   "id": "d14",
@@ -152,7 +152,7 @@ const DRUGS = [
   "form": "بخاخ",
   "rx": true,
   "detail": "موسع للشعب الهوائية",
-  "price": "19.60 ر.س"
+  "price": "18.75 ر.س"
  },
  {
   "id": "d15",
@@ -163,7 +163,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "خافض لسكر الدم",
-  "price": "11.80 ر.س"
+  "price": "15.40 ر.س"
  },
  {
   "id": "d16",
@@ -174,7 +174,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "خافض لضغط الدم",
-  "price": "28.40 ر.س"
+  "price": "60.65 ر.س"
  },
  {
   "id": "d17",
@@ -185,7 +185,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "خافض لضغط الدم",
-  "price": "31.20 ر.س"
+  "price": "29.25 ر.س"
  },
  {
   "id": "d18",
@@ -196,7 +196,7 @@ const DRUGS = [
   "form": "أقراص",
   "rx": true,
   "detail": "خافض لضغط الدم",
-  "price": "45.60 ر.س"
+  "price": "38.75 ر.س"
  },
  {
   "id": "d19",
@@ -242,4 +242,4 @@ const DRUGS = [
   "detail": "مضاد اكتئاب",
   "price": "69.50 ر.س"
  }
-];
+]
