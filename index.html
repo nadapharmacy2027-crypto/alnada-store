@@ -72,24 +72,24 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 .pladd { display: flex; gap: 8px; margin-top: 10px; }
 .pladd .input { flex: 1; }
 .blogo, .slogo { position: relative; }
-.drop { position: absolute; background: radial-gradient(circle at 35% 28%, #8fd8ba 0%, #2ea877 55%, #1C9D75 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; }
-.blogo .drop { width: 9px; height: 12px; left: 45%; top: 35.5%; }
-.slogo .drop { width: 7px; height: 9px; left: 45%; top: 35.5%; }
-.ripple { position: absolute; left: 49.5%; top: 53.5%; width: 18px; height: 6px; border: 2px solid #1C9D75; border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.3); animation: rippleGo 1.35s ease-out infinite; }
-.slogo .ripple { width: 13px; height: 5px; border-width: 1.5px; }
+.blogo { --k: 1; } .slogo { --k: 1.045; }
+.dclip { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 calc(100% - 52.4% * var(--k)) 0); pointer-events: none; }
+.drop { position: absolute; background: radial-gradient(circle at 35% 28%, #8fd8ba 0%, #2ea877 55%, #1C9D75 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; top: calc(32.5% * var(--k)); }
+.blogo .drop { width: 6px; height: 8px; left: calc(51% - 3px); }
+.slogo .drop { width: 5px; height: 7px; left: calc(51% - 2.5px); }
+.ripple { position: absolute; left: 50%; top: calc(49.6% * var(--k)); width: 14%; height: 2.2%; border: 1.5px solid #1C9D75; border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.3); animation: rippleGo 1.35s ease-out infinite; }
 @keyframes dropFall {
-  0% { transform: translateY(0) scale(1); opacity: 0; }
-  7% { transform: translateY(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.6,.04,.85,.5); }
-  74% { transform: translateY(145%) scale(1.05, 1.28); opacity: 1; animation-timing-function: ease-out; }
-  79% { transform: translateY(145%) scale(1.3, .5); opacity: 1; animation-timing-function: ease-in; }
-  88% { transform: translateY(146%) scale(1.5, .15); opacity: 0; }
-  100% { transform: translateY(146%) scale(1.5, .15); opacity: 0; }
+  0% { top: calc(32.5% * var(--k)); transform: scale(1); opacity: 0; }
+  7% { top: calc(32.5% * var(--k)); transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(.6,.04,.85,.5); }
+  72% { top: calc(48.5% * var(--k)); transform: scale(1.05, 1.25); opacity: 1; animation-timing-function: linear; }
+  80% { top: calc(54% * var(--k)); transform: scale(1, 1.3); opacity: 1; }
+  100% { top: calc(54% * var(--k)); transform: scale(1, 1.3); opacity: 0; }
 }
 @keyframes rippleGo {
-  0%, 73% { opacity: 0; transform: translateX(-50%) scale(.3); }
-  78% { opacity: .5; transform: translateX(-50%) scale(.55); }
-  92% { opacity: .18; transform: translateX(-50%) scale(1.25); }
-  100% { opacity: 0; transform: translateX(-50%) scale(1.5); }
+  0%, 74% { opacity: 0; transform: translateX(-50%) scale(.3); }
+  79% { opacity: .55; transform: translateX(-50%) scale(.55); }
+  92% { opacity: .2; transform: translateX(-50%) scale(1.15); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.3); }
 }
 .chip { font: inherit; padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--ink2); cursor: pointer; }
 .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
@@ -181,7 +181,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=2" alt=""><span class="drop"></span><span class="ripple"></span></div><div class="sname">صيدلية الندى</div></div>
+<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=3" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدلية الندى</div></div>
 <div class="wrap">
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
@@ -202,7 +202,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   </div>
 
   <div class="brand">
-    <div class="blogo"><img src="img/logo.jpg?v=2" alt="شعار صيدلية الندى"><span class="drop"></span><span class="ripple"></span></div>
+    <div class="blogo"><img src="img/logo.jpg?v=3" alt="شعار صيدلية الندى"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
   </div>
   <h1>صيدلية الندى</h1>
@@ -303,7 +303,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.6';
+const STORE_VER = '3.8.7';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
