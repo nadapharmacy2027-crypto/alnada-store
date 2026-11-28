@@ -1,134 +1,245 @@
-// دليل الأدوية - يُستبدل بملف البيانات الكامل (SFDA) لاحقاً بنفس الشكل
+// دليل الأدوية - يُستبدل بملف البيانات الكامل (SFDA) لاحقاً بنفس الشكل: title, sci (المادة الفعالة EN), sciAr (المادة الفعالة عربي), strength, form, rx, atc (اختياري), detail, price
 const DRUGS = [
  {
-  "detail": "مسكن وخافض حرارة",
-  "price": "13.25 ر.س",
+  "id": "d01",
   "title": "بانادول إكسترا 24 قرص",
-  "id": "d-panadol"
+  "sci": "Paracetamol + Caffeine",
+  "sciAr": "باراسيتامول + كافيين",
+  "strength": "500 مج + 65 مج",
+  "form": "أقراص",
+  "rx": false,
+  "detail": "مسكن وخافض حرارة",
+  "price": "13.25 ر.س"
  },
  {
-  "detail": "مسكن ومضاد التهاب",
-  "price": "16.75 ر.س",
-  "title": "بروفين 400 مج 30 قرص",
-  "id": "d-brufen"
+  "id": "d02",
+  "title": "أدول 500 مج 24 قرص",
+  "sci": "Paracetamol",
+  "sciAr": "باراسيتامول",
+  "strength": "500 مج",
+  "form": "أقراص",
+  "rx": false,
+  "detail": "مسكن وخافض حرارة",
+  "price": "9.75 ر.س"
  },
  {
-  "badge": "بوصفة",
-  "detail": "مضاد التهاب",
-  "price": "17.50 ر.س",
-  "title": "فولتارين 50 مج 20 قرص",
-  "id": "d-voltaren"
- },
- {
-  "badge": "بوصفة",
-  "detail": "مضاد حيوي",
-  "price": "51.60 ر.س",
-  "title": "أوغمنتين 1 جم 14 قرص",
-  "id": "d-augmentin"
- },
- {
-  "detail": "مضاد حساسية",
-  "price": "19.75 ر.س",
-  "title": "زيرتك 10 مج 10 أقراص",
-  "id": "d-zyrtec"
- },
- {
-  "detail": "مضاد حساسية",
-  "price": "38.25 ر.س",
-  "title": "تلفاست 180 مج 20 قرص",
-  "id": "d-telfast"
- },
- {
-  "detail": "مضاد حساسية",
-  "price": "17.95 ر.س",
-  "title": "كلاريتين 10 مج 10 أقراص",
-  "id": "d-claritine"
- },
- {
-  "badge": "بوصفة",
-  "detail": "للحموضة والارتجاع",
-  "price": "60.90 ر.س",
-  "title": "نيكسيوم 40 مج 14 قرص",
-  "id": "d-nexium"
- },
- {
-  "detail": "للغثيان وعسر الهضم",
-  "price": "23.40 ر.س",
-  "title": "موتيليوم 10 مج 30 قرص",
-  "id": "d-motilium"
- },
- {
-  "badge": "بوصفة",
-  "detail": "بخاخ للربو وضيق التنفس",
-  "price": "14.30 ر.س",
-  "title": "فينتولين بخاخ 100 مكجم",
-  "id": "d-ventolin"
- },
- {
-  "badge": "بوصفة",
-  "detail": "للسكري نوع 2",
-  "price": "12.65 ر.س",
-  "title": "جلوكوفاج 850 مج 30 قرص",
-  "id": "d-glucophage"
- },
- {
-  "badge": "بوصفة",
-  "detail": "لضغط الدم",
-  "price": "21.85 ر.س",
-  "title": "أملور 5 مج 30 قرص",
-  "id": "d-amlor"
- },
- {
-  "badge": "بوصفة",
-  "detail": "لضغط الدم والقلب",
-  "price": "28.50 ر.س",
-  "title": "كونكور 5 مج 30 قرص",
-  "id": "d-concor"
- },
- {
-  "badge": "بوصفة",
-  "detail": "لضغط الدم",
-  "price": "54.75 ر.س",
-  "title": "ديوفان 80 مج 28 قرص",
-  "id": "d-diovan"
- },
- {
-  "badge": "بوصفة",
-  "detail": "للكوليسترول",
-  "price": "88.40 ر.س",
-  "title": "ليبيتور 20 مج 30 قرص",
-  "id": "d-lipitor"
- },
- {
-  "detail": "وقاية القلب",
-  "price": "9.75 ر.س",
-  "title": "أسبرين بروتكت 100 مج 30 قرص",
-  "id": "d-aspirin"
- },
- {
-  "badge": "بوصفة",
-  "detail": "لقصور الغدة الدرقية",
-  "price": "13.20 ر.س",
-  "title": "إلتروكسين 100 مكجم 50 قرص",
-  "id": "d-eltroxin"
- },
- {
-  "badge": "بوصفة",
-  "detail": "مضاد اكتئاب",
-  "price": "74.90 ر.س",
-  "title": "زولوفت 50 مج 30 قرص",
-  "id": "d-zoloft"
- },
- {
-  "detail": "مسكن للصداع والبرد",
-  "price": "18.30 ر.س",
+  "id": "d03",
   "title": "سولبادين فوار 24 كيس",
-  "id": "d-solpadeine"
+  "sci": "Paracetamol + Caffeine",
+  "sciAr": "باراسيتامول + كافيين",
+  "strength": "500 مج + 65 مج",
+  "form": "أكياس فوارة",
+  "rx": false,
+  "detail": "مسكن وخافض حرارة",
+  "price": "18.50 ر.س"
  },
  {
+  "id": "d04",
+  "title": "بروفين 400 مج 30 قرص",
+  "sci": "Ibuprofen",
+  "sciAr": "إيبوبروفين",
+  "strength": "400 مج",
+  "form": "أقراص",
+  "rx": false,
   "detail": "مسكن ومضاد التهاب",
-  "price": "12.40 ر.س",
+  "price": "16.75 ر.س"
+ },
+ {
+  "id": "d05",
+  "title": "فولتارين 50 مج 20 قرص",
+  "sci": "Diclofenac Sodium",
+  "sciAr": "ديكلوفيناك صوديوم",
+  "strength": "50 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مضاد التهاب",
+  "price": "17.50 ر.س"
+ },
+ {
+  "id": "d06",
   "title": "كتافلام 50 مج 20 قرص",
-  "id": "d-cataflam"
+  "sci": "Diclofenac Potassium",
+  "sciAr": "ديكلوفيناك بوتاسيوم",
+  "strength": "50 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مضاد التهاب",
+  "price": "15.25 ر.س"
+ },
+ {
+  "id": "d07",
+  "title": "أوغمنتين 1 جم 14 قرص",
+  "sci": "Amoxicillin + Clavulanic Acid",
+  "sciAr": "أموكسيسيلين + حمض الكلافولانيك",
+  "strength": "1 جم",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مضاد حيوي",
+  "price": "51.60 ر.س"
+ },
+ {
+  "id": "d08",
+  "title": "هاي بيوتك 1 جم 14 قرص",
+  "sci": "Amoxicillin + Clavulanic Acid",
+  "sciAr": "أموكسيسيلين + حمض الكلافولانيك",
+  "strength": "1 جم",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مضاد حيوي",
+  "price": "38.90 ر.س"
+ },
+ {
+  "id": "d09",
+  "title": "زيرتك 10 مج 10 أقراص",
+  "sci": "Cetirizine",
+  "sciAr": "سيتيريزين",
+  "strength": "10 مج",
+  "form": "أقراص",
+  "rx": false,
+  "detail": "مضاد حساسية",
+  "price": "21.40 ر.س"
+ },
+ {
+  "id": "d10",
+  "title": "تلفاست 180 مج 20 قرص",
+  "sci": "Fexofenadine",
+  "sciAr": "فيكسوفينادين",
+  "strength": "180 مج",
+  "form": "أقراص",
+  "rx": false,
+  "detail": "مضاد حساسية",
+  "price": "34.75 ر.س"
+ },
+ {
+  "id": "d11",
+  "title": "كلاريتين 10 مج 10 أقراص",
+  "sci": "Loratadine",
+  "sciAr": "لوراتادين",
+  "strength": "10 مج",
+  "form": "أقراص",
+  "rx": false,
+  "detail": "مضاد حساسية",
+  "price": "19.90 ر.س"
+ },
+ {
+  "id": "d12",
+  "title": "نيكسيوم 40 مج 14 قرص",
+  "sci": "Esomeprazole",
+  "sciAr": "إيزوميبرازول",
+  "strength": "40 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مثبط مضخة البروتون",
+  "price": "62.30 ر.س"
+ },
+ {
+  "id": "d13",
+  "title": "موتيليوم 10 مج 30 قرص",
+  "sci": "Domperidone",
+  "sciAr": "دومبيريدون",
+  "strength": "10 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مضاد غثيان ومنظم حركة المعدة",
+  "price": "24.10 ر.س"
+ },
+ {
+  "id": "d14",
+  "title": "فينتولين بخاخ 100 مكجم",
+  "sci": "Salbutamol",
+  "sciAr": "سالبوتامول",
+  "strength": "100 مكجم/بخة",
+  "form": "بخاخ",
+  "rx": true,
+  "detail": "موسع للشعب الهوائية",
+  "price": "19.60 ر.س"
+ },
+ {
+  "id": "d15",
+  "title": "جلوكوفاج 850 مج 30 قرص",
+  "sci": "Metformin",
+  "sciAr": "ميتفورمين",
+  "strength": "850 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "خافض لسكر الدم",
+  "price": "11.80 ر.س"
+ },
+ {
+  "id": "d16",
+  "title": "أملور 5 مج 30 قرص",
+  "sci": "Amlodipine",
+  "sciAr": "أملوديبين",
+  "strength": "5 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "خافض لضغط الدم",
+  "price": "28.40 ر.س"
+ },
+ {
+  "id": "d17",
+  "title": "كونكور 5 مج 30 قرص",
+  "sci": "Bisoprolol",
+  "sciAr": "بيسوبرولول",
+  "strength": "5 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "خافض لضغط الدم",
+  "price": "31.20 ر.س"
+ },
+ {
+  "id": "d18",
+  "title": "ديوفان 80 مج 28 قرص",
+  "sci": "Valsartan",
+  "sciAr": "فالسارتان",
+  "strength": "80 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "خافض لضغط الدم",
+  "price": "45.60 ر.س"
+ },
+ {
+  "id": "d19",
+  "title": "ليبيتور 20 مج 30 قرص",
+  "sci": "Atorvastatin",
+  "sciAr": "أتورفاستاتين",
+  "strength": "20 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "خافض للكوليسترول",
+  "price": "58.90 ر.س"
+ },
+ {
+  "id": "d20",
+  "title": "أسبرين بروتكت 100 مج 30 قرص",
+  "sci": "Acetylsalicylic Acid",
+  "sciAr": "حمض أسيتيل الساليسيليك",
+  "strength": "100 مج",
+  "form": "أقراص",
+  "rx": false,
+  "detail": "مميع للدم",
+  "price": "12.30 ر.س"
+ },
+ {
+  "id": "d21",
+  "title": "إلتروكسين 100 مكجم 50 قرص",
+  "sci": "Levothyroxine",
+  "sciAr": "ليفوثيروكسين",
+  "strength": "100 مكجم",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "هرمون الغدة الدرقية",
+  "price": "8.90 ر.س"
+ },
+ {
+  "id": "d22",
+  "title": "زولوفت 50 مج 30 قرص",
+  "sci": "Sertraline",
+  "sciAr": "سيرترالين",
+  "strength": "50 مج",
+  "form": "أقراص",
+  "rx": true,
+  "detail": "مضاد اكتئاب",
+  "price": "69.50 ر.س"
  }
 ];

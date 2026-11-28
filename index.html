@@ -84,6 +84,9 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .drugs { list-style: none; margin: 12px 0 0; padding: 0; }
 .drug { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .rx { font-size: 12px; font-weight: 600; color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+.otc { font-size: 12px; font-weight: 600; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+.ghead { list-style: none; padding: 12px 0 2px; font-size: 13px; font-weight: 700; color: var(--blue2); }
+.ghead em { font-style: normal; font-weight: 600; color: var(--ink2); font-size: 12px; }
 footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px solid var(--hair); padding-top: 14px; }
 </style>
 </head>
@@ -185,7 +188,7 @@ function drawChips(){
   $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { activeCat = b.dataset.c; drawAll(); });
 }
 
-const matches = (p, q) => !q || q.split(/\s+/).filter(Boolean).every(w => ((p.title||'') + ' ' + (p.detail||'')).includes(w));
+const matches = (p, q) => !q || q.split(/\s+/).filter(Boolean).every(w => ((p.title||'') + ' ' + (p.detail||'') + ' ' + (p.sci||'') + ' ' + (p.sciAr||'')).includes(w));
 
 function tile(p){
   const q = cart[p.id] || 0;
@@ -204,10 +207,26 @@ function tile(p){
 }
 
 function drugRow(d){
+  const sf = [d.strength, d.form].filter(Boolean).join(' · ');
+  const badge = d.rx === true ? '<span class="rx">يُصرف بوصفة</span>'
+              : d.rx === false ? '<span class="otc">بدون وصفة</span>'
+              : (d.badge ? `<span class="rx">${d.badge}</span>` : '');
   return `<li class="drug">
-    <div class="cmain"><div class="tt">${d.title}</div>${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
-    ${d.badge ? `<span class="rx">${d.badge}</span>` : ''}
+    <div class="cmain"><div class="tt">${d.title}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
+    ${badge}
     <span class="price">${d.price||''}</span></li>`;
+}
+// تجميع نتائج الأدوية حسب المادة الفعالة: البحث بالاسم العلمي يعرض كل البدائل التجارية
+function drugGroups(list){
+  const map = new Map();
+  list.forEach(d => { const k = (d.sci || d.title).toLowerCase(); if (!map.has(k)) map.set(k, []); map.get(k).push(d); });
+  let html = '';
+  map.forEach(items => {
+    const d0 = items[0];
+    if (d0.sci || d0.sciAr) html += `<li class="ghead">المادة الفعالة: ${d0.sciAr || ''}${d0.sci ? ` (${d0.sci})` : ''}${items.length > 1 ? ` — <em>${items.length} بدائل</em>` : ''}</li>`;
+    html += items.map(drugRow).join('');
+  });
+  return html;
 }
 
 function drawAll(){
@@ -226,7 +245,7 @@ function drawAll(){
     $('resProdH').style.display = prods.length ? '' : 'none';
     $('resProd').innerHTML = prods.map(tile).join('');
     $('resDrugH').style.display = drugs.length ? '' : 'none';
-    $('resDrug').innerHTML = drugs.map(drugRow).join('');
+    $('resDrug').innerHTML = drugGroups(drugs);
     $('resNone').style.display = (prods.length || drugs.length) ? 'none' : '';
     $('results').style.display = '';
     bindTiles();
