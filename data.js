@@ -211,6 +211,15 @@ const DATA = {
    "title": "ديتول معقم يدين أصلي 200 مل",
    "id": "p-dettol-sanitizer",
    "cat": "personal"
+  },
+  {
+   "id": "pmwzvuxvr",
+   "cat": "skincare",
+   "title": "bedo cream",
+   "detail": "",
+   "price": "5.00 ر.س",
+   "was": "",
+   "photo": "img/ph-generic.png"
   }
  ],
  "drugs": [
