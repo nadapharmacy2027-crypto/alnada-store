@@ -28,7 +28,8 @@ const DATA = {
    "price": "154.02 ر.س",
    "title": "سيرافي كريم ترطيب 454 جم",
    "id": "p-cerave",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "badge": "خصم 50%",
@@ -38,7 +39,8 @@ const DATA = {
    "title": "سيتافيل غسول لطيف للبشرة 473 مل",
    "was": "161.00 ر.س",
    "id": "p-cetaphil",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "badge": "خصم 48%",
@@ -48,7 +50,8 @@ const DATA = {
    "title": "لاروش بوزيه أنثيليوس واقي شمس 50+ 50 مل",
    "was": "144.90 ر.س",
    "id": "p-lrp",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "detail": "ترطيب ومكافحة التجاعيد 50 مل",
@@ -57,7 +60,8 @@ const DATA = {
    "title": "يوزرين هيالورون فيلر كريم نهاري SPF30",
    "was": "236.25 ر.س",
    "id": "p-eucerin",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "detail": "ترطيب مكثف بحمض الهيالورونيك 50 مل",
@@ -65,7 +69,8 @@ const DATA = {
    "price": "86.25 ر.س",
    "title": "نيوتروجينا هايدرو بوست ووتر جل",
    "id": "p-neutrogena",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "detail": "للبشرة العادية إلى الدهنية",
@@ -73,7 +78,8 @@ const DATA = {
    "price": "63.00 ر.س",
    "title": "سيرافي غسول رغوي 236 مل",
    "id": "p-cerave-foaming",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "detail": "مزيل مكياج ومنظف للبشرة الحساسة",
@@ -82,7 +88,8 @@ const DATA = {
    "title": "بيوديرما سينسيبيو H2O ميسيلار 250 مل",
    "was": "93.00 ر.س",
    "id": "p-bioderma",
-   "cat": "skincare"
+   "cat": "skincare",
+   "src": "seed"
   },
   {
    "detail": "فيتامينات ومعادن متكاملة يوميًا",
@@ -90,7 +97,8 @@ const DATA = {
    "price": "29.90 ر.س",
    "title": "سنتروم للبالغين 30 قرص",
    "id": "p-centrum",
-   "cat": "vitamins"
+   "cat": "vitamins",
+   "src": "seed"
   },
   {
    "detail": "مكمل أوميغا 3 لدعم صحة القلب",
@@ -98,7 +106,8 @@ const DATA = {
    "price": "151.00 ر.س",
    "title": "جاميسون أوميغا 3 بتركيز 900 ملجم 30 كبسولة",
    "id": "p-jamieson",
-   "cat": "vitamins"
+   "cat": "vitamins",
+   "src": "seed"
   },
   {
    "detail": "فيتامينات الحمل مع حمض الفوليك",
@@ -106,7 +115,8 @@ const DATA = {
    "price": "20.40 ر.س",
    "title": "بريجناكير أدفانسد 30 كبسولة",
    "id": "p-pregnacare",
-   "cat": "vitamins"
+   "cat": "vitamins",
+   "src": "seed"
   },
   {
    "badge": "خصم 43%",
@@ -116,7 +126,8 @@ const DATA = {
    "title": "بيبانثين مرهم واقي للأطفال 100 جم",
    "was": "54.06 ر.س",
    "id": "p-bepanthen",
-   "cat": "baby"
+   "cat": "baby",
+   "src": "seed"
   },
   {
    "badge": "خصم 35%",
@@ -126,7 +137,8 @@ const DATA = {
    "title": "جونسون شامبو أطفال 500 مل",
    "was": "45.70 ر.س",
    "id": "p-johnsons",
-   "cat": "baby"
+   "cat": "baby",
+   "src": "seed"
   },
   {
    "detail": "كريم مهدئ لالتهاب الحفاض والتسلخات",
@@ -134,7 +146,8 @@ const DATA = {
    "price": "41.80 ر.س",
    "title": "سودوكريم 125 جم",
    "id": "p-sudocrem",
-   "cat": "baby"
+   "cat": "baby",
+   "src": "seed"
   },
   {
    "badge": "خصم 50%",
@@ -144,7 +157,8 @@ const DATA = {
    "title": "ديتول سائل مطهر 750 مل",
    "was": "51.18 ر.س",
    "id": "p-dettol",
-   "cat": "personal"
+   "cat": "personal",
+   "src": "seed"
   },
   {
    "detail": "كريم ترطيب متعدد الاستخدامات",
@@ -152,7 +166,8 @@ const DATA = {
    "price": "20.64 ر.س",
    "title": "نيفيا كريم 150 مل",
    "id": "p-nivea",
-   "cat": "personal"
+   "cat": "personal",
+   "src": "seed"
   },
   {
    "badge": "خصم 44%",
@@ -162,7 +177,8 @@ const DATA = {
    "title": "سنسوداين معجون فلورايد 75 مل",
    "was": "33.95 ر.س",
    "id": "p-sensodyne",
-   "cat": "personal"
+   "cat": "personal",
+   "src": "seed"
   },
   {
    "cat": "slim",
@@ -170,7 +186,8 @@ const DATA = {
    "photo": "img/ph-generic.png",
    "price": "85.00 ر.س",
    "title": "إل-كارنيتين 500 مج 30 كبسولة",
-   "id": "sl-lcarn"
+   "id": "sl-lcarn",
+   "src": "seed"
   },
   {
    "cat": "slim",
@@ -178,7 +195,8 @@ const DATA = {
    "photo": "img/ph-generic.png",
    "price": "46.50 ر.س",
    "title": "شاي أخضر مركز 60 كبسولة",
-   "id": "sl-gtea"
+   "id": "sl-gtea",
+   "src": "seed"
   },
   {
    "cat": "slim",
@@ -186,7 +204,8 @@ const DATA = {
    "photo": "img/ph-generic.png",
    "price": "39.75 ر.س",
    "title": "ألياف سيليوم 100 كبسولة",
-   "id": "sl-psyllium"
+   "id": "sl-psyllium",
+   "src": "seed"
   },
   {
    "cat": "slim",
@@ -194,7 +213,8 @@ const DATA = {
    "photo": "img/ph-generic.png",
    "price": "33.00 ر.س",
    "title": "كروميوم 200 مكجم 90 قرص",
-   "id": "sl-chrom"
+   "id": "sl-chrom",
+   "src": "seed"
   },
   {
    "cat": "slim",
@@ -202,7 +222,8 @@ const DATA = {
    "photo": "img/ph-generic.png",
    "price": "120.00 ر.س",
    "title": "بروتين دايت شيك فانيلا 500 جم",
-   "id": "sl-shake"
+   "id": "sl-shake",
+   "src": "seed"
   },
   {
    "detail": "حماية من الجراثيم بدون ماء",
@@ -210,7 +231,8 @@ const DATA = {
    "price": "15.75 ر.س",
    "title": "ديتول معقم يدين أصلي 200 مل",
    "id": "p-dettol-sanitizer",
-   "cat": "personal"
+   "cat": "personal",
+   "src": "seed"
   },
   {
    "id": "pmwzvuxvr",
@@ -219,7 +241,8 @@ const DATA = {
    "detail": "",
    "price": "5.00 ر.س",
    "was": "",
-   "photo": "img/ph-generic.png"
+   "photo": "img/ph-generic.png",
+   "src": "owner"
   }
  ],
  "drugs": [
@@ -356,6 +379,9 @@ const DATA = {
   }
  ],
  "settings": {
-  "wa": "966593864479"
+  "wa": "966593864479",
+  "fullCatalog": true,
+  "showSeed": true,
+  "showStock": true
  }
 };

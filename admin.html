@@ -36,6 +36,12 @@ tr.offrow td { background: #fdf3f4; }
 #dirtyBar { position: fixed; bottom: 0; inset-inline: 0; z-index: 40; background: #fff; border-top: 1px solid var(--hair); box-shadow: 0 -4px 14px rgba(0,0,0,.10); padding: 10px 14px; display: none; align-items: center; gap: 10px; }
 #dirtyBar.on { display: flex; }
 #dirtyBar .txt { flex: 1; font-size: 13px; color: var(--ink2); }
+.sq { width: 22px; height: 22px; accent-color: var(--teal); flex: none; margin-top: 2px; }
+.sqrow { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 12px; }
+.sqrow .note { color: var(--ink2); font-size: 12px; }
+.srctag { font-size: 11px; color: var(--teal); margin-top: 3px; }
+.srctag.seed { color: var(--ink4); }
+.modebtn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
 .pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
 .rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
 h2 { font-size: 18px; margin: 0; }
@@ -98,12 +104,25 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
 
     <div class="rowhead"><h2>إعدادات المتجر</h2></div>
     <div class="addbox">
-      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px">
-        <input type="checkbox" id="sFullCat" style="margin-top:3px">
-        <span>عرض دليل الأدوية وسجلات هيئة الغذاء والدواء في المتجر<br>
-          <span style="color:var(--ink2);font-size:12px">إن أزلت التحديد يعرض المتجر ونتائج البحث الأصناف التي أضفتها أنت فقط (قائمة المنتجات بالأعلى)، ويختفي دليل الأدوية وسجل الهيئة وسجل التجميل. طلبات الوصفة عبر واتساب تبقى كما هي دائمًا. يسري التغيير بعد «حفظ ونشر».</span>
+      <div class="sqrow">
+        <input type="checkbox" class="sq" id="sShowSeed">
+        <span>عرض منتجات المتجر الأساسية<br>
+          <span class="note">المنتجات المعروضة حاليًا بصورها وأسعارها. إطفاؤه يخفيها كلها من المتجر والبحث دون حذفها.</span>
         </span>
-      </label>
+      </div>
+      <div class="sqrow">
+        <input type="checkbox" class="sq" id="sShowStock">
+        <span>عرض رصيد الصيدلية (الأصناف التي أضفتها أنت)<br>
+          <span class="note">أصنافك المضافة من «إضافة صنف» أو المنسوخة من منتجات المتجر. إطفاؤه يخفيها مؤقتًا دون حذفها.</span>
+        </span>
+      </div>
+      <div class="sqrow">
+        <input type="checkbox" class="sq" id="sFullCat">
+        <span>عرض دليل الأدوية وسجلات هيئة الغذاء والدواء في البحث<br>
+          <span class="note">إن أزلت التحديد تقتصر نتائج البحث على منتجاتك المعروضة فقط، ويختفي دليل الأدوية وسجل الهيئة وسجل التجميل. طلبات الوصفة عبر واتساب تبقى كما هي دائمًا.</span>
+        </span>
+      </div>
+      <div style="font-size:12px;color:var(--ink2);margin-top:8px">يسري أي تغيير في هذه المفاتيح بعد «حفظ ونشر».</div>
       <label class="field">رقم واتساب استقبال الطلبات والوصفات (بصيغة دولية بلا + مثل 9665xxxxxxxx)<input class="input" id="sWa" dir="ltr" inputmode="tel"></label>
       <div class="field">سعر دواء بدون وصفة (يتجاوز السعر المرجعي لهيئة الغذاء والدواء). اكتب الاسم التجاري كما يظهر في نتيجة البحث تمامًا، ثم القوة كما تظهر (اختياري إن لم تظهر قوة)
         <input class="input" id="dpName" dir="ltr" placeholder="PANADOL 500 mg film-coated tablet">
@@ -116,7 +135,19 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     </div>
 
     <div class="addbox">
-      <h2 style="margin-bottom:8px">إضافة صنف جديد</h2>
+      <h2 style="margin-bottom:8px">إضافة صنف</h2>
+      <div class="field">طريقة الإضافة
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn modebtn" id="modePick" type="button">من منتجات المتجر الحالية</button>
+          <button class="btn modebtn on" id="modeNew" type="button">صنف جديد من الصفر</button>
+        </div>
+      </div>
+      <div id="pickBox" class="hidden" style="margin-top:10px">
+        <label class="field">اختر الصنف من منتجات المتجر الحالية<select class="input" id="pickSel"></select></label>
+        <div style="margin-top:8px"><button class="btn btn-main" id="pickAdd" type="button">أضف إلى رصيدي</button></div>
+        <div style="font-size:12px;color:var(--ink2);margin-top:6px">تُنسخ كارتة الصنف (الاسم والوصف والصورة والقسم والسعر) إلى رصيدك كصنف مستقل: عدّل سعره من الجدول وضعه في العروض إن شئت. يظهر للعملاء بعد «حفظ ونشر».</div>
+      </div>
+      <div id="newBox" style="margin-top:10px">
       <div class="grid2">
         <label class="field">الاسم<input class="input" id="nTitle"></label>
         <label class="field">الوصف (اختياري)<input class="input" id="nDetail"></label>
@@ -128,6 +159,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       </div>
       <div style="margin-top:10px"><button class="btn btn-main" id="addBtn" type="button">أضف إلى القائمة</button></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">بعد الإضافة اضغط «حفظ ونشر» لتظهر للعملاء.</div>
+      </div>
     </div>
 
     <div id="status"></div>
@@ -251,6 +283,8 @@ async function loadData() {
   DATA.settings = DATA.settings || {};
   $('sWa').value = DATA.settings.wa || '';
   $('sFullCat').checked = DATA.settings.fullCatalog !== false;
+  $('sShowSeed').checked = DATA.settings.showSeed !== false;
+  $('sShowStock').checked = DATA.settings.showStock !== false;
   renderDP();
   renderRows();
   status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
@@ -264,6 +298,7 @@ function priceStr(n) { return n === null ? '' : n.toFixed(2) + ' ر.س'; }
 function renderRows() {
   const cats = DATA.categories;
   $('nCat').innerHTML = cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+  $('pickSel').innerHTML = DATA.products.filter(p => p.src !== 'owner').map(p => `<option value="${p.id}">${esc(p.title)} — ${esc(p.price || '')}</option>`).join('');
   const q = $('rowSearch').value.trim().toLowerCase();
   const onlyOffers = $('offersOnly').checked;
   const list = DATA.products.map((p, i) => ({ p, i })).filter(x => {
@@ -276,7 +311,7 @@ function renderRows() {
     const pv = pval(p.price), wv = pval(p.was);
     return `<tr${p.was ? ' class="offrow"' : ''}>
       <td><img class="pimg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';"><button class="btn btn-danger" style="color:var(--teal);border-color:var(--teal)" data-img="${i}" type="button" title="تغيير الصورة">📷</button></td>
-      <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}">${p.was ? '<span class="offbadge">عرض</span>' : ''}</td>
+      <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}">${p.was ? '<span class="offbadge">عرض</span>' : ''}<div class="srctag${p.src === 'owner' ? '' : ' seed'}">${p.src === 'owner' ? 'رصيدك' : 'أساسي'}</div></td>
       <td><input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></td>
       <td><select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></td>
       <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></td>
@@ -319,11 +354,40 @@ function renderRows() {
 }
 $('rowSearch').oninput = renderRows;
 $('offersOnly').onchange = renderRows;
+function setMode(pick) {
+  $('pickBox').classList.toggle('hidden', !pick);
+  $('newBox').classList.toggle('hidden', pick);
+  $('modePick').classList.toggle('on', pick);
+  $('modeNew').classList.toggle('on', !pick);
+}
+$('modePick').onclick = () => setMode(true);
+$('modeNew').onclick = () => setMode(false);
+// نسخ كارتة صنف أساسي إلى رصيد الصيدلية كصنف مستقل قابل للتعديل والعروض
+$('pickAdd').onclick = () => {
+  const src = DATA.products.find(p => p.id === $('pickSel').value);
+  if (!src) { status('اختر صنفًا من القائمة أولًا.', 'err'); return; }
+  if (DATA.products.some(p => p.src === 'owner' && p.title === src.title)) { status(`«${src.title}» موجود في رصيدك بالفعل — عدّله من الجدول.`, 'err'); return; }
+  const np = { id: 'p' + Date.now().toString(36), src: 'owner', cat: src.cat, title: src.title, detail: src.detail || '', price: src.price, was: '', photo: src.photo };
+  DATA.products.push(np); renderRows(); markDirty();
+  status(`أُضيف «${src.title}» إلى رصيدك بسعره الحالي. عدّل ما تشاء من الجدول ثم اضغط «حفظ ونشر».`, 'ok');
+};
 $('sFullCat').onchange = () => {
   DATA.settings = DATA.settings || {};
   DATA.settings.fullCatalog = $('sFullCat').checked;
   markDirty();
   status($('sFullCat').checked ? 'سيُعرض دليل الأدوية وسجلات الهيئة في المتجر. اضغط «حفظ ونشر».' : 'سيُقتصر المتجر والبحث على الأصناف التي أضفتها فقط. اضغط «حفظ ونشر».', 'ok');
+};
+$('sShowSeed').onchange = () => {
+  DATA.settings = DATA.settings || {};
+  DATA.settings.showSeed = $('sShowSeed').checked;
+  markDirty();
+  status($('sShowSeed').checked ? 'ستظهر منتجات المتجر الأساسية للعملاء. اضغط «حفظ ونشر».' : 'ستُخفى منتجات المتجر الأساسية من المتجر والبحث (دون حذفها). اضغط «حفظ ونشر».', 'ok');
+};
+$('sShowStock').onchange = () => {
+  DATA.settings = DATA.settings || {};
+  DATA.settings.showStock = $('sShowStock').checked;
+  markDirty();
+  status($('sShowStock').checked ? 'سيظهر رصيد الصيدلية للعملاء. اضغط «حفظ ونشر».' : 'سيُخفى رصيد الصيدلية مؤقتًا (دون حذفه). اضغط «حفظ ونشر».', 'ok');
 };
 $('sWa').oninput = markDirty;
 
@@ -366,7 +430,7 @@ $('addBtn').onclick = () => {
   if (!title || price === null) { status('أدخل اسم الصنف وسعره على الأقل.', 'err'); return; }
   const id = 'p' + Date.now().toString(36);
   const p = {
-    id, cat: $('nCat').value, title,
+    id, cat: $('nCat').value, title, src: 'owner',
     detail: $('nDetail').value.trim(),
     price: priceStr(price),
     was: (fmtNum($('nWas').value) !== null && fmtNum($('nWas').value) > price) ? priceStr(fmtNum($('nWas').value)) : '',
@@ -402,6 +466,8 @@ $('publishBtn').onclick = async () => {
     status('جارٍ حفظ المنتجات…');
     DATA.settings = DATA.settings || {};
     DATA.settings.fullCatalog = $('sFullCat').checked;
+    DATA.settings.showSeed = $('sShowSeed').checked;
+    DATA.settings.showStock = $('sShowStock').checked;
     const wa = $('sWa').value.replace(/[^0-9]/g, '');
     if (wa) DATA.settings.wa = wa;
     const body = 'const DATA = ' + JSON.stringify(DATA, null, 1) + ';\n';

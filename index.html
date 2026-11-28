@@ -232,6 +232,10 @@ const XREG = {};
 const DPO = (DATA.settings && DATA.settings.drugPrices) || {};
 // وضع المتجر: fullCatalog=false (من لوحة التحكم) يعرض فقط أصناف الصيدلية المضافة من اللوحة، ويُخفي دليل الأدوية وسجلات الهيئة من البحث
 const FULL_CAT = !DATA.settings || DATA.settings.fullCatalog !== false;
+// مفاتيح العرض من لوحة التحكم: showSeed يتحكم بمنتجات المتجر الأساسية، showStock يتحكم برصيد الصيدلية (أصناف المالك)
+const SHOW_SEED = !DATA.settings || DATA.settings.showSeed !== false;
+const SHOW_STOCK = !DATA.settings || DATA.settings.showStock !== false;
+const visProds = () => DATA.products.filter(p => (p.src === 'owner') ? SHOW_STOCK : SHOW_SEED);
 if (!FULL_CAT) $('q').placeholder = 'ابحث في منتجات الصيدلية…';
 
 document.getElementById('rxBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد توصيل أدويتي بوصفة طبية. سأرفق صورة الوصفة في هذه المحادثة.');
@@ -366,7 +370,7 @@ function drawAll(){
     $('offers').innerHTML = '';
     $('sections').innerHTML = '';
     $('nores').style.display = 'none';
-    const prods = scoreLocal(DATA.products, q);
+    const prods = scoreLocal(visProds(), q);
     RES.local = FULL_CAT ? scoreLocal(DRUG_LIST, q) : [];
     RES.localShown = RES_PAGE;
     $('resProdH').style.display = prods.length ? '' : 'none';
@@ -383,7 +387,7 @@ function drawAll(){
     return;
   }
   $('results').style.display = 'none';
-  const vis = DATA.products;
+  const vis = visProds();
   const offers = vis.filter(p => p.was);
   $('offersH').style.display = (offers.length && activeCat === 'all') ? '' : 'none';
   $('offers').innerHTML = activeCat === 'all' ? offers.map(tile).join('') : '';
