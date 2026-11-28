@@ -152,8 +152,9 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <b>للمعلومة فقط</b>
     الأدوية لا تُباع عبر التطبيق. الأدوية الموصوفة تُصرف من الصيدلية بوصفة طبية وحسب نظام رصد، والأسعار استرشادية وتُطابَق مع قائمة أسعار هيئة الغذاء والدواء وأسعار الصيدلية. استخدم البحث بالأعلى للوصول السريع لأي دواء.
   </div>
+  <div class="letters" id="dletters"></div>
   <ul class="drugs" id="drugs"></ul>
-  <p class="caption" id="drugsMore" style="display:none">يظهر هنا جزء من الدليل. ابحث بالاسم في الأعلى للوصول لأي دواء.</p>
+  <p class="caption" id="drugsMore" style="display:none">الدليل الكامل: 9,216 مستحضرًا مسجلًا لدى هيئة الغذاء والدواء + 2,291 مستحضرًا عشبيًا وصحيًا. اختر حرفًا للتصفح بالاسم التجاري، أو ابحث في الأعلى بالاسم التجاري أو المادة الفعالة.</p>
 
   <h2>سجل مستحضرات التجميل — هيئة الغذاء والدواء</h2>
   <div class="callout">
@@ -265,9 +266,10 @@ function drawAll(){
     const drugs = DRUG_LIST.filter(d => matches(d, q));
     $('resProdH').style.display = prods.length ? '' : 'none';
     $('resProd').innerHTML = prods.map(tile).join('');
-    $('resDrugH').style.display = drugs.length ? '' : 'none';
-    $('resDrug').innerHTML = drugGroups(drugs);
+    $('resDrugH').style.display = (drugs.length || q.length >= 2) ? '' : 'none';
+    $('resDrug').innerHTML = drugGroups(drugs) + (q.length >= 2 ? '<li class="spin">جارٍ البحث في سجل هيئة الغذاء والدواء…</li>' : '');
     $('resNone').style.display = (prods.length || drugs.length) ? 'none' : '';
+    sfdaSearchInto(q);
     $('results').style.display = '';
     bindTiles();
     drawCartState();
@@ -364,9 +366,7 @@ $('q').oninput = drawAll;
 
 const DIR_CAP = 30;
 function drawDrugs(){
-  const list = DRUG_LIST.slice(0, DIR_CAP);
-  $('drugs').innerHTML = list.map(drugRow).join('') || '<li class="caption" style="padding:10px 0">الدليل قيد التحديث.</li>';
-  $('drugsMore').style.display = DRUG_LIST.length > DIR_CAP ? '' : 'none';
+  $('drugs').innerHTML = '<li class="caption" style="padding:10px 0">اختر حرفًا بالأعلى للتصفح بالاسم التجاري، أو ابحث بالاسم التجاري أو المادة الفعالة.</li>';
 }
 
 drawAll();
@@ -456,6 +456,78 @@ $('cq').addEventListener('input', () => {
     else { $('clist').innerHTML = ''; $('cnote').style.display = 'none'; }
   }, 450);
 });
+
+
+// دليل أدوية SFDA الكامل: 9,216 مستحضرًا بشرائح كسولة حسب الحرف (اسم تجاري t- ومادة فعالة s-)
+const SFDA = { idx: null, cache: {}, lastQ: '' };
+function sfdaFetch(kind, L){
+  const key = kind + L;
+  if (SFDA.cache[key]) return Promise.resolve(SFDA.cache[key]);
+  return fetch('data/drugs/' + kind + '-' + encodeURIComponent(L) + '.json')
+    .then(r => r.ok ? r.json() : []).then(rows => { SFDA.cache[key] = rows; return rows; }).catch(() => []);
+}
+function sfdaIdx(){ return SFDA.idx ? Promise.resolve(SFDA.idx) : fetch('data/drugs-index.json').then(r => r.ok ? r.json() : {t:{},s:{}}).then(i => { SFDA.idx = i; return i; }).catch(() => ({t:{},s:{}})); }
+function sfdaLetter(q){ const c = (q || '').trim()[0]; return c ? (c.toUpperCase().match(/[A-Z]/) ? c.toUpperCase() : '#') : '#'; }
+function sfdaRow(it){
+  const badge = it[4] === 'P' ? '<span class="rx">يُصرف بوصفة</span>' : it[4] === 'O' ? '<span class="otc">بدون وصفة</span>' : '';
+  const sf = [it[2], it[3]].filter(Boolean).join(' · ');
+  const meta = [it[6], it[7] ? 'ATC: ' + it[7] : ''].filter(Boolean).join(' · ');
+  return `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${meta ? `<div class="dt">${meta}</div>` : ''}</div>${badge}<span class="price" title="السعر الرسمي لهيئة الغذاء والدواء — مرجع فقط">${it[5] ? it[5] + ' ر.س' : ''}</span></li>`;
+}
+function sfdaGroups(items){
+  const map = new Map();
+  items.forEach(it => { const k = (it[1] || it[0]).toUpperCase(); if (!map.has(k)) map.set(k, []); map.get(k).push(it); });
+  let html = '';
+  map.forEach(list => {
+    const sci = list[0][1];
+    if (sci) html += `<li class="ghead">المادة الفعالة: ${sci}${list.length > 1 ? ` — <em>${list.length} ${list.length > 2 ? 'بدائل' : 'بديل'}</em>` : ''}</li>`;
+    html += list.map(sfdaRow).join('');
+  });
+  return html;
+}
+let sfdaSeq = 0;
+function sfdaSearchInto(q){
+  const myQ = q; const seq = ++sfdaSeq;
+  const L = sfdaLetter(q);
+  if (L === '#') { const el = document.querySelector('#resDrug .spin'); if (el) el.remove(); return; }
+  sfdaIdx().then(idx => Promise.all([
+    idx.t[L] ? sfdaFetch('t', L) : Promise.resolve([]),
+    idx.s[L] ? sfdaFetch('s', L) : Promise.resolve([])
+  ])).then(parts => {
+    if (seq !== sfdaSeq || $('q').value.trim() !== myQ) return;
+    const seen = new Set();
+    const items = parts.flat().filter(it => {
+      const k = it[0] + '|' + it[2];
+      if (seen.has(k)) return false; seen.add(k);
+      const hay = (it[0] + ' ' + it[1]).toUpperCase();
+      return myQ.toUpperCase().split(/\s+/).every(w => hay.includes(w));
+    }).slice(0, 120);
+    const spin = document.querySelector('#resDrug .spin'); if (spin) spin.remove();
+    if (items.length) {
+      $('resDrug').insertAdjacentHTML('beforeend', '<li class="ghead">سجل هيئة الغذاء والدواء — السعر المعروض هو السعر الرسمي للهيئة (مرجع، وليس سعر الصيدلية)</li>' + sfdaGroups(items));
+      $('resDrugH').style.display = '';
+      $('resNone').style.display = 'none';
+    } else if (!$('resDrug').children.length) {
+      $('resDrug').innerHTML = '<li class="spin">لا نتائج في سجل الهيئة لهذا البحث.</li>';
+    }
+  });
+}
+// تصفح الدليل بالحروف (اسم تجاري)
+sfdaIdx().then(idx => {
+  const box = $('dletters'); if (!box) return;
+  box.innerHTML = Object.keys(idx.t).sort().map(L => `<button type="button" class="chip" data-L="${L}">${L} (${idx.t[L].toLocaleString('ar-SA')})</button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && !x.classList.contains('on')));
+    if (!b.classList.contains('on')) { $('drugs').innerHTML = ''; return; }
+    $('drugs').innerHTML = '<li class="spin">جارٍ التحميل…</li>';
+    sfdaFetch('t', b.dataset.L).then(rows => {
+      const CAP = 80;
+      $('drugs').innerHTML = rows.slice(0, CAP).map(sfdaRow).join('');
+      $('drugsMore').style.display = '';
+    });
+  });
+});
+$('drugsMore').style.display = '';
 
 </script>
 </body>
