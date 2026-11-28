@@ -106,10 +106,13 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .input { font: inherit; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 8px; color: var(--ink); }
 .mini { font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--hair); background: var(--page); cursor: pointer; }
 .drugs { list-style: none; margin: 12px 0 0; padding: 0; }
-.drug { flex-wrap: wrap; }
-.drug .cmain { flex: 1 1 60%; min-width: 0; }
-.drug .btn-add { flex: 1 1 100%; padding: 8px 10px; font-size: 13px; }
-.drug .stepper { flex: 1 1 100%; justify-content: center; }
+.drug .cmain { flex: 1; min-width: 0; }
+.drug .btn-add { flex: none; width: auto; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.drug .stepper { flex: none; }
+.cosm-item { display: flex; align-items: center; gap: 8px; }
+.cosm-item .cmain { flex: 1; min-width: 0; }
+.cosm-item .btn-add { flex: none; width: auto; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+.cosm-item .stepper { flex: none; }
 .drug { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .rx { font-size: 12px; font-weight: 600; color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
 .otc { font-size: 12px; font-weight: 600; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
@@ -133,6 +136,18 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
     <button class="btn btn-cart" id="cartBtn" type="button">السلة</button>
   </div>
+
+  <div id="results" style="display:none">
+    <h2 id="resProdH" style="display:none">نتائج المنتجات</h2>
+    <div class="grid" id="resProd"></div>
+    <h2 id="resDrugH" style="display:none">نتائج دليل الأدوية</h2>
+    <ul class="drugs" id="resDrug"></ul>
+    <ul class="drugs" id="resSfda"></ul>
+    <h2 id="resCosmH" style="display:none">نتائج سجل مستحضرات التجميل — السعر والتوفر يُؤكَّدان على واتساب</h2>
+    <div id="resCosm"></div>
+    <p class="caption" id="resNone" style="display:none">لا نتائج مطابقة لبحثك. جرّب اسماً آخر.</p>
+  </div>
+
   <div class="brand">
     <div class="blogo"><img src="img/logo.jpg" alt="شعار صيدلية الندى"><span class="drop"></span><span class="ripple"></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
@@ -144,17 +159,6 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <div class="strip" id="strip"></div>
 
   <div class="chips" id="chips"></div>
-
-  <div id="results" style="display:none">
-    <h2 id="resProdH" style="display:none">نتائج المنتجات</h2>
-    <div class="grid" id="resProd"></div>
-    <h2 id="resDrugH" style="display:none">نتائج دليل الأدوية</h2>
-    <ul class="drugs" id="resDrug"></ul>
-    <ul class="drugs" id="resSfda"></ul>
-    <h2 id="resCosmH" style="display:none">نتائج سجل مستحضرات التجميل — للاستعلام فقط، لا تُباع عبر التطبيق</h2>
-    <div id="resCosm"></div>
-    <p class="caption" id="resNone" style="display:none">لا نتائج مطابقة لبحثك. جرّب اسماً آخر.</p>
-  </div>
 
   <h2 id="offersH" style="display:none">العروض</h2>
   <div class="grid" id="offers"></div>
@@ -281,10 +285,11 @@ function drugRow(d){
   const badge = d.rx === true ? '<span class="rx">يُصرف بوصفة</span>'
               : d.rx === false ? '<span class="otc">بدون وصفة</span>'
               : (d.badge ? `<span class="rx">${d.badge}</span>` : '');
+  const act = d.rx === false ? xBtn('l:' + (d.id || d.title), d.title, [sf, d.detail].filter(Boolean).join(' · '), d.price || '') : '';
   return `<li class="drug">
     <div class="cmain"><div class="tt">${d.title}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
     ${badge}
-    <span class="price">${d.price||''}</span></li>`;
+    <span class="price">${d.price||''}</span>${act}</li>`;
 }
 // تجميع نتائج الأدوية حسب المادة الفعالة: البحث بالاسم العلمي يعرض كل البدائل التجارية
 function drugGroups(list){
@@ -299,6 +304,24 @@ function drugGroups(list){
   return html;
 }
 
+// زر سلة موحد لصفوف النتائج: يسجل بيانات الصنف ويعرض زر إضافة أو عداد كمية
+function xBtn(key, title, detail, price){
+  XREG[key] = { id: key, title, detail, price };
+  const q = cart[key] || 0;
+  const ek = encodeURIComponent(key);
+  return q === 0 ? `<button type="button" class="btn btn-add" data-xadd="${ek}">أضف</button>`
+    : `<div class="stepper"><button type="button" class="step" data-xinc="${ek}">+</button><span class="qty">${q}</span><button type="button" class="step" data-xdec="${ek}">−</button></div>`;
+}
+function xset(k, q){
+  if (q <= 0) delete cart[k]; else { cart[k] = q; if (XREG[k]) { EXT[k] = XREG[k]; saveExt(); } }
+  save(); drawCartState(); renderLocalDrugs(); renderSfda(); renderCosmRes();
+}
+function bindX(el){
+  el.querySelectorAll('[data-xadd]').forEach(e => e.onclick = () => xset(decodeURIComponent(e.dataset.xadd), 1));
+  el.querySelectorAll('[data-xinc]').forEach(e => { const k = decodeURIComponent(e.dataset.xinc); e.onclick = () => xset(k, (cart[k]||0)+1); });
+  el.querySelectorAll('[data-xdec]').forEach(e => { const k = decodeURIComponent(e.dataset.xdec); e.onclick = () => xset(k, (cart[k]||0)-1); });
+}
+
 const RES_PAGE = 30;
 const RES = { local: [], localShown: RES_PAGE, sfda: [], sfdaShown: RES_PAGE, cosm: [], cosmShown: RES_PAGE };
 function renderLocalDrugs(){
@@ -308,6 +331,7 @@ function renderLocalDrugs(){
     (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="localMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>` : '');
   const b = $('localMore');
   if (b) b.onclick = () => { RES.localShown += RES_PAGE; renderLocalDrugs(); };
+  bindX($('resDrug'));
 }
 function renderSfda(){
   const items = RES.sfda.slice(0, RES.sfdaShown);
@@ -325,13 +349,7 @@ function renderSfda(){
   $('resNone').style.display = 'none';
   const b = $('sfdaMore');
   if (b) b.onclick = () => { RES.sfdaShown += RES_PAGE; renderSfda(); };
-  const xset = (k, q) => {
-    if (q <= 0) delete cart[k]; else { cart[k] = q; if (XREG[k]) { EXT[k] = XREG[k]; saveExt(); } }
-    save(); drawCartState(); renderSfda();
-  };
-  $('resSfda').querySelectorAll('[data-xadd]').forEach(e => e.onclick = () => xset(decodeURIComponent(e.dataset.xadd), 1));
-  $('resSfda').querySelectorAll('[data-xinc]').forEach(e => { const k = decodeURIComponent(e.dataset.xinc); e.onclick = () => xset(k, (cart[k]||0)+1); });
-  $('resSfda').querySelectorAll('[data-xdec]').forEach(e => { const k = decodeURIComponent(e.dataset.xdec); e.onclick = () => xset(k, (cart[k]||0)-1); });
+  bindX($('resSfda'));
 }
 function drawAll(){
   const q = $('q').value.trim();
@@ -503,10 +521,7 @@ function sfdaRow(it){
   let act = '';
   // زر السلة للأدوية المصنفة بدون وصفة (O) حصرًا وبسعر معروف؛ الموصوفة وغير المعروفة لا زر لها أبدًا
   if (it[4] === 'O' && pval(String(priceRaw || '')) !== null) {
-    XREG[key] = { id: key, title: it[0], detail: sf, price: Number(pval(String(priceRaw))).toFixed(2) + ' ر.س' };
-    const q = cart[key] || 0;
-    act = q === 0 ? `<button type="button" class="btn btn-add" data-xadd="${encodeURIComponent(key)}">أضف إلى السلة</button>`
-      : `<div class="stepper"><button type="button" class="step" data-xinc="${encodeURIComponent(key)}">+</button><span class="qty">${q}</span><button type="button" class="step" data-xdec="${encodeURIComponent(key)}">−</button></div>`;
+    act = xBtn(key, it[0], sf, Number(pval(String(priceRaw))).toFixed(2) + ' ر.س');
   }
   return `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${meta ? `<div class="dt">${meta}</div>` : ''}</div>${badge}<span class="price" title="السعر المرجعي لهيئة الغذاء والدواء">${priceRaw ? String(priceRaw).replace(/ ?ر\.س$/, '') + ' ر.س' : ''}</span>${act}</li>`;
 }
@@ -577,12 +592,16 @@ function renderCosmRes(){
   const more = RES.cosm.length - items.length;
   $('resCosmH').style.display = items.length ? '' : 'none';
   if (!items.length) { $('resCosm').innerHTML = ''; return; }
-  $('resCosm').innerHTML = items.map(r =>
-    `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${[r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ')}</div></div></div>`).join('')
+  $('resCosm').innerHTML = items.map(r => {
+    const dt = [r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ');
+    const act = xBtn('c:' + r[0] + '|' + (r[2] || ''), r[0], dt, '');
+    return `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${dt}</div></div>${act}</div>`;
+  }).join('')
     + (more > 0 ? `<div class="more"><button type="button" class="btn btn-add" id="cosmMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></div>`
                 : (RES.cosmTotal > RES.cosm.length ? `<div class="more"><span class="caption">يُعرض أول ${RES.cosm.length.toLocaleString('ar-SA')} من ${RES.cosmTotal.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.</span></div>` : ''));
   const b = $('cosmMore');
   if (b) b.onclick = () => { RES.cosmShown += RES_PAGE; renderCosmRes(); };
+  bindX($('resCosm'));
 }
 </script>
 </body>
