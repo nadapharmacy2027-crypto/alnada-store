@@ -193,7 +193,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 
 <div id="bar">
   <button class="btn" id="barAsk" type="button">استشر الصيدلي</button>
-  <button class="btn" id="barCart" type="button">عرض السلة</button>
+  <a class="btn" id="barRx" target="_blank" rel="noreferrer">أرسل صورة الوصفة</a>
   <button class="btn btn-cart" id="barOrder" type="button" disabled>إنهاء الطلب</button>
 </div>
 
@@ -412,7 +412,7 @@ function drawCartState(){
   const total = L.reduce((n,l) => n + (pval(l.p.price)||0) * l.qty, 0);
   const unpriced = L.some(l => pval(l.p.price) === null);
   $('cartBtn').textContent = 'السلة' + (count ? ` (${count})` : '');
-  if ($('barCart')) { $('barCart').textContent = 'عرض السلة' + (count ? ` (${count})` : ''); $('barOrder').disabled = count === 0; }
+  $('barOrder').disabled = count === 0;
   $('cartSummary').textContent = `السلة: ${count} منتج`;
   $('cartTotal').textContent = unpriced ? 'بعض المنتجات بلا سعر، يُؤكد الإجمالي على واتساب.' : `الإجمالي التقريبي: ${money(total)}`;
   $('cartBtn2').disabled = count === 0;
@@ -461,9 +461,9 @@ function openCart(){
 }
 
 $('cartBtn').onclick = openCart;
-$('barCart').onclick = openCart;
 $('barOrder').onclick = () => { window.open(orderUrl(), '_blank'); };
 $('barAsk').onclick = () => $('askDlg').showModal();
+$('barRx').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، سأرفق صورة الوصفة الطبية في هذه المحادثة.');
 $('askClose').onclick = () => $('askDlg').close();
 const askUrl = () => 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استشارة للصيدلي:\n' + ($('askText').value.trim() || '…'));
 $('askSend').href = askUrl();
