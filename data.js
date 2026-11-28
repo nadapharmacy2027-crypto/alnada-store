@@ -409,7 +409,7 @@ const DATA = {
   "fullCatalog": true,
   "showSeed": true,
   "showStock": true,
-  "stockMode": false,
+  "stockMode": true,
   "stock": {
    "p:pmx0gzwzz": ""
   },
@@ -520,6 +520,14 @@ const DATA = {
     "id": "p:pmx0gibtu",
     "label": "PANADOL SOLUBLE 500MG TAB",
     "b": 5,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T14:25:16.073Z",
+    "act": "mode-on",
+    "id": "",
+    "label": "وضع «كل شيء غير متوفر»",
+    "b": null,
     "a": null
    }
   ]
