@@ -160,7 +160,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.7.1</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.7.2</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -430,7 +430,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <div class="dt" style="margin-top:8px">ملاحظة: الصلاحيات تُطبَّق داخل واجهة التطبيق. الدخول الأساسي للوحة (اسم المستخدم وكلمة السر) هو المرجع الأعلى.</div>
     </section>
     <div id="status"></div>
-    <div style="margin-top:20px;margin-bottom:70px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
+    <div style="height:70px"></div>
   </div>
   <div id="tabbar">
     <button class="tabbtn on" id="tab-home" type="button" title="نظرة عامة وإعدادات المتجر"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
@@ -457,8 +457,12 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <span class="ditem-t"><b>التقارير</b><i>تقارير الطلبات والكشوف</i></span>
         <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
+      <button class="ditem" id="logoutBtn" type="button" style="margin-top:8px;border-top:1px solid var(--hair)">
+        <svg viewBox="0 0 24 24" style="stroke:var(--red)"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg>
+        <span class="ditem-t"><b style="color:var(--red)">تسجيل الخروج</b><i>من هذا الجهاز</i></span>
+      </button>
     </div>
-    <div class="dfoot">الإصدار 2.7.1</div>
+    <div class="dfoot">الإصدار 2.7.2</div>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -471,7 +475,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.7.1';
+const APP_VER = '2.7.2';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
