@@ -77,6 +77,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <label class="field">السعر قبل الخصم (اختياري)<input class="input" id="nWas" dir="ltr" inputmode="decimal"></label>
         <label class="field">القسم<select class="input" id="nCat"></select></label>
         <label class="field">صورة المنتج (اختياري)<input class="input" id="nImg" type="file" accept="image/*"></label>
+        <input id="rowImg" type="file" accept="image/*" style="display:none">
       </div>
       <div style="margin-top:10px"><button class="btn btn-main" id="addBtn" type="button">أضف إلى القائمة</button></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">بعد الإضافة اضغط «حفظ ونشر» لتظهر للعملاء.</div>
@@ -97,6 +98,24 @@ const dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
 let token = localStorage.getItem('nada-gh-token') || '';
 let DATA = null, dataSha = null;
 const pendingImages = {}; // filename -> base64
+
+// تصغير الصور وضغطها قبل الرفع: حد أقصى 800px وجودة JPEG 0.82
+function resizeImage(file){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 800;
+      const sc = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(img.src);
+      res(cv.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = () => rej(new Error('bad image'));
+    img.src = URL.createObjectURL(file);
+  });
+}
 
 function hdr() { return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; }
 function status(msg, cls) { $('status').textContent = msg; $('status').className = cls || ''; }
@@ -129,7 +148,7 @@ function renderRows() {
   $('rows').innerHTML = DATA.products.map((p, i) => {
     const pv = pval(p.price), wv = pval(p.was);
     return `<tr>
-      <td><img class="pimg" src="${p.photo}" alt=""></td>
+      <td><img class="pimg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';"><button class="btn btn-danger" style="color:var(--teal);border-color:var(--teal)" data-img="${i}" type="button" title="تغيير الصورة">📷</button></td>
       <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}"></td>
       <td><input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></td>
       <td><select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></td>
@@ -145,10 +164,28 @@ function renderRows() {
       else p[k] = el.value;
     };
   });
+  $('rows').querySelectorAll('[data-img]').forEach(b => b.onclick = () => { rowImgTarget = +b.dataset.img; $('rowImg').click(); });
   $('rows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(+b.dataset.del, 1); renderRows(); }
   });
 }
+
+// تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
+let rowImgTarget = null;
+$('rowImg').onchange = async () => {
+  const f = $('rowImg').files[0]; $('rowImg').value = '';
+  if (!f || rowImgTarget === null) return;
+  const i = rowImgTarget; rowImgTarget = null;
+  try {
+    status('جارٍ معالجة الصورة…');
+    const b64 = await resizeImage(f);
+    const fname = 'img/products/' + DATA.products[i].id + '-' + Date.now().toString(36) + '.jpg';
+    pendingImages[fname] = b64;
+    DATA.products[i].photo = fname;
+    renderRows();
+    status('أُرفقت الصورة بالصنف. اضغط «حفظ ونشر».', 'ok');
+  } catch (e) { status('تعذرت معالجة الصورة.', 'err'); }
+};
 
 function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 const pval = p => { const m = (p || '').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
@@ -163,15 +200,17 @@ $('addBtn').onclick = () => {
     detail: $('nDetail').value.trim(),
     price: priceStr(price),
     was: (fmtNum($('nWas').value) !== null && fmtNum($('nWas').value) > price) ? priceStr(fmtNum($('nWas').value)) : '',
-    photo: 'img/logo.jpg'
+    photo: 'img/ph-generic.png'
   };
   const file = $('nImg').files[0];
   if (file) {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-    const fname = 'img/' + id + '.' + ext;
-    const rd = new FileReader();
-    rd.onload = () => { pendingImages[fname] = rd.result.split(',')[1]; p.photo = fname; DATA.products.push(p); renderRows(); status('أُضيف «' + title + '» مع صورته. اضغط «حفظ ونشر».', 'ok'); };
-    rd.readAsDataURL(file);
+    status('جارٍ معالجة الصورة…');
+    resizeImage(file).then(b64 => {
+      const fname = 'img/products/' + id + '.jpg';
+      pendingImages[fname] = b64; p.photo = fname;
+      DATA.products.push(p); renderRows();
+      status('أُضيف «' + title + '» مع صورته. اضغط «حفظ ونشر».', 'ok');
+    }).catch(() => status('تعذرت معالجة الصورة.', 'err'));
   } else {
     DATA.products.push(p); renderRows();
     status('أُضيف «' + title + '» (بصورة الشعار مؤقتاً). اضغط «حفظ ونشر».', 'ok');

@@ -1,31 +1,41 @@
-// عامل البحث: جلب أجزاء البيانات وتحليلها وترشيحها خارج الخيط الرئيسي حتى لا تتجمد الواجهة
+// عامل بحث خارج الخيط الرئيسي: جلب الشرائح وتحليلها وترشيحها وترتيبها هنا حتى لا تتجمد الواجهة
+importScripts('aliases.js');
+
 self.onmessage = async e => {
-  const { id, kind, jobs, q } = e.data;
-  const tokens = (q || '').toUpperCase().split(/\s+/).filter(Boolean);
-  const raw = (q || '').trim();
-  const rows = [];
+  const { id, jobs, q } = e.data;
+  const X = self.SEARCHX;
+  const sRows = [], cRows = [];
   const seen = new Set();
-  let total = 0;
-  for (const url of jobs) {
+  let sTot = 0, cTot = 0;
+  for (const job of jobs) {
     try {
-      const r = await fetch(url);
+      const r = await fetch(job.url);
       if (!r.ok) continue;
       const arr = await r.json();
       for (const it of arr) {
-        let ok;
-        if (kind === 'sfda') {
-          ok = !tokens.length || tokens.every(w => (it[0] + ' ' + (it[1] || '')).toUpperCase().includes(w));
-          if (ok) {
+        if (q) {
+          const prep = job.src === 'sfda' ? X.prepFields([it[0], it[1]]) : X.prepFields([it[0], it[1], it[2]]);
+          const sc = X.scoreRecord(prep, q);
+          if (!sc) continue;
+          if (job.src === 'sfda') {
             const k = it[0] + '|' + it[2];
-            if (seen.has(k)) ok = false; else seen.add(k);
-          }
+            if (seen.has(k)) continue; seen.add(k);
+            sTot++; sRows.push({ it, sc });
+          } else { cTot++; cRows.push({ it, sc }); }
         } else {
-          ok = !raw || (it[0] + ' ' + (it[1] || '') + ' ' + (it[2] || '')).includes(raw);
+          // وضع التصفح (بلا استعلام): أول النتائج كما هي
+          if (job.src === 'sfda') { sTot++; if (sRows.length < 300) sRows.push({ it, sc: 0 }); }
+          else { cTot++; if (cRows.length < 300) cRows.push({ it, sc: 0 }); }
         }
-        if (ok) { total++; if (rows.length < 300) rows.push(it); }
       }
     } catch (_) {}
-    await new Promise(res => setTimeout(res, 0));
+    await new Promise(res => setTimeout(res, 0)); // إتاحة استقبال رسالة جديدة بين الشرائح
   }
-  self.postMessage({ id, rows, total });
+  sRows.sort((a, b) => b.sc - a.sc);
+  cRows.sort((a, b) => b.sc - a.sc);
+  self.postMessage({
+    id,
+    sfda: { rows: sRows.slice(0, 300).map(r => r.it), total: sTot },
+    cosm: { rows: cRows.slice(0, 300).map(r => r.it), total: cTot }
+  });
 };

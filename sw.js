@@ -1,9 +1,15 @@
-const CACHE = 'nada-store-v12';
+const CACHE = 'nada-store-v13';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
   './search-worker.js',
+  './aliases.js',
   './img/logo.jpg',
+  './img/cat-skincare.png',
+  './img/cat-vitamins.png',
+  './img/cat-baby.png',
+  './img/cat-personal.png',
+  './img/cat-slim.png',
   './img/icon-192.png',
   './img/icon-512.png',
   './img/apple-touch-icon.png',

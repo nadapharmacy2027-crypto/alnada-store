@@ -39,7 +39,7 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 .caption { color: var(--ink2); font-size: 12px; }
 .strip { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; }
 .strip img { height: 170px; border-radius: 12px; background: var(--sand); }
-.toolbar { display: flex; gap: 8px; align-items: center; margin: 14px 0 10px; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin: 14px 0 10px; position: sticky; top: 0; z-index: 600; background: rgba(255,255,255,.95); backdrop-filter: blur(6px); padding: 6px 0; }
 .search { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid var(--hair); border-radius: 8px; font: inherit; color: var(--ink); }
 .search:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
 .btn { font: inherit; font-weight: 600; border: 1px solid var(--hair); border-radius: 8px; padding: 11px 14px; background: var(--page); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
@@ -50,7 +50,7 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 .btn-order { width: 100%; background: var(--blue); border-color: var(--blue); color: #fff; padding: 13px; margin-top: 10px; border-radius: 10px; }
 .btn-rx { display: block; width: 100%; max-width: 420px; margin: 12px auto 0; background: var(--blue); border-color: var(--blue); color: #fff; padding: 13px; border-radius: 999px; font-size: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
-#chips { position: sticky; top: 0; z-index: 500; background: rgba(255,255,255,.95); padding: 8px 0 6px; margin-top: 0; backdrop-filter: blur(6px); }
+#chips { position: sticky; top: 56px; z-index: 500; background: rgba(255,255,255,.95); padding: 8px 0 6px; margin-top: 0; backdrop-filter: blur(6px); }
 #bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 9000; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.97); border-top: 1px solid var(--hair); box-shadow: 0 -2px 10px rgba(37,31,33,.08); }
 #bar .btn { flex: 1; padding: 12px 6px; font-size: 14px; white-space: nowrap; }
 .blogo, .slogo { position: relative; }
@@ -90,6 +90,7 @@ h2 { font-size: 21px; margin: 26px 0 12px; }
 @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 .tile { position: relative; border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
 .tile img.ph { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--sand); display: block; }
+.illus { position: absolute; inset-inline-end: 8px; top: 8px; background: rgba(255,255,255,.85); color: var(--ink2); font-size: 10px; border-radius: 6px; padding: 2px 6px; }
 .offer { position: absolute; inset-inline-start: 8px; top: 8px; background: var(--red); color: #fff; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 8px; }
 .tbody { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .tt { font-weight: 600; font-size: 14px; }
@@ -119,6 +120,7 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .otc { font-size: 12px; font-weight: 600; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
 .ghead { list-style: none; padding: 12px 0 2px; font-size: 13px; font-weight: 700; color: var(--blue2); }
 .ghead em { font-style: normal; font-weight: 600; color: var(--ink2); font-size: 12px; }
+#resCosm .more { text-align: center; padding: 10px; }
 .cosm-box { border: 1px solid var(--hair); border-radius: 12px; padding: 12px; margin-top: 8px; background: rgba(255,255,255,.82); }
 .cosm-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .cosm-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: #E7F1FB; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
@@ -132,6 +134,10 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 <body>
 <div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg" alt=""><span class="drop"></span><span class="ripple"></span><span class="spray"><i></i><i></i><i></i></span></div><div class="sname">صيدلية الندى</div></div>
 <div class="wrap">
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
+    <button class="btn btn-cart" id="cartBtn" type="button">السلة</button>
+  </div>
   <div class="brand">
     <div class="blogo"><img src="img/logo.jpg" alt="شعار صيدلية الندى"><span class="drop"></span><span class="ripple"></span><span class="spray"><i></i><i></i><i></i></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
@@ -139,13 +145,9 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <h1>صيدلية الندى</h1>
   <p class="sub">تسوّق واطلب عبر واتساب</p>
   <p class="intro">متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل بأسعار الصيدلية. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.</p>
-  <p class="caption">أسعار استرشادية تُحدَّث من إدارة الصيدلية. صور المنتجات: المواقع الرسمية للعلامات التجارية.</p>
+  <p class="caption">أسعار استرشادية تُحدَّث من إدارة الصيدلية. الصور المعنونة «صورة توضيحية» رسوم عامة للقسم وليست صور المنتج الفعلي.</p>
     <div class="strip" id="strip"></div>
 
-  <div class="toolbar">
-    <input class="search" id="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث في المنتجات">
-    <button class="btn btn-cart" id="cartBtn" type="button">السلة</button>
-  </div>
   <div class="chips" id="chips"></div>
 
   <div id="results" style="display:none">
@@ -154,6 +156,8 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <h2 id="resDrugH" style="display:none">نتائج دليل الأدوية</h2>
     <ul class="drugs" id="resDrug"></ul>
     <ul class="drugs" id="resSfda"></ul>
+    <h2 id="resCosmH" style="display:none">نتائج سجل مستحضرات التجميل — للاستعلام فقط، لا تُباع عبر التطبيق</h2>
+    <div id="resCosm"></div>
     <p class="caption" id="resNone" style="display:none">لا نتائج مطابقة لبحثك. جرّب اسماً آخر.</p>
   </div>
 
@@ -180,28 +184,6 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <a class="btn btn-rx" id="rxBtn" target="_blank" rel="noreferrer">أرسل صورة الوصفة عبر واتساب</a>
   </div>
 
-  <h2>دليل الأدوية</h2>
-  <div class="callout">
-    <b>للمعلومة فقط</b>
-    الأدوية لا تُباع عبر التطبيق. الأدوية الموصوفة تُصرف من الصيدلية بوصفة طبية وحسب نظام رصد، والأسعار استرشادية وتُطابَق مع قائمة أسعار هيئة الغذاء والدواء وأسعار الصيدلية. استخدم البحث بالأعلى للوصول السريع لأي دواء.
-  </div>
-  <div class="letters" id="dletters"></div>
-  <ul class="drugs" id="drugs"></ul>
-  <p class="caption" id="drugsMore" style="display:none">الدليل الكامل: 9,216 مستحضرًا مسجلًا لدى هيئة الغذاء والدواء + 2,291 مستحضرًا عشبيًا وصحيًا. اختر حرفًا للتصفح بالاسم التجاري، أو ابحث في الأعلى بالاسم التجاري أو المادة الفعالة.</p>
-
-  <h2>سجل مستحضرات التجميل — هيئة الغذاء والدواء</h2>
-  <div class="callout">
-    <b>سجل استرشادي (2022–2023)</b>
-    أكثر من 329 ألف مستحضر تجميل مسجّل لدى الهيئة، للاستعلام فقط — لا تُباع عبر التطبيق ولا تتضمن أسعارًا. اختر التصنيف ثم تصفّح بالحرف أو ابحث بالاسم.
-  </div>
-  <div class="cosm-box">
-    <input class="search" id="cq" type="search" placeholder="ابحث في سجل التجميل… (حرفان أو أكثر)" aria-label="بحث في سجل التجميل">
-    <div class="chips" id="cchips" style="margin-top:8px"></div>
-    <div class="letters" id="cletters"></div>
-    <div id="clist"></div>
-    <p class="caption" id="cnote" style="display:none"></p>
-  </div>
-
   <footer>الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.</footer>
 </div>
 
@@ -225,6 +207,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 
 <script src="data.js"></script>
 <script src="drugs.js"></script>
+<script src="aliases.js"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
 setTimeout(() => { const s = document.getElementById('splash'); if (s) s.remove(); }, 1800);
@@ -263,12 +246,22 @@ function drawChips(){
   $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { activeCat = b.dataset.c; drawAll(); });
 }
 
-const matches = (p, q) => !q || q.split(/\s+/).filter(Boolean).every(w => ((p.title||'') + ' ' + (p.detail||'') + ' ' + (p.sci||'') + ' ' + (p.sciAr||'')).includes(w));
+// ترشيح وترتيب محلي بمحرك البحث ثنائي اللغة (أسماء مستعارة + تطبيع + أخطاء إملائية)
+function scoreLocal(items, q){
+  return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.sci, p.sciAr, p.detail]), q) }))
+    .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.p);
+}
 
+function tileImg(p){
+  const ph = 'img/cat-' + (p.cat || 'skincare') + '.png';
+  const real = p.photo && p.photo.indexOf('ph-generic') < 0 && p.photo.indexOf('logo.jpg') < 0;
+  const src = real ? p.photo : ph;
+  return `<img class="ph" src="${src}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${ph}';">` + (real ? '' : '<span class="illus">صورة توضيحية</span>');
+}
 function tile(p){
   const q = cart[p.id] || 0;
   return `<div class="tile">
-    <img class="ph" src="${p.photo}" alt="${p.title}" loading="lazy">
+    ${tileImg(p)}
     ${p.was ? '<span class="offer">عرض</span>' : ''}
     <div class="tbody">
       <div class="tt">${p.title}</div>
@@ -305,7 +298,7 @@ function drugGroups(list){
 }
 
 const RES_PAGE = 30;
-const RES = { local: [], localShown: RES_PAGE, sfda: [], sfdaShown: RES_PAGE };
+const RES = { local: [], localShown: RES_PAGE, sfda: [], sfdaShown: RES_PAGE, cosm: [], cosmShown: RES_PAGE };
 function renderLocalDrugs(){
   const items = RES.local.slice(0, RES.localShown);
   const more = RES.local.length - items.length;
@@ -342,16 +335,17 @@ function drawAll(){
     $('offers').innerHTML = '';
     $('sections').innerHTML = '';
     $('nores').style.display = 'none';
-    const prods = DATA.products.filter(p => matches(p, q));
-    RES.local = DRUG_LIST.filter(d => matches(d, q));
+    const prods = scoreLocal(DATA.products, q);
+    RES.local = scoreLocal(DRUG_LIST, q);
     RES.localShown = RES_PAGE;
     $('resProdH').style.display = prods.length ? '' : 'none';
     $('resProd').innerHTML = prods.map(tile).join('');
     $('resDrugH').style.display = (RES.local.length || q.length >= 2) ? '' : 'none';
     renderLocalDrugs();
-    $('resSfda').innerHTML = q.length >= 2 ? '<li class="spin">جارٍ البحث في سجل هيئة الغذاء والدواء…</li>' : '';
+    $('resSfda').innerHTML = q.length >= 2 ? '<li class="spin">جارٍ البحث في سجلات هيئة الغذاء والدواء…</li>' : '';
+    $('resCosmH').style.display = 'none'; $('resCosm').innerHTML = '';
     $('resNone').style.display = (prods.length || RES.local.length) ? 'none' : '';
-    sfdaSearchInto(q);
+    if (q.length >= 2) unifiedSearch(q); else { RES.sfda = []; RES.cosm = []; }
     $('results').style.display = '';
     bindTiles();
     drawCartState();
@@ -461,13 +455,7 @@ $('cartClose').onclick = () => $('cartDlg').close();
 let qT;
 $('q').oninput = () => { clearTimeout(qT); qT = setTimeout(drawAll, 300); };
 
-const DIR_CAP = 30;
-function drawDrugs(){
-  $('drugs').innerHTML = '<li class="caption" style="padding:10px 0">اختر حرفًا بالأعلى للتصفح بالاسم التجاري، أو ابحث بالاسم التجاري أو المادة الفعالة.</li>';
-}
-
 drawAll();
-drawDrugs();
 // دعم رابط بحث مباشر #q=كلمة
 if (location.hash.indexOf('#q=') === 0) { try { $('q').value = decodeURIComponent(location.hash.slice(3)); drawAll(); } catch(e) {} }
 
@@ -477,94 +465,9 @@ fetch('data/guide-health.json').then(r => r.ok ? r.json() : []).then(rows => {
   if ($('q').value.trim()) drawAll();
 }).catch(() => {});
 
-// سجل مستحضرات التجميل: تحميل كسول حسب التصنيف والحرف
-const COSM = { idx: null, cat: null, letter: null, q: '', seq: 0 };
-const AR_DIAC = /[\u064B-\u0652\u0670]/g;
-function normFirst(t){
-  t = (t || '').replace(AR_DIAC, '').trim();
-  if (!t) return '#';
-  let c = t[0];
-  c = ({'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ة':'ه','ى':'ي'})[c] || c;
-  c = c.toLowerCase();
-  return c;
-}
-function cosmFetch(cat, L){
-  return fetch('data/cosm/' + cat.k + '-' + encodeURIComponent(L) + '.json')
-    .then(r => r.ok ? r.json() : []).catch(() => []);
-}
-function cosmRender(rows, total, note){
-  const CAP = 60;
-  const items = rows;
-  $('clist').innerHTML = items.slice(0, CAP).map(r =>
-    `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${[r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ')}</div></div></div>`).join('')
-    || '<div class="spin">لا نتائج مطابقة.</div>';
-  $('cnote').style.display = '';
-  $('cnote').textContent = (note ? note + ' ' : '') + (total > CAP ? `يُعرض ${Math.min(CAP, items.length).toLocaleString('ar-SA')} من ${total.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.` : `${total.toLocaleString('ar-SA')} نتيجة.`);
-}
-function cosmLetters(){
-  const cat = COSM.idx.find(c => c.k === COSM.cat);
-  if (!cat) { $('cletters').innerHTML = ''; return; }
-  $('cletters').innerHTML = Object.keys(cat.shards).sort().map(L =>
-    `<button type="button" class="chip ${COSM.letter===L?'on':''}" data-L="${L}">${L} (${cat.shards[L].toLocaleString('ar-SA')})</button>`).join('');
-  $('cletters').querySelectorAll('button').forEach(b => b.onclick = () => {
-    COSM.letter = b.dataset.L; cosmLetters();
-    $('clist').innerHTML = '<div class="spin">جارٍ التحميل…</div>';
-    const note = `تصنيف «${cat.ar}» — حرف «${COSM.letter}».`;
-    wkRun('cosm', ['data/cosm/' + cat.k + '-' + encodeURIComponent(COSM.letter) + '.json'], '').then(r => {
-      if (r) cosmRender(r.rows, r.total, note);
-      else cosmFetch(cat, COSM.letter).then(rows => cosmRender(rows, rows.length, note));
-    });
-  });
-}
-function cosmSearch(){
-  const q = COSM.q;
-  if (q.length < 2) return;
-  const L = normFirst(q);
-  const cats = COSM.cat ? COSM.idx.filter(c => c.k === COSM.cat) : COSM.idx;
-  const urls = cats.filter(c => c.shards[L]).map(c => 'data/cosm/' + c.k + '-' + encodeURIComponent(L) + '.json');
-  const seq = ++COSM.seq;
-  const note = COSM.cat ? '' : 'بحث في كل التصنيفات.';
-  $('clist').innerHTML = '<div class="spin">جارٍ البحث في السجل…</div>';
-  wkRun('cosm', urls, q).then(r => {
-    if (seq !== COSM.seq) return;
-    if (r) { cosmRender(r.rows, r.total, note); return; }
-    Promise.all(urls.map(u => fetch(u).then(x => x.ok ? x.json() : []).catch(() => []))).then(parts => {
-      if (seq !== COSM.seq) return;
-      const items = parts.flat().filter(r2 => (r2[0] + ' ' + (r2[1]||'') + ' ' + (r2[2]||'')).includes(q));
-      cosmRender(items.slice(0, 300), items.length, note);
-    });
-  });
-}
-fetch('data/cosm-index.json').then(r => r.ok ? r.json() : []).then(idx => {
-  COSM.idx = idx;
-  $('cchips').innerHTML = idx.map(c => `<button type="button" class="chip" data-k="${c.k}">${c.ar} (${c.n.toLocaleString('ar-SA')})</button>`).join('');
-  $('cchips').querySelectorAll('button').forEach(b => b.onclick = () => {
-    COSM.cat = (COSM.cat === b.dataset.k) ? null : b.dataset.k; COSM.letter = null;
-    $('cchips').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === COSM.cat));
-    cosmLetters(); $('clist').innerHTML = '';
-    $('cnote').style.display = ''; $('cnote').textContent = COSM.cat ? 'اختر حرفًا للتصفح أو اكتب في البحث.' : 'اختر التصنيف ثم تصفّح بالحرف أو ابحث.';
-    if (COSM.q.length >= 2) cosmSearch();
-  });
-  // رابط مباشر: #cq=كلمة يبحث في سجل التجميل
-  const h = location.hash || '';
-  if (h.startsWith('#cq=')) {
-    const v = decodeURIComponent(h.slice(4));
-    $('cq').value = v; COSM.q = v;
-    if (v.trim().length >= 2) { COSM.q = v.trim(); cosmSearch(); }
-  }
-}).catch(() => {});
-let cqT;
-$('cq').addEventListener('input', () => {
-  clearTimeout(cqT);
-  cqT = setTimeout(() => {
-    COSM.q = $('cq').value.trim();
-    if (!COSM.idx) return;
-    if (COSM.q.length >= 2) cosmSearch();
-    else if (COSM.letter && COSM.cat) { const c = COSM.idx.find(x => x.k === COSM.cat); wkRun('cosm', ['data/cosm/' + c.k + '-' + encodeURIComponent(COSM.letter) + '.json'], '').then(r => { if (r) cosmRender(r.rows, r.total); else cosmFetch(c, COSM.letter).then(rows => cosmRender(rows, rows.length)); }); }
-    else { $('clist').innerHTML = ''; $('cnote').style.display = 'none'; }
-  }, 450);
-});
-
+// سجل مستحضرات التجميل: فهرس التصنيفات فقط — الوصول للبيانات عبر البحث الموحد بالأعلى
+const COSM = { idx: null };
+function cosmIdx(){ return COSM.idx ? Promise.resolve(COSM.idx) : fetch('data/cosm-index.json').then(r => r.ok ? r.json() : []).then(i => { COSM.idx = i; return i; }).catch(() => []); }
 
 // دليل أدوية SFDA الكامل: 9,216 مستحضرًا بشرائح كسولة حسب الحرف (اسم تجاري t- ومادة فعالة s-)
 const SFDA = { idx: null, lastQ: '' };
@@ -573,20 +476,15 @@ const WK = (typeof Worker !== 'undefined') ? new Worker('search-worker.js') : nu
 let wkSeq = 0;
 const wkPending = new Map();
 if (WK) WK.onmessage = e => { const p = wkPending.get(e.data.id); if (p) { wkPending.delete(e.data.id); p(e.data); } };
-function wkRun(kind, urls, q){
+function wkRun(jobs, q){
   return new Promise(res => {
     if (!WK) { res(null); return; }
     const id = ++wkSeq;
     wkPending.set(id, res);
-    WK.postMessage({ id, kind, jobs: urls, q });
+    WK.postMessage({ id, jobs, q });
   });
 }
-function sfdaFetch(kind, L){
-  return fetch('data/drugs/' + kind + '-' + encodeURIComponent(L) + '.json')
-    .then(r => r.ok ? r.json() : []).catch(() => []);
-}
 function sfdaIdx(){ return SFDA.idx ? Promise.resolve(SFDA.idx) : fetch('data/drugs-index.json').then(r => r.ok ? r.json() : {t:{},s:{}}).then(i => { SFDA.idx = i; return i; }).catch(() => ({t:{},s:{}})); }
-function sfdaLetter(q){ const c = (q || '').trim()[0]; return c ? (c.toUpperCase().match(/[A-Z]/) ? c.toUpperCase() : '#') : '#'; }
 function sfdaRow(it){
   const badge = it[4] === 'P' ? '<span class="rx">يُصرف بوصفة</span>' : it[4] === 'O' ? '<span class="otc">بدون وصفة</span>' : '';
   const sf = [it[2], it[3]].filter(Boolean).join(' · ');
@@ -605,56 +503,68 @@ function sfdaGroups(items){
   return html;
 }
 let sfdaSeq = 0;
-function sfdaSearchInto(q){
+// بحث موحد في سجلات الهيئة (أدوية + تجميل) عبر عامل الويب، مع توسيع الأسماء المستعارة ثنائية اللغة
+function unifiedSearch(q){
   const myQ = q; const seq = ++sfdaSeq;
-  const L = sfdaLetter(q);
-  if (L === '#') { $('resSfda').innerHTML = ''; return; }
-  sfdaIdx().then(idx => {
-    const urls = [];
-    if (idx.t[L]) urls.push('data/drugs/t-' + encodeURIComponent(L) + '.json');
-    if (idx.s[L]) urls.push('data/drugs/s-' + encodeURIComponent(L) + '.json');
-    const apply = (rows, total) => {
+  Promise.all([sfdaIdx(), cosmIdx()]).then(([didx, cidx]) => {
+    if (seq !== sfdaSeq) return;
+    const jobs = [];
+    SEARCHX.firstLetters(myQ).forEach(L => {
+      if (didx.t[L]) jobs.push({ url: 'data/drugs/t-' + encodeURIComponent(L) + '.json', src: 'sfda' });
+      if (didx.s[L]) jobs.push({ url: 'data/drugs/s-' + encodeURIComponent(L) + '.json', src: 'sfda' });
+    });
+    // سجل التجميل: حرف البداية الحرفي للاستعلام فقط (شرائح كبيرة) — التوسيع اللغوي للأدوية
+    let L0 = (SEARCHX.norm(myQ) || '')[0] || '';
+    if (L0 && L0 !== '#') {
+      L0 = L0.toLowerCase();
+      cidx.forEach(c => { if (c.shards[L0]) jobs.push({ url: 'data/cosm/' + c.k + '-' + encodeURIComponent(L0) + '.json', src: 'cosm' }); });
+    }
+    if (!jobs.length) { RES.sfda = []; RES.sfdaTotal = 0; RES.cosm = []; RES.cosmTotal = 0; renderSfda(); renderCosmRes(); return; }
+    const apply = r => {
       if (seq !== sfdaSeq || $('q').value.trim() !== myQ) return;
-      RES.sfda = rows; RES.sfdaTotal = total; RES.sfdaShown = RES_PAGE;
-      renderSfda();
+      RES.sfda = r.sfda.rows; RES.sfdaTotal = r.sfda.total; RES.sfdaShown = RES_PAGE;
+      RES.cosm = r.cosm.rows; RES.cosmTotal = r.cosm.total; RES.cosmShown = RES_PAGE;
+      renderSfda(); renderCosmRes();
     };
-    wkRun('sfda', urls, myQ).then(r => {
-      if (r) { apply(r.rows, r.total); return; }
-      // احتياط عند غياب Worker: نفس العمل على الخيط الرئيسي (أجهزة قديمة جدا)
-      Promise.all(urls.map(u => fetch(u).then(x => x.ok ? x.json() : []).catch(() => []))).then(parts => {
-        const seen = new Set();
-        const rows = parts.flat().filter(it => {
-          const k = it[0] + '|' + it[2];
-          if (seen.has(k)) return false; seen.add(k);
-          const hay = (it[0] + ' ' + it[1]).toUpperCase();
-          return myQ.toUpperCase().split(/\s+/).every(w => hay.includes(w));
-        });
-        apply(rows.slice(0, 300), rows.length);
-      });
+    wkRun(jobs, myQ).then(r => {
+      if (r) { apply(r); return; }
+      mainThreadSearch(jobs, myQ).then(apply);
     });
   });
 }
-// تصفح الدليل بالحروف (اسم تجاري)
-sfdaIdx().then(idx => {
-  const box = $('dletters'); if (!box) return;
-  box.innerHTML = Object.keys(idx.t).sort().map(L => `<button type="button" class="chip" data-L="${L}">${L} (${idx.t[L].toLocaleString('ar-SA')})</button>`).join('');
-  box.querySelectorAll('button').forEach(b => b.onclick = () => {
-    box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && !x.classList.contains('on')));
-    if (!b.classList.contains('on')) { $('drugs').innerHTML = ''; return; }
-    $('drugs').innerHTML = '<li class="spin">جارٍ التحميل…</li>';
-    wkRun('sfda', ['data/drugs/t-' + encodeURIComponent(b.dataset.L) + '.json'], '').then(r => {
-      const paint = rows => {
-        const CAP = 80;
-        $('drugs').innerHTML = rows.slice(0, CAP).map(sfdaRow).join('');
-        $('drugsMore').style.display = '';
-      };
-      if (r) paint(r.rows);
-      else sfdaFetch('t', b.dataset.L).then(paint);
-    });
-  });
-});
-$('drugsMore').style.display = '';
-
+// احتياط عند غياب عامل الويب: محرك البحث نفسه على الخيط الرئيسي (أجهزة قديمة جدًا)
+async function mainThreadSearch(jobs, q){
+  const seen = new Set(); const sRows = [], cRows = [];
+  for (const j of jobs) {
+    try {
+      const arr = await fetch(j.url).then(x => x.ok ? x.json() : []);
+      for (const it of arr) {
+        const prep = j.src === 'sfda' ? SEARCHX.prepFields([it[0], it[1]]) : SEARCHX.prepFields([it[0], it[1], it[2]]);
+        const sc = SEARCHX.scoreRecord(prep, q);
+        if (!sc) continue;
+        if (j.src === 'sfda') {
+          const k = it[0] + '|' + it[2];
+          if (seen.has(k)) continue; seen.add(k);
+          sRows.push({ it, sc });
+        } else cRows.push({ it, sc });
+      }
+    } catch (e) {}
+  }
+  sRows.sort((a, b) => b.sc - a.sc); cRows.sort((a, b) => b.sc - a.sc);
+  return { sfda: { rows: sRows.slice(0, 300).map(r => r.it), total: sRows.length }, cosm: { rows: cRows.slice(0, 300).map(r => r.it), total: cRows.length } };
+}
+function renderCosmRes(){
+  const items = RES.cosm.slice(0, RES.cosmShown);
+  const more = RES.cosm.length - items.length;
+  $('resCosmH').style.display = items.length ? '' : 'none';
+  if (!items.length) { $('resCosm').innerHTML = ''; return; }
+  $('resCosm').innerHTML = items.map(r =>
+    `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${[r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ')}</div></div></div>`).join('')
+    + (more > 0 ? `<div class="more"><button type="button" class="btn btn-add" id="cosmMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></div>`
+                : (RES.cosmTotal > RES.cosm.length ? `<div class="more"><span class="caption">يُعرض أول ${RES.cosm.length.toLocaleString('ar-SA')} من ${RES.cosmTotal.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.</span></div>` : ''));
+  const b = $('cosmMore');
+  if (b) b.onclick = () => { RES.cosmShown += RES_PAGE; renderCosmRes(); };
+}
 </script>
 </body>
 </html>
