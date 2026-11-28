@@ -62,10 +62,30 @@ textarea.input { resize: vertical; min-height: 46px; line-height: 1.5; }
 .tabsec.on { display: block; }
 .topbar { position: sticky; top: 0; z-index: 25; background: var(--page); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); margin-bottom: 4px; }
 .topbar h1 { font-size: 17px; margin: 0; }
-#tabbar { position: fixed; bottom: 0; inset-inline: 0; z-index: 35; background: #fff; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(6, 1fr); }
+#tabbar { position: fixed; bottom: 0; inset-inline: 0; z-index: 35; background: #fff; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(5, 1fr); }
 .tabbtn { border: 0; background: none; font-family: inherit; padding: 7px 2px 8px; font-size: 10.5px; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
 .tabbtn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbtn.on { color: var(--teal); font-weight: 700; }
+#moreOverlay { position: fixed; inset: 0; background: rgba(15,23,42,.38); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+body.more-open #moreOverlay { opacity: 1; pointer-events: auto; }
+#moreDrawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(80vw, 330px); background: #fff; z-index: 61; transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,.14); }
+body.more-open #moreDrawer { transform: translateX(0); }
+.dhead { display: flex; align-items: center; gap: 10px; padding: 16px 14px; border-bottom: 1px solid var(--hair); }
+.dav { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+.dhead-t { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.dhead-t b { font-size: 15px; }
+.dhead-t span { font-size: 12px; color: var(--ink2); }
+.dclose { border: 0; background: none; font-size: 16px; color: var(--ink2); cursor: pointer; padding: 6px; font-family: inherit; }
+.dlist { flex: 1; padding: 8px 0; overflow: auto; }
+.ditem { width: 100%; border: 0; background: none; font-family: inherit; display: flex; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; text-align: start; }
+.ditem:active { background: var(--sand); }
+.ditem > svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ditem-t { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ditem-t b { font-size: 14.5px; color: var(--ink); }
+.ditem-t i { font-style: normal; font-size: 11.5px; color: var(--ink2); }
+.ditem .chev { width: 16px; height: 16px; stroke: var(--ink2); flex: none; }
+.dfoot { padding: 12px 16px; font-size: 11.5px; color: var(--ink2); border-top: 1px solid var(--hair); text-align: center; }
+.badge-wait { font-size: 10.5px; color: #b45309; background: #fef3c7; border-radius: 20px; padding: 2px 9px; font-weight: 700; flex: none; }
 .pcards { display: grid; gap: 10px; margin-top: 10px; }
 .pcard { position: relative; border: 1px solid var(--hair); border-radius: 14px; padding: 12px; background: var(--page); display: flex; flex-direction: column; gap: 8px; }
 .pcard.offer { border-color: var(--red); }
@@ -249,6 +269,25 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     </section>
 
     <section class="tabsec" id="sec-rep">
+    <div class="rowhead"><h2>التقارير</h2></div>
+    <div class="addbox">
+      <h2 style="margin-bottom:8px">تقارير الطلبات</h2>
+      <div class="dt" style="margin-bottom:10px">طلبات العملاء تخرج من التطبيق كرسائل واتساب إلى رقمك مباشرة ولا تُسجَّل داخل التطبيق حاليًا. هذه التقارير جاهزة وتنتظر تفعيل تسجيل الطلبات (قاعدة بيانات، مرحلة لاحقة بموافقتك)، وستُملأ تلقائيًا حينها دون أي عمل إضافي.</div>
+      <div class="pcards" style="margin-top:0">
+        <div class="pcard">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>تقرير الطلبات</b><span class="badge-wait">يتطلب تسجيل الطلبات</span></div>
+          <div class="dt">كل الطلبات الواردة من التطبيق بالوقت والأصناف والإجمالي.</div>
+        </div>
+        <div class="pcard">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>الأصناف الأكثر طلبًا</b><span class="badge-wait">يتطلب تسجيل الطلبات</span></div>
+          <div class="dt">ترتيب الأصناف بعدد مرات طلبها لمعرفة ما يجب توفيره باستمرار.</div>
+        </div>
+        <div class="pcard">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>أصناف طُلبت ولم تكن متوفرة</b><span class="badge-wait">يتطلب تسجيل الطلبات</span></div>
+          <div class="dt">طلبات لم تكتمل لأن الصنف كان غير متوفر — قائمة نواقص جاهزة للشراء.</div>
+        </div>
+      </div>
+    </div>
     <div class="addbox">
       <h2 style="margin-bottom:8px">تعديل جماعي وتقارير</h2>
       <div class="grid2">
@@ -297,9 +336,29 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <button class="tabbtn on" id="tab-home" type="button" title="نظرة عامة وإعدادات المتجر"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
     <button class="tabbtn" id="tab-prods" type="button" title="بحث وتعديل وإضافة الأصناف"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>المنتجات</button>
     <button class="tabbtn" id="tab-stock" type="button" title="ضبط التوفر والمخزون"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="M9 11h6M9 15h6"/></svg>المخزون</button>
-    <button class="tabbtn" id="tab-offers" type="button" title="العروض الحالية"><svg viewBox="0 0 24 24"><path d="M20.6 13.4L11 3.8a2 2 0 0 0-1.4-.6H4a1 1 0 0 0-1 1v5.6c0 .5.2 1 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>العروض</button>
-    <button class="tabbtn" id="tab-rep" type="button" title="كشوف وتعديل جماعي واستيراد"><svg viewBox="0 0 24 24"><path d="M5 20V12"/><path d="M11 20V4"/><path d="M17 20v-6"/><path d="M2 20h20"/></svg>التقارير</button>
     <button class="tabbtn" id="tab-hist" type="button" title="سجل التغييرات والتراجع"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>السجل</button>
+    <button class="tabbtn" id="tab-more" type="button" title="المزيد: العروض والتقارير"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>المزيد</button>
+  </div>
+  <div id="moreOverlay"></div>
+  <div id="moreDrawer" role="dialog" aria-label="المزيد">
+    <div class="dhead">
+      <div class="dav">ن</div>
+      <div class="dhead-t"><b>صيدلية الندى</b><span>لوحة التحكم</span></div>
+      <button class="dclose" id="moreClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="dlist">
+      <button class="ditem" id="d-offers" type="button">
+        <svg viewBox="0 0 24 24"><path d="M20.6 13.4L11 3.8a2 2 0 0 0-1.4-.6H4a1 1 0 0 0-1 1v5.6c0 .5.2 1 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+        <span class="ditem-t"><b>العروض</b><i>إضافة وتعديل العروض</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="ditem" id="d-rep" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 20V12"/><path d="M11 20V4"/><path d="M17 20v-6"/><path d="M2 20h20"/></svg>
+        <span class="ditem-t"><b>التقارير</b><i>تقارير الطلبات والكشوف</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </div>
+    <div class="dfoot">الإصدار 2.5.0</div>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -312,7 +371,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.4.1';
+const APP_VER = '2.5.0';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -731,6 +790,7 @@ function showTab(id) {
     const s = $('sec-' + t[0]); if (s) s.classList.toggle('on', t[0] === id);
     const b = $('tab-' + t[0]); if (b) b.classList.toggle('on', t[0] === id);
   });
+  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', id === 'offers' || id === 'rep');
   window.scrollTo(0, 0);
 }
 TABS.forEach(t => {
@@ -742,6 +802,13 @@ TABS.forEach(t => {
   b.addEventListener('touchmove', () => clearTimeout(lp));
   b.oncontextmenu = e => { e.preventDefault(); toast(t[1], 'info'); };
 });
+// ===== قائمة «المزيد» الجانبية =====
+function moreOpen(on) { document.body.classList.toggle('more-open', on); }
+$('tab-more').onclick = () => moreOpen(true);
+$('moreOverlay').onclick = () => moreOpen(false);
+$('moreClose').onclick = () => moreOpen(false);
+$('d-offers').onclick = () => { moreOpen(false); showTab('offers'); };
+$('d-rep').onclick = () => { moreOpen(false); showTab('rep'); };
 let rowSearchT = null;
 function onSearchInput() { renderRows(); clearTimeout(rowSearchT); rowSearchT = setTimeout(dbSearch, 350); }
 $('rowSearch').oninput = onSearchInput;
