@@ -50,6 +50,15 @@ tr.offrow td { background: #fdf3f4; }
 .stkrow .dt { color: var(--ink2); font-size: 12px; }
 .qtyin { width: 70px; flex: none; }
 .oos2 { color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: none; }
+.xdet { margin: 6px 0; border: 1px dashed var(--hair); border-radius: 10px; padding: 6px 10px; }
+.xdet summary { cursor: pointer; font-size: 12.5px; color: var(--teal); font-weight: 600; }
+.tabbtn { position: relative; }
+.tbadge { position: absolute; top: 2px; inset-inline-end: 14px; background: var(--red); color: #fff; font-style: normal; font-size: 10px; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; text-align: center; }
+.alertcard { border: 1px solid #f1c9c9; background: #fff6f6; border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.alertcard.warn { border-color: #f0dba8; background: #fffaf0; }
+.alertcard h3 { font-size: 14px; margin: 0 0 6px; }
+.alertcard .ar { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; border-top: 1px solid rgba(0,0,0,.05); }
+.ordrow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--hair); }
 .dashchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
 .chip { background: #f5f2ea; border: 1px solid var(--hair); border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
 .chip b { color: var(--teal); }
@@ -149,7 +158,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.4</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.6</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -158,8 +167,17 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <div class="rowhead"><h2>لوحة المعلومات</h2></div>
     <div class="addbox">
       <div class="dashchips" id="dashChips"></div>
+      <div id="dashAlerts"></div>
       <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">آخر التغييرات</h2><button class="btn btn-danger" id="undoBtn" type="button" style="display:none">تراجع عن آخر تغيير</button></div>
       <div id="auditList"></div>
+    </div>
+    <div class="rowhead"><h2>عرض تطبيق العميل</h2></div>
+    <div class="addbox">
+      <div class="sqrow"><input type="checkbox" class="sq" id="sShowPlan"><span>زر «أدويتي الشهرية»<br><span class="note">إظهار أو إخفاء الزر في الصفحة الرئيسية للعميل.</span></span></div>
+      <div class="sqrow"><input type="checkbox" class="sq" id="sShowPhoto"><span>زر «اطلب علاجك بالصورة»<br><span class="note">إظهار أو إخفاء زر طلب العلاج بالصورة.</span></span></div>
+      <div class="dt" style="margin:10px 0 4px"><b>ترتيب الأقسام وإظهارها</b> (استخدم الأسهم، وأزل العلامة لإخفاء القسم من المتجر):</div>
+      <div id="catOrder"></div>
+      <div style="font-size:12px;color:var(--ink2);margin-top:8px">يسري بعد «حفظ ونشر». الأصناف المميزة تُحدَّد من خيار «تفاصيل إضافية» داخل كارت كل صنف.</div>
     </div>
     <div class="rowhead"><h2>إعدادات المتجر</h2></div>
     <div class="addbox">
@@ -228,6 +246,12 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <label class="field">السعر قبل الخصم (اختياري)<input class="input" id="nWas" dir="ltr" inputmode="decimal"></label>
         <label class="field">القسم<select class="input" id="nCat"></select></label>
         <label class="field">الباركود (اختياري)<input class="input" id="nBc" dir="ltr" inputmode="numeric"></label>
+        <label class="field">الاسم بالإنجليزية (اختياري)<input class="input" id="nEn" dir="ltr"></label>
+        <label class="field">سعر الشراء (اختياري)<input class="input" id="nCost" dir="ltr" inputmode="decimal"></label>
+        <label class="field">تاريخ الصلاحية (اختياري)<input class="input" id="nExp" type="date" dir="ltr"></label>
+        <label class="field">حد إعادة الطلب (اختياري)<input class="input" id="nMin" dir="ltr" inputmode="numeric"></label>
+        <label class="field">بداية العرض (اختياري)<input class="input" id="nFrom" type="date" dir="ltr"></label>
+        <label class="field">نهاية العرض (اختياري)<input class="input" id="nTo" type="date" dir="ltr"></label>
         <label class="field">صورة المنتج (اختياري)<input class="input" id="nImg" type="file" accept="image/*"></label>
         <input id="rowImg" type="file" accept="image/*" style="display:none">
       </div>
@@ -371,7 +395,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.5.0';
+const APP_VER = '2.6.0';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -495,6 +519,9 @@ async function loadData() {
   $('sStockMode').checked = !!DATA.settings.stockMode;
   DATA.settings.stock = DATA.settings.stock || {};
   DATA.settings.stockLabels = DATA.settings.stockLabels || {};
+  $('sShowPlan').checked = DATA.settings.showPlan !== false;
+  $('sShowPhoto').checked = DATA.settings.showPhoto !== false;
+  renderCatOrder();
   renderStkMine();
   renderDash();
   renderDP();
@@ -545,6 +572,19 @@ function renderRows() {
         <label class="fld">السعر (ر.س)<input class="input" dir="ltr" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></label>
         <label class="fld">قبل الخصم<input class="input" dir="ltr" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></label>
       </div>
+      <details class="xdet"><summary>تفاصيل إضافية: الاسم الإنجليزي، سعر الشراء، الصلاحية، حد إعادة الطلب، تاريخ العرض، مميز</summary>
+        <div class="prow3">
+          <label class="fld">الاسم بالإنجليزية<input class="input" dir="ltr" data-i="${i}" data-k="en" value="${esc(p.en || '')}"></label>
+          <label class="fld">سعر الشراء (ر.س)<input class="input" dir="ltr" inputmode="decimal" data-i="${i}" data-k="cost" value="${esc(p.cost || '')}"></label>
+          <label class="fld">تاريخ الصلاحية<input class="input" type="date" dir="ltr" data-i="${i}" data-k="exp" value="${esc(p.exp || '')}"></label>
+        </div>
+        <div class="prow3">
+          <label class="fld">حد إعادة الطلب<input class="input" dir="ltr" inputmode="numeric" data-i="${i}" data-k="min" placeholder="3" value="${esc(p.min || '')}"></label>
+          <label class="fld">بداية العرض<input class="input" type="date" dir="ltr" data-i="${i}" data-k="offFrom" value="${esc(p.offFrom || '')}"></label>
+          <label class="fld">نهاية العرض<input class="input" type="date" dir="ltr" data-i="${i}" data-k="offTo" value="${esc(p.offTo || '')}"></label>
+        </div>
+        <label class="sqrow" style="margin:6px 0 0"><input type="checkbox" class="sq" data-feat="${i}" ${p.feat ? 'checked' : ''}><span>صنف مميز (يظهر في قسم «مميز» بأعلى المتجر)</span></label>
+      </details>
       <div class="prowstk">
         <label class="fld">العدد بالمخزون<input class="input" dir="ltr" inputmode="decimal" data-pqty="${p.id}" placeholder="اختياري" value="${esc(sqty)}"></label>
         <button class="btn ${pav ? 'btn-danger' : 'btn-main'}" data-pstk="${p.id}" type="button">${pav ? 'إيقاف التوفر' : 'إتاحة للعميل'}</button>
@@ -567,6 +607,9 @@ function renderRows() {
       else if (k === 'was' && old !== p.was) audit(p.was ? 'offer-on' : 'offer-off', p.id, p.title, old, p.was);
       else markDirty();
     };
+  });
+  $('rows').querySelectorAll('[data-feat]').forEach(el => el.onchange = () => {
+    const p = DATA.products[+el.dataset.feat]; p.feat = el.checked; audit(el.checked ? 'feat-on' : 'feat-off', p.id, p.title, null, null);
   });
   $('rows').querySelectorAll('[data-img]').forEach(b => b.onclick = () => { rowImgTarget = +b.dataset.img; $('rowImg').click(); });
   // زر العروض: الوضع محفوظ لحظة العرض حتى لا يلتبس مع حفظ الخلية عند الضغط
@@ -1045,7 +1088,7 @@ function audit(act, id, label, b, a, extra) {
   if (L.length > 150) L.splice(0, L.length - 150);
   markDirty(); renderDash();
 }
-const ACT_AR = { price: 'تعديل سعر', 'offer-on': 'إضافة عرض', 'offer-off': 'إنهاء عرض', hide: 'إخفاء صنف', show: 'إظهار صنف', add: 'إضافة صنف', del: 'حذف صنف', 'stock-on': 'توفير صنف', 'stock-off': 'إيقاف توفر', 'mode-on': 'تفعيل وضع «غير متوفر»', 'mode-off': 'إلغاء وضع «غير متوفر»', bulk: 'تعديل جماعي', undo: 'تراجع' };
+const ACT_AR = { 'feat-on': 'تمييز صنف', 'feat-off': 'إلغاء تمييز', price: 'تعديل سعر', 'offer-on': 'إضافة عرض', 'offer-off': 'إنهاء عرض', hide: 'إخفاء صنف', show: 'إظهار صنف', add: 'إضافة صنف', del: 'حذف صنف', 'stock-on': 'توفير صنف', 'stock-off': 'إيقاف توفر', 'mode-on': 'تفعيل وضع «غير متوفر»', 'mode-off': 'إلغاء وضع «غير متوفر»', bulk: 'تعديل جماعي', undo: 'تراجع' };
 function audDesc(e) {
   let d = (ACT_AR[e.act] || e.act) + ': ' + (e.label || '');
   if (e.act === 'price') d += ` (${e.b || '—'} ← ${e.a || '—'})`;
@@ -1053,6 +1096,35 @@ function audDesc(e) {
   return d;
 }
 function undoable(e) { return ['price', 'offer-on', 'offer-off', 'hide', 'show', 'add', 'del', 'stock-on', 'stock-off', 'bulk'].indexOf(e.act) > -1; }
+function daysTo(d) { if (!d) return null; const t = new Date(d + 'T00:00:00'); const n = new Date(); n.setHours(0,0,0,0); return Math.round((t - n) / 86400000); }
+function shortageList() {
+  const sm = (DATA.settings && DATA.settings.stock) || {}, th = +(($('lowTh') && $('lowTh').value) || 3) || 3;
+  const out = [];
+  (DATA.products || []).forEach(p => {
+    const v = sm['p:' + p.id];
+    if (v === undefined || v === '' || v == null || isNaN(+v)) return;
+    const lim = (p.min !== undefined && p.min !== '' && !isNaN(+p.min)) ? +p.min : th;
+    if (+v <= lim) out.push({ p, q: +v, lim });
+  });
+  return out.sort((a, b) => a.q - b.q);
+}
+function expiryList() {
+  const out = [];
+  (DATA.products || []).forEach(p => { const d = daysTo(p.exp); if (d !== null && d <= 90) out.push({ p, d }); });
+  return out.sort((a, b) => a.d - b.d);
+}
+function renderAlerts() {
+  const sh = shortageList(), ex = expiryList();
+  let h = '';
+  if (sh.length) h += `<div class="alertcard"><h3>⚠️ نواقص وصلت لحد إعادة الطلب (${sh.length})</h3>` +
+    sh.slice(0, 15).map(x => `<div class="ar"><span>${esc(x.p.title)}</span><b>${x.q === 0 ? 'نفد' : 'باقي ' + x.q} <span style="font-weight:400;color:var(--ink2)">(الحد ${x.lim})</span></b></div>`).join('') + '</div>';
+  if (ex.length) h += `<div class="alertcard warn"><h3>⏳ قرب الانتهاء خلال 3 أشهر أو منتهي (${ex.length})</h3>` +
+    ex.slice(0, 15).map(x => `<div class="ar"><span>${esc(x.p.title)}</span><b>${x.d < 0 ? 'منتهي منذ ' + (-x.d) + ' يوم' : x.d === 0 ? 'ينتهي اليوم' : 'بعد ' + x.d + ' يوم'} <span style="font-weight:400;color:var(--ink2)">(${esc(x.p.exp)})</span></b></div>`).join('') + '</div>';
+  if (!h) h = '<div class="dt" style="padding:4px 0">لا تنبيهات الآن: لا نواقص ولا أصناف قريبة الانتهاء. تظهر هنا تلقائياً عند ضبط العدد وحد إعادة الطلب أو تاريخ الصلاحية للصنف.</div>';
+  $('dashAlerts').innerHTML = h;
+  const n = sh.length + ex.length, tb = $('tab-home');
+  if (tb) { let b = tb.querySelector('.tbadge'); if (n) { if (!b) { b = document.createElement('i'); b.className = 'tbadge'; tb.appendChild(b); } b.textContent = n; } else if (b) b.remove(); }
+}
 function renderDash() {
   const prods = DATA.products || [];
   const own = prods.filter(p => p.src === 'owner').length;
@@ -1066,6 +1138,7 @@ function renderDash() {
     `<span class="chip">عروض <b>${off}</b></span>` +
     `<span class="chip">مخفية <b>${hid}</b></span>` +
     `<span class="chip">مخزون منخفض <b>${low}</b></span>`;
+  renderAlerts();
   const L = auditLog();
   const rowHtml = e => `<div class="audrow"><span class="at">${new Date(e.at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(audDesc(e))}</span></div>`;
   $('auditList').innerHTML = L.length
@@ -1078,6 +1151,28 @@ function renderDash() {
   $('undoBtn').style.display = lastUndo ? '' : 'none';
   $('undoBtn').onclick = lastUndo ? () => undoEntry(lastUndo) : null;
 }
+
+// ===== ترتيب الأقسام وإظهارها =====
+function orderedCats() {
+  const s = DATA.settings = DATA.settings || {}, ord = s.catOrder || [];
+  const all = DATA.categories.slice();
+  all.sort((a, b) => { const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
+  return all;
+}
+function renderCatOrder() {
+  const s = DATA.settings = DATA.settings || {}, hid = s.catHide || [], list = orderedCats();
+  $('catOrder').innerHTML = list.map((c, i) => `<div class="ordrow"><input type="checkbox" class="sq" data-cshow="${c.id}" ${hid.indexOf(c.id) < 0 ? 'checked' : ''}><span style="flex:1">${esc(c.label)}</span><button class="btn" data-cup="${i}" type="button" ${i === 0 ? 'disabled' : ''}>▲</button><button class="btn" data-cdn="${i}" type="button" ${i === list.length - 1 ? 'disabled' : ''}>▼</button></div>`).join('');
+  const mv = (i, d) => { const ids = list.map(c => c.id); const t = ids[i]; ids.splice(i, 1); ids.splice(i + d, 0, t); s.catOrder = ids; markDirty(); renderCatOrder(); status('تغيّر ترتيب الأقسام. اضغط «حفظ ونشر».', 'ok'); };
+  $('catOrder').querySelectorAll('[data-cup]').forEach(b => b.onclick = () => mv(+b.dataset.cup, -1));
+  $('catOrder').querySelectorAll('[data-cdn]').forEach(b => b.onclick = () => mv(+b.dataset.cdn, 1));
+  $('catOrder').querySelectorAll('[data-cshow]').forEach(b => b.onchange = () => {
+    const h = new Set(s.catHide || []); if (b.checked) h.delete(b.dataset.cshow); else h.add(b.dataset.cshow); s.catHide = [...h]; markDirty();
+    status('تغيّر إظهار الأقسام. اضغط «حفظ ونشر».', 'ok');
+  });
+}
+$('sShowPlan').onchange = () => { DATA.settings.showPlan = $('sShowPlan').checked; markDirty(); status('اضغط «حفظ ونشر» لتطبيق التغيير.', 'ok'); };
+$('sShowPhoto').onchange = () => { DATA.settings.showPhoto = $('sShowPhoto').checked; markDirty(); status('اضغط «حفظ ونشر» لتطبيق التغيير.', 'ok'); };
+$('lowTh').addEventListener('change', () => renderAlerts());
 function undoEntry(e) {
   if (!confirm('تراجع عن: ' + audDesc(e) + '؟ (يسري بعد الحفظ والنشر)')) return;
   const byId = id => DATA.products.find(p => p.id === id);
@@ -1346,7 +1441,9 @@ $('addBtn').onclick = () => {
     price: priceStr(price),
     was: (fmtNum($('nWas').value) !== null && fmtNum($('nWas').value) > price) ? priceStr(fmtNum($('nWas').value)) : '',
     photo: 'img/ph-generic.png',
-    bc: $('nBc').value.trim()
+    bc: $('nBc').value.trim(),
+    en: $('nEn').value.trim(), cost: $('nCost').value.trim(), exp: $('nExp').value, min: $('nMin').value.trim(),
+    offFrom: $('nFrom').value, offTo: $('nTo').value
   };
   const file = $('nImg').files[0];
   if (file) {
@@ -1361,7 +1458,7 @@ $('addBtn').onclick = () => {
     DATA.products.push(p); audit('add', p.id, title, null, p.price); renderRows();
     status('أُضيف «' + title + '» (بصورة الشعار مؤقتًا). اضغط «حفظ ونشر» ليظهر للعملاء.', 'ok');
   }
-  $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = ''; $('nBc').value = '';
+  $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = ''; $('nBc').value = ''; ['nEn','nCost','nExp','nMin','nFrom','nTo'].forEach(k => $(k).value = '');
 };
 
 $('publishBtn').onclick = async () => {
