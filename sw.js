@@ -1,4 +1,4 @@
-const CACHE = 'nada-store-v1';
+const CACHE = 'nada-store-v2';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // catalog and admin always try network first so owner edits show up fast
-  if (url.pathname.endsWith('/data.js') || url.pathname.endsWith('/admin.html')) {
+  if (url.pathname.endsWith('/data.js') || url.pathname.endsWith('/drugs.js') || url.pathname.endsWith('/admin.html')) {
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
     return;
   }

@@ -17,6 +17,14 @@
 :root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
+#splash { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashOut .3s ease 1.25s forwards; }
+#splash .capsule { width: 34px; height: 84px; border-radius: 17px; background: linear-gradient(to bottom, var(--teal) 50%, #fff 50%); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 4px 14px rgba(37,31,33,.12); transform: rotate(-135deg) scale(.4); opacity: .0; animation: capIn .55s cubic-bezier(.2,.9,.3,1.2) .05s forwards, capOut .2s ease .62s forwards; }
+#splash img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--sand); opacity: 0; animation: logoIn .3s ease .72s forwards; }
+#splash .sname { font-size: 15px; font-weight: 600; color: var(--ink); opacity: 0; animation: logoIn .3s ease .85s forwards; }
+@keyframes capIn { to { transform: rotate(0deg) scale(1); opacity: 1; } }
+@keyframes capOut { to { transform: rotate(0deg) scale(.85); opacity: 0; } }
+@keyframes logoIn { to { opacity: 1; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 48px; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
 .brand img { width: 132px; height: 132px; object-fit: cover; object-position: top; border-radius: 50%; background: var(--sand); }
@@ -76,6 +84,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="capsule"></div><img src="img/logo.jpg" alt=""><div class="sname">صيدلية الندى</div></div>
 <div class="wrap">
   <div class="brand">
     <img src="img/logo.jpg" alt="شعار صيدلية الندى">
@@ -92,6 +101,14 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <button class="btn btn-cart" id="cartBtn" type="button">السلة</button>
   </div>
   <div class="chips" id="chips"></div>
+
+  <div id="results" style="display:none">
+    <h2 id="resProdH" style="display:none">نتائج المنتجات</h2>
+    <div class="grid" id="resProd"></div>
+    <h2 id="resDrugH" style="display:none">نتائج دليل الأدوية</h2>
+    <ul class="drugs" id="resDrug"></ul>
+    <p class="caption" id="resNone" style="display:none">لا نتائج مطابقة لبحثك. جرّب اسماً آخر.</p>
+  </div>
 
   <h2 id="offersH" style="display:none">العروض</h2>
   <div class="grid" id="offers"></div>
@@ -119,11 +136,10 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <h2>دليل الأدوية</h2>
   <div class="callout">
     <b>للمعلومة فقط</b>
-    الأدوية لا تُباع عبر التطبيق. الأدوية الموصوفة تُصرف من الصيدلية بوصفة طبية وحسب نظام رصد، والأسعار استرشادية وتُطابَق مع قائمة أسعار هيئة الغذاء والدواء وأسعار الصيدلية.
+    الأدوية لا تُباع عبر التطبيق. الأدوية الموصوفة تُصرف من الصيدلية بوصفة طبية وحسب نظام رصد، والأسعار استرشادية وتُطابَق مع قائمة أسعار هيئة الغذاء والدواء وأسعار الصيدلية. استخدم البحث بالأعلى للوصول السريع لأي دواء.
   </div>
-  <div style="height:10px"></div>
-  <input class="search" id="qd" type="search" placeholder="ابحث عن دواء…" aria-label="بحث في دليل الأدوية">
   <ul class="drugs" id="drugs"></ul>
+  <p class="caption" id="drugsMore" style="display:none">يظهر هنا جزء من الدليل. ابحث بالاسم في الأعلى للوصول لأي دواء.</p>
 
   <footer>الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.</footer>
 </div>
@@ -134,11 +150,15 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </dialog>
 
 <script src="data.js"></script>
+<script src="drugs.js"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+setTimeout(() => { const s = document.getElementById('splash'); if (s) s.remove(); }, 1800);
 </script>
 <script>
 const WA = (DATA.settings && DATA.settings.wa) || '966593864479';
+// دليل الأدوية: drugs.js الحالي، ويُستبدل لاحقاً ببيانات SFDA الكاملة (تُحمَّل عند أول بحث) دون تغيير هذا الكود
+const DRUG_LIST = (typeof DRUGS !== 'undefined' && DRUGS.length) ? DRUGS : (DATA.drugs || []);
 const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
@@ -179,10 +199,38 @@ function tile(p){
   </div>`;
 }
 
+function drugRow(d){
+  return `<li class="drug">
+    <div class="cmain"><div class="tt">${d.title}</div>${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
+    ${d.badge ? `<span class="rx">${d.badge}</span>` : ''}
+    <span class="price">${d.price||''}</span></li>`;
+}
+
 function drawAll(){
   const q = $('q').value.trim();
+  const searching = q.length > 0;
   drawChips();
-  const vis = DATA.products.filter(p => matches(p, q));
+  $('chips').style.display = searching ? 'none' : '';
+  if (searching) {
+    // بحث موحد: المنتجات ودليل الأدوية معاً تحت صندوق البحث مباشرة
+    $('offersH').style.display = 'none';
+    $('offers').innerHTML = '';
+    $('sections').innerHTML = '';
+    $('nores').style.display = 'none';
+    const prods = DATA.products.filter(p => matches(p, q));
+    const drugs = DRUG_LIST.filter(d => matches(d, q));
+    $('resProdH').style.display = prods.length ? '' : 'none';
+    $('resProd').innerHTML = prods.map(tile).join('');
+    $('resDrugH').style.display = drugs.length ? '' : 'none';
+    $('resDrug').innerHTML = drugs.map(drugRow).join('');
+    $('resNone').style.display = (prods.length || drugs.length) ? 'none' : '';
+    $('results').style.display = '';
+    bindTiles();
+    drawCartState();
+    return;
+  }
+  $('results').style.display = 'none';
+  const vis = DATA.products;
   const offers = vis.filter(p => p.was);
   $('offersH').style.display = (offers.length && activeCat === 'all') ? '' : 'none';
   $('offers').innerHTML = activeCat === 'all' ? offers.map(tile).join('') : '';
@@ -194,7 +242,7 @@ function drawAll(){
     return `<h2>${c.label}</h2><div class="grid">${items.map(tile).join('')}</div>`;
   }).join('');
   if (activeCat !== 'all') { const items = vis.filter(p => p.cat === activeCat); any = items.length > 0; }
-  $('nores').style.display = (q && !any && !(activeCat==='all' && offers.length)) ? '' : 'none';
+  $('nores').style.display = 'none';
   bindTiles();
   drawCartState();
 }
@@ -270,18 +318,17 @@ $('cartBtn2').onclick = openCart;
 $('cartClose').onclick = () => $('cartDlg').close();
 $('q').oninput = drawAll;
 
+const DIR_CAP = 30;
 function drawDrugs(){
-  const q = $('qd').value.trim();
-  const list = DATA.drugs.filter(d => matches(d, q));
-  $('drugs').innerHTML = list.map(d => `<li class="drug">
-    <div class="cmain"><div class="tt">${d.title}</div>${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
-    ${d.badge ? `<span class="rx">${d.badge}</span>` : ''}
-    <span class="price">${d.price||''}</span></li>`).join('') || '<li class="caption" style="padding:10px 0">لا نتائج مطابقة.</li>';
+  const list = DRUG_LIST.slice(0, DIR_CAP);
+  $('drugs').innerHTML = list.map(drugRow).join('') || '<li class="caption" style="padding:10px 0">الدليل قيد التحديث.</li>';
+  $('drugsMore').style.display = DRUG_LIST.length > DIR_CAP ? '' : 'none';
 }
-$('qd').oninput = drawDrugs;
 
 drawAll();
 drawDrugs();
+// دعم رابط بحث مباشر #q=كلمة
+if (location.hash.indexOf('#q=') === 0) { try { $('q').value = decodeURIComponent(location.hash.slice(3)); drawAll(); } catch(e) {} }
 </script>
 </body>
 </html>
