@@ -28,6 +28,14 @@ tr.offrow td { background: #fdf3f4; }
 .offbadge { display: inline-block; background: var(--red); color: #fff; font-size: 11px; border-radius: 6px; padding: 1px 7px; margin-inline-start: 6px; }
 .actcell { display: flex; flex-direction: column; gap: 4px; }
 .btn-off { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+#toasts { position: fixed; top: 10px; inset-inline: 12px; z-index: 50; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #251f21; color: #fff; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .3s; }
+.toast.show { opacity: 1; transform: none; }
+.toast.ok { background: var(--teal); }
+.toast.err { background: var(--red); }
+#dirtyBar { position: fixed; bottom: 0; inset-inline: 0; z-index: 40; background: #fff; border-top: 1px solid var(--hair); box-shadow: 0 -4px 14px rgba(0,0,0,.10); padding: 10px 14px; display: none; align-items: center; gap: 10px; }
+#dirtyBar.on { display: flex; }
+#dirtyBar .txt { flex: 1; font-size: 13px; color: var(--ink2); }
 .pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
 .rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
 h2 { font-size: 18px; margin: 0; }
@@ -41,6 +49,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
 </style>
 </head>
 <body>
+<div id="toasts"></div>
 <div class="wrap">
   <h1>لوحة تحكم صيدلية الندى</h1>
   <p class="sub">تعديل الأسعار والخصومات وإضافة الأصناف — التعديلات تظهر لكل العملاء بعد الحفظ بحوالي دقيقة.</p>
@@ -122,9 +131,10 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     </div>
 
     <div id="status"></div>
-    <div style="margin-top:20px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
+    <div style="margin-top:20px;margin-bottom:70px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
 </div>
+<div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
 
 <script>
 const OWNER = 'nadapharmacy2027-crypto';
@@ -207,7 +217,23 @@ function resizeImage(file){
 }
 
 function hdr() { return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; }
-function status(msg, cls) { $('status').textContent = msg; $('status').className = cls || ''; }
+// تنبيه عائم يظهر أينما كان موضع التمرير + سطر الحالة أسفل الصفحة
+function toast(msg, cls) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (cls || 'info');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.classList.add('show'), 20);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 5000);
+}
+function status(msg, cls) {
+  $('status').textContent = msg; $('status').className = cls || '';
+  if (msg) toast(msg, cls === 'err' ? 'err' : (cls === 'ok' ? 'ok' : 'info'));
+}
+// شريط «تعديلات غير منشورة»: يظهر أسفل الشاشة عند أي تغيير ويختفي بعد النشر
+let dirty = false;
+function markDirty() { dirty = true; $('dirtyBar').classList.add('on'); }
+function clearDirty() { dirty = false; $('dirtyBar').classList.remove('on'); }
 
 async function api(path, opts) {
   const r = await fetch(API + path, Object.assign({ headers: hdr() }, opts || {}));
@@ -230,7 +256,9 @@ async function loadData() {
   status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
 }
 
-function fmtNum(v) { const n = parseFloat(v); return isNaN(n) ? null : n; }
+// الأرقام العربية (٠-٩) والفارسية (۰-۹) والفاصلة العربية (٫) تُحوَّل تلقائيًا حتى لا يفشل إدخال السعر
+function normDigits(s) { return String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫،,]/g, '.').trim(); }
+function fmtNum(v) { const n = parseFloat(normDigits(v)); return isNaN(n) ? null : n; }
 function priceStr(n) { return n === null ? '' : n.toFixed(2) + ' ر.س'; }
 
 function renderRows() {
@@ -261,6 +289,7 @@ function renderRows() {
       const p = DATA.products[+el.dataset.i], k = el.dataset.k;
       if (k === 'price' || k === 'was') { const n = fmtNum(el.value); p[k] = n === null ? (k === 'was' ? '' : p[k]) : priceStr(n); }
       else p[k] = el.value;
+      markDirty();
     };
   });
   $('rows').querySelectorAll('[data-img]').forEach(b => b.onclick = () => { rowImgTarget = +b.dataset.img; $('rowImg').click(); });
@@ -268,7 +297,7 @@ function renderRows() {
   $('rows').querySelectorAll('[data-off]').forEach(b => b.onclick = () => {
     const i = +b.dataset.off, p = DATA.products[i];
     if (b.dataset.mode === 'rm') {
-      p.was = ''; renderRows();
+      p.was = ''; renderRows(); markDirty();
       status(`أُزيل «${p.title}» من العروض. اضغط «حفظ ونشر».`, 'ok');
       return;
     }
@@ -281,11 +310,11 @@ function renderRows() {
       return;
     }
     p.was = priceStr(n);
-    renderRows();
+    renderRows(); markDirty();
     status(`أُضيف «${p.title}» إلى العروض وسيظهر السعر القديم (${p.was}) مشطوبًا للعملاء. اضغط «حفظ ونشر».`, 'ok');
   });
   $('rows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-    if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(+b.dataset.del, 1); renderRows(); }
+    if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(+b.dataset.del, 1); renderRows(); markDirty(); }
   });
 }
 $('rowSearch').oninput = renderRows;
@@ -293,8 +322,10 @@ $('offersOnly').onchange = renderRows;
 $('sFullCat').onchange = () => {
   DATA.settings = DATA.settings || {};
   DATA.settings.fullCatalog = $('sFullCat').checked;
+  markDirty();
   status($('sFullCat').checked ? 'سيُعرض دليل الأدوية وسجلات الهيئة في المتجر. اضغط «حفظ ونشر».' : 'سيُقتصر المتجر والبحث على الأصناف التي أضفتها فقط. اضغط «حفظ ونشر».', 'ok');
 };
+$('sWa').oninput = markDirty;
 
 // تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
 let rowImgTarget = null;
@@ -308,7 +339,7 @@ $('rowImg').onchange = async () => {
     const fname = 'img/products/' + DATA.products[i].id + '-' + Date.now().toString(36) + '.jpg';
     pendingImages[fname] = b64;
     DATA.products[i].photo = fname;
-    renderRows();
+    renderRows(); markDirty();
     status('أُرفقت الصورة بالصنف. اضغط «حفظ ونشر».', 'ok');
   } catch (e) { status('تعذرت معالجة الصورة.', 'err'); }
 };
@@ -316,14 +347,14 @@ $('rowImg').onchange = async () => {
 function renderDP() {
   const m = (DATA.settings && DATA.settings.drugPrices) || {};
   $('dpList').innerHTML = Object.keys(m).map(k => `<li>${esc(k.slice(2))} : ${esc(String(m[k]))} ر.س <button class="btn btn-danger" data-dp="${encodeURIComponent(k)}" type="button">حذف</button></li>`).join('') || '<li>لا أسعار مخصصة.</li>';
-  $('dpList').querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { delete DATA.settings.drugPrices[decodeURIComponent(b.dataset.dp)]; renderDP(); });
+  $('dpList').querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { delete DATA.settings.drugPrices[decodeURIComponent(b.dataset.dp)]; renderDP(); markDirty(); });
 }
 $('dpAdd').onclick = () => {
   const n = $('dpName').value.trim(), pr = fmtNum($('dpPrice').value);
   if (!n || pr === null) { status('أدخل اسم الدواء والسعر.', 'err'); return; }
   DATA.settings = DATA.settings || {}; DATA.settings.drugPrices = DATA.settings.drugPrices || {};
   DATA.settings.drugPrices['x:' + n + '|' + $('dpStr').value.trim()] = pr.toFixed(2);
-  $('dpName').value = $('dpStr').value = $('dpPrice').value = ''; renderDP();
+  $('dpName').value = $('dpStr').value = $('dpPrice').value = ''; renderDP(); markDirty();
   status('أُضيف السعر. اضغط «حفظ ونشر».', 'ok');
 };
 function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
@@ -347,12 +378,12 @@ $('addBtn').onclick = () => {
     resizeImage(file).then(b64 => {
       const fname = 'img/products/' + id + '.jpg';
       pendingImages[fname] = b64; p.photo = fname;
-      DATA.products.push(p); renderRows();
+      DATA.products.push(p); renderRows(); markDirty();
       status('أُضيف «' + title + '» مع صورته. اضغط «حفظ ونشر».', 'ok');
     }).catch(() => status('تعذرت معالجة الصورة.', 'err'));
   } else {
-    DATA.products.push(p); renderRows();
-    status('أُضيف «' + title + '» (بصورة الشعار مؤقتاً). اضغط «حفظ ونشر».', 'ok');
+    DATA.products.push(p); renderRows(); markDirty();
+    status('أُضيف «' + title + '» (بصورة الشعار مؤقتًا). اضغط «حفظ ونشر» ليظهر للعملاء.', 'ok');
   }
   $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = '';
 };
@@ -379,13 +410,16 @@ $('publishBtn').onclick = async () => {
       body: JSON.stringify({ message: 'admin: update catalog', content: enc(body), sha: dataSha })
     });
     dataSha = res.content.sha;
-    status('تم الحفظ والنشر بنجاح. تظهر التعديلات للعملاء خلال دقيقة تقريباً.', 'ok');
+    clearDirty();
+    status('تم الحفظ والنشر بنجاح. تظهر التعديلات للعملاء خلال دقيقة تقريبًا — وإن كان تطبيق المتجر مفتوحًا عند العميل يحتاج إغلاقه وفتحه من جديد.', 'ok');
   } catch (e) {
     status('تعذر الحفظ: ' + e.message + '\nإن تكرر، امسح الرمز وأعد إدخاله، أو راسل المساعد.', 'err');
   } finally {
     $('publishBtn').disabled = false;
   }
 };
+
+$('dirtyPublish').onclick = () => $('publishBtn').click();
 
 $('logoutBtn').onclick = () => { sessionStorage.removeItem(KEY_S); localStorage.removeItem(KEY_L); token = ''; location.reload(); };
 

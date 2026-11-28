@@ -220,15 +220,6 @@ const DATA = {
    "price": "5.00 ر.س",
    "was": "",
    "photo": "img/ph-generic.png"
-  },
-  {
-   "id": "pmwzvxpnk",
-   "cat": "skincare",
-   "title": "bedo cream",
-   "detail": "",
-   "price": "5.00 ر.س",
-   "was": "",
-   "photo": "img/ph-generic.png"
   }
  ],
  "drugs": [
