@@ -19,7 +19,7 @@
 @font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 :root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; --blue:#1A5DA5; --blue2:#124A87; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--page); color: var(--ink); font-family: 'Tajawal', "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
+html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; margin: 0; background: var(--page); color: var(--ink); font-family: 'Tajawal', "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
 body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.jpg') center / cover no-repeat; opacity: .14; z-index: -1; pointer-events: none; }
 #splash { position: fixed; inset: 0; background: #fff; z-index: 9999; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashOut .3s ease 1.25s forwards; }
 #splash .capsule { width: 34px; height: 84px; border-radius: 17px; background: linear-gradient(to bottom, var(--teal) 50%, #fff 50%); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 4px 14px rgba(37,31,33,.12); transform: rotate(-135deg) scale(.4); opacity: .0; animation: capIn .55s cubic-bezier(.2,.9,.3,1.2) .05s forwards, capOut .2s ease .62s forwards; }
@@ -29,7 +29,7 @@ body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.j
 @keyframes capOut { to { transform: rotate(0deg) scale(.85); opacity: 0; } }
 @keyframes logoIn { to { opacity: 1; } }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 130px; }
+.wrap { min-width: 0; overflow-wrap: anywhere; max-width: 1040px; margin: 0 auto; padding: 20px 20px 130px; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
 .brand img { width: 132px; height: 132px; object-fit: cover; object-position: top; border-radius: 50%; background: var(--sand); }
 .tagline { color: var(--ink2); font-size: 14px; }
@@ -119,8 +119,8 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 #askFab svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #moreOverlay { position: fixed; inset: 0; background: rgba(37,31,33,.4); z-index: 9400; opacity: 0; pointer-events: none; transition: opacity .2s; }
 body.more-open #moreOverlay { opacity: 1; pointer-events: auto; }
-#moreDrawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(86vw, 400px); background: #fff; z-index: 9500; transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,.16); }
-body.more-open #moreDrawer { transform: translateX(0); }
+#moreDrawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(86vw, 400px); background: #fff; z-index: 9500; transform: translateX(105%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,.16); }
+body.more-open #moreDrawer { transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
 .dhead2 { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; border-bottom: 1px solid var(--hair); flex: none; }
 .dhead2 strong { font-size: 16px; }
 .mclose { border: 0; background: none; font-size: 18px; color: var(--ink2); cursor: pointer; padding: 4px 8px; font-family: inherit; line-height: 1; }
@@ -303,7 +303,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.2';
+const STORE_VER = '3.8.3';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -442,7 +442,7 @@ function drugRow(d){
   const priceNote = (!d.price && xm && xm[5]) ? ' title="السعر الرسمي للهيئة — مرجع وليس سعر الصيدلية"' : '';
   const act = rx === false && pval(String(price)) !== null
     ? (inStockAny(keys) ? stkBadgeAny(keys) + xBtn(keys[0], d.title, [sf, d.detail].filter(Boolean).join(' · '), price) : (stkBadgeAny(keys) || OOS))
-    : '';
+    : askBtn(d.title, rx === true ? 'rx' : 'ask');
   return `<li class="drug">
     <div class="cmain"><div class="tt">${d.title}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
     ${badge}
