@@ -50,6 +50,8 @@ tr.offrow td { background: #fdf3f4; }
 .stkrow .dt { color: var(--ink2); font-size: 12px; }
 .qtyin { width: 70px; flex: none; }
 .oos2 { color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: none; }
+.sbwarn { background:#fff6e5; border:1px solid #f0dba8; border-radius:10px; padding:10px 12px; font-size:13px; margin:8px 0; }
+@media print { body.printinv > *:not(#panelwrap) {display:none} body.printinv #panel > *:not(.printkeep) {display:none} }
 .xdet { margin: 6px 0; border: 1px dashed var(--hair); border-radius: 10px; padding: 6px 10px; }
 .xdet summary { cursor: pointer; font-size: 12.5px; color: var(--teal); font-weight: 600; }
 .tabbtn { position: relative; }
@@ -158,7 +160,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.6</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.7</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -170,6 +172,13 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div id="dashAlerts"></div>
       <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">آخر التغييرات</h2><button class="btn btn-danger" id="undoBtn" type="button" style="display:none">تراجع عن آخر تغيير</button></div>
       <div id="auditList"></div>
+    </div>
+    <div class="rowhead"><h2>ربط قاعدة البيانات</h2></div>
+    <div class="addbox">
+      <div id="sbConn"></div>
+      <div class="dt">للطلبات والجرد والبيع والتقارير. الصق مفتاح Secret (يبدأ بـ sb_secret_) مرة واحدة هنا داخل التطبيق فقط. يُشفَّر بكلمة سر اللوحة ولا يُخزَّن نصياً.</div>
+      <label class="field">مفتاح Supabase Secret<input class="input" id="sbKeyIn" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" name="sb-secret-nofill" style="-webkit-text-security:disc"></label>
+      <div style="margin-top:8px"><button class="btn btn-main" id="sbSave" type="button">ربط</button> <span class="note" id="sbConnMsg" style="font-size:12px"></span></div>
     </div>
     <div class="rowhead"><h2>عرض تطبيق العميل</h2></div>
     <div class="addbox">
@@ -312,6 +321,16 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         </div>
       </div>
     </div>
+    <div class="addbox" id="salesRep">
+      <h2 style="margin-bottom:8px">تقارير المبيعات والأرباح</h2>
+      <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select class="input" id="srPeriod" style="width:auto"><option value="1">اليوم</option><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="3650">الكل</option></select>
+        <button class="btn btn-main" id="srRun" type="button">عرض التقرير</button>
+        <button class="btn" id="srCsv" type="button">تصدير Excel (CSV)</button>
+      </div>
+      <div id="srOut" style="margin-top:10px"></div>
+    </div>
     <div class="addbox">
       <h2 style="margin-bottom:8px">تعديل جماعي وتقارير</h2>
       <div class="grid2">
@@ -353,6 +372,62 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div id="histList" style="max-height:60vh;overflow:auto"></div>
     </div>
     </section>
+    <section class="tabsec" id="sec-orders">
+    <div class="rowhead"><h2>الطلبات</h2><button class="btn" id="ordRefresh" type="button">تحديث</button></div>
+    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد. افتح «الرئيسية» ثم «ربط قاعدة البيانات».</div>
+    <div class="dashchips" id="ordFilter"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="ordNotif" type="button">تفعيل إشعارات الجهاز</button><span class="note" id="ordNote" style="font-size:12px;color:var(--ink2)"></span></div>
+    <div id="ordList"></div>
+    </section>
+
+    <section class="tabsec" id="sec-pos">
+    <div class="rowhead"><h2>البيع بالباركود</h2></div>
+    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="input" id="posQ" placeholder="امسح الباركود أو اكتب اسم الصنف ثم Enter" style="flex:1" autocomplete="off">
+      <button class="btn" id="posScan" type="button" style="flex:none;padding:9px 12px">📷 مسح</button>
+    </div>
+    <video id="posVid" style="display:none;width:100%;max-width:360px;border-radius:10px;margin-top:6px" playsinline muted></video>
+    <div class="note" id="posMsg" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
+    <div id="posSug"></div>
+    <div class="addbox" style="margin-top:10px"><h2 style="font-size:15px;margin-bottom:6px">الفاتورة الحالية</h2><div id="posLines"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><b id="posTotal" style="font-size:18px"></b>
+        <select class="input" id="posPay" style="width:auto"><option>نقدي</option><option>شبكة</option><option>تحويل</option></select>
+        <button class="btn btn-main" id="posDone" type="button">إتمام البيع</button><button class="btn" id="posClear" type="button">إفراغ</button></div>
+    </div>
+    <div id="posInvoice"></div>
+    </section>
+
+    <section class="tabsec" id="sec-inv">
+    <div class="rowhead"><h2>الجرد بالباركود</h2></div>
+    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input class="input" id="invQ" placeholder="امسح الباركود أو اكتب الاسم ثم Enter" style="flex:1" autocomplete="off">
+      <button class="btn" id="invScan" type="button" style="flex:none;padding:9px 12px">📷 مسح</button>
+    </div>
+    <video id="invVid" style="display:none;width:100%;max-width:360px;border-radius:10px;margin-top:6px" playsinline muted></video>
+    <div class="note" id="invMsg" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
+    <div id="invCard"></div>
+    <div class="rowhead" style="margin-top:14px"><h2 style="font-size:15px">أرصدة الأصناف</h2></div>
+    <div id="invList"></div>
+    </section>
+
+    <section class="tabsec" id="sec-staff">
+    <div class="rowhead"><h2>المستخدمون والصلاحيات</h2></div>
+    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
+    <div class="addbox"><div class="dt" id="staffCur"></div>
+      <div id="staffSwitch" style="margin-top:8px"></div></div>
+    <div class="addbox"><h2 style="font-size:15px;margin-bottom:6px">إضافة مستخدم</h2>
+      <div class="grid2"><label class="field">الاسم<input class="input" id="stName"></label>
+      <label class="field">رمز سري (4 أرقام)<input class="input" id="stPin" dir="ltr" inputmode="numeric" maxlength="4"></label>
+      <label class="field">الدور<select class="input" id="stRole"><option value="seller">بائع</option><option value="inventory">جرد</option><option value="manager">مدير</option></select></label></div>
+      <div class="dt" style="margin-top:6px">الصلاحيات تُضبط تلقائياً حسب الدور ويمكن تعديلها بعد الإضافة.</div>
+      <div style="margin-top:8px"><button class="btn btn-main" id="stAdd" type="button">إضافة</button></div></div>
+    <div id="staffList"></div>
+    <div class="rowhead" style="margin-top:14px"><h2 style="font-size:15px">سجل النشاط</h2></div>
+    <div id="actList" style="max-height:50vh;overflow:auto"></div>
+    <div class="dt" style="margin-top:8px">ملاحظة: الصلاحيات تُطبَّق داخل واجهة التطبيق. الدخول الأساسي للوحة (اسم المستخدم وكلمة السر) هو المرجع الأعلى.</div>
+    </section>
     <div id="status"></div>
     <div style="margin-top:20px;margin-bottom:70px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
@@ -382,7 +457,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
     </div>
-    <div class="dfoot">الإصدار 2.5.0</div>
+    <div class="dfoot">الإصدار 2.7.0</div>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -395,7 +470,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.6.0';
+const APP_VER = '2.7.0';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -826,6 +901,10 @@ const TABS = [
   ['stock', 'وضع «كل شيء غير متوفر» وضبط الأصناف المتوفرة وأعدادها.'],
   ['offers', 'الأصناف المخفَّضة حاليًا وإنهاء العروض. الإضافة من تبويب المنتجات.'],
   ['rep', 'تعديل جماعي، تنزيل كشوف المخزون والنواقص والكتالوج، واستيراد CSV.'],
+  ['orders', 'طلبات العملاء وحالاتها.'],
+  ['pos', 'بيع بالباركود وفاتورة.'],
+  ['inv', 'جرد الكميات بالباركود.'],
+  ['staff', 'المستخدمون وسجل النشاط.'],
   ['hist', 'كل التغييرات المسجلة بالوقت، مع التراجع عن آخر تغيير.']
 ];
 function showTab(id) {
@@ -833,7 +912,7 @@ function showTab(id) {
     const s = $('sec-' + t[0]); if (s) s.classList.toggle('on', t[0] === id);
     const b = $('tab-' + t[0]); if (b) b.classList.toggle('on', t[0] === id);
   });
-  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', id === 'offers' || id === 'rep');
+  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', ['offers','rep','orders','pos','inv','staff'].indexOf(id) > -1);
   window.scrollTo(0, 0);
 }
 TABS.forEach(t => {
@@ -1137,7 +1216,8 @@ function renderDash() {
     `<span class="chip">رصيدك <b>${own}</b></span>` +
     `<span class="chip">عروض <b>${off}</b></span>` +
     `<span class="chip">مخفية <b>${hid}</b></span>` +
-    `<span class="chip">مخزون منخفض <b>${low}</b></span>`;
+    `<span class="chip">مخزون منخفض <b>${low}</b></span>` +
+    (typeof sbOn === 'function' && sbOn() ? `<span class="chip">طلبات جديدة <b>${window.__ordNew || 0}</b></span>` + (window.__salesToday ? `<span class="chip">مبيعات اليوم <b>${window.__salesToday.tot.toFixed(2)}</b></span><span class="chip">فواتير اليوم <b>${window.__salesToday.n}</b></span><span class="chip">ربح اليوم <b>${window.__salesToday.pr.toFixed(2)}</b></span>` : '') : '');
   renderAlerts();
   const L = auditLog();
   const rowHtml = e => `<div class="audrow"><span class="at">${new Date(e.at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(audDesc(e))}</span></div>`;
@@ -1499,10 +1579,11 @@ $('dirtyPublish').onclick = () => $('publishBtn').click();
 
 $('logoutBtn').onclick = () => { sessionStorage.removeItem(KEY_S); localStorage.removeItem(KEY_L); token = ''; location.reload(); };
 
-function openPanel(){
+async function openPanel(){
   $('gate').classList.add('hidden');
   $('panel').classList.remove('hidden');
-  loadData();
+  await loadData();
+  sbBoot();
 }
 
 async function enter() {
@@ -1564,6 +1645,304 @@ async function setup(){
   }
 }
 $('setupBtn').onclick = setup;
+
+// ===== Supabase: الطلبات والجرد والبيع والتقارير والمستخدمون =====
+const SB = 'https://vpykewgggdoxlacywzgz.supabase.co/rest/v1';
+let sbKey = '';
+const sbOn = () => !!sbKey;
+async function sb(path, opt) {
+  opt = opt || {};
+  const r = await fetch(SB + path, { method: opt.method || 'GET', headers: Object.assign({ apikey: sbKey, Authorization: 'Bearer ' + sbKey, 'Content-Type': 'application/json' }, opt.prefer ? { Prefer: opt.prefer } : {}), body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if (!r.ok) throw new Error('Supabase ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+function sbUi() { document.querySelectorAll('[data-sbneed]').forEach(e => e.style.display = sbOn() ? 'none' : ''); const b = $('sbConn'); if (b) b.innerHTML = sbOn() ? '<span style="color:var(--green,#1C9D75);font-weight:700">✔ قاعدة البيانات مرتبطة</span>' : ''; }
+async function sbBoot() {
+  sbUi();
+  try {
+    const r = await fetch('sbkey.js?x=' + Date.now()); if (!r.ok) return;
+    const t = await r.text(); const a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    sbKey = await decToken(aesKey, a);
+    sbUi(); await sbInit();
+  } catch (e) { sbKey = ''; sbUi(); }
+}
+async function sbConnect() {
+  const k = $('sbKeyIn').value.trim(); const msg = $('sbConnMsg');
+  if (!/^(sb_secret_|eyJ)/.test(k) || k.length < 30) { msg.textContent = 'هذا ليس مفتاح Secret. يبدأ المفتاح الصحيح بـ sb_secret_ وهو طويل.'; return; }
+  sbKey = k; msg.textContent = 'جارٍ التحقق…';
+  try {
+    await sb('/orders?select=id&limit=1');
+    const e = await encToken(aesKey, k);
+    let sha; try { sha = (await api('/repos/' + OWNER + '/' + REPO + '/contents/sbkey.js')).sha; } catch (x) {}
+    await api('/repos/' + OWNER + '/' + REPO + '/contents/sbkey.js', { method: 'PUT', body: JSON.stringify({ message: 'admin: link database', content: enc('const SBKEY = ' + JSON.stringify(e) + ';\n'), sha }) });
+    $('sbKeyIn').value = ''; msg.textContent = 'تم الربط.'; sbUi(); await sbInit();
+  } catch (x) { sbKey = ''; msg.textContent = 'فشل الربط: ' + x.message; sbUi(); }
+}
+async function sbInit() { await loadInventory(); await loadStaff(); await ordLoad(true); renderPos(); renderInv(); renderSalesToday(); if (!window.__ordT) window.__ordT = setInterval(() => { if (sbOn()) ordLoad(false); }, 45000); }
+
+// نشاط
+async function actLog(action, detail) { if (!sbOn()) return; try { await sb('/activity_log', { method: 'POST', prefer: 'return=minimal', body: { who: curStaff ? curStaff.name : 'المدير', action, detail: detail || {} } }); } catch (e) {} }
+
+// المخزون: المصدر الأصلي جدول inventory، ويُدمج في إعدادات المتجر ليراه العميل
+let INV = {};
+async function loadInventory() {
+  const rows = await sb('/inventory?select=key,qty,updated_at&limit=5000');
+  INV = {}; const sm = stockMap();
+  rows.forEach(r => { INV[r.key] = +r.qty; sm[r.key] = String(+r.qty); });
+  if (typeof renderRows === 'function') renderRows(); renderDash();
+}
+async function setInv(key, q, why) {
+  q = Math.max(0, +q || 0);
+  await sb('/inventory?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { key, qty: q, updated_at: new Date().toISOString() } });
+  INV[key] = q; stockMap()[key] = String(q);
+}
+const prodKey = p => 'p:' + p.id;
+function findByCode(v) { v = String(v || '').trim(); return (DATA.products || []).find(p => p.bc && String(p.bc) === v); }
+function findByText(v) {
+  v = String(v || '').trim().toLowerCase(); if (!v) return [];
+  return (DATA.products || []).filter(p => (p.title || '').toLowerCase().includes(v) || (p.en || '').toLowerCase().includes(v) || (p.bc || '') === v).slice(0, 8);
+}
+async function scanOnce(vid, msgEl, cb) {
+  if (!('BarcodeDetector' in window)) { msgEl.textContent = 'قراءة الباركود بالكاميرا غير مدعومة هنا. استخدم ماسح الباركود (جهاز) أو اكتب الرقم.'; return; }
+  if (vid._st) { vid._st.getTracks().forEach(t => t.stop()); vid._st = null; vid.style.display = 'none'; msgEl.textContent = ''; return; }
+  try {
+    const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    vid._st = st; vid.srcObject = st; vid.style.display = ''; await vid.play(); msgEl.textContent = 'وجّه الكاميرا نحو الباركود…';
+    const loop = async () => {
+      if (!vid._st) return;
+      try { const r = await det.detect(vid); if (r.length) { const v = r[0].rawValue; vid._st.getTracks().forEach(t => t.stop()); vid._st = null; vid.style.display = 'none'; msgEl.textContent = ''; cb(v); return; } } catch (e) {}
+      setTimeout(loop, 300);
+    };
+    loop();
+  } catch (e) { msgEl.textContent = 'تعذّر فتح الكاميرا. تحقق من الإذن أو اكتب الرقم.'; }
+}
+
+// ===== البيع =====
+let posCart = [];
+function posAdd(p) {
+  const l = posCart.find(x => x.id === p.id);
+  if (l) l.qty++; else posCart.push({ id: p.id, title: p.title, price: pval(p.price) || 0, cost: fmtNum(p.cost || '') || 0, qty: 1 });
+  renderPos();
+}
+function posFind(v) {
+  const bc = findByCode(v);
+  if (bc) { posAdd(bc); $('posMsg').textContent = 'أُضيف: ' + bc.title; $('posQ').value = ''; $('posSug').innerHTML = ''; return; }
+  const r = findByText(v);
+  if (!r.length) { $('posMsg').textContent = 'لا صنف بهذا الباركود أو الاسم.'; $('posSug').innerHTML = ''; return; }
+  if (r.length === 1 && /^\d{6,}$/.test(v)) { posAdd(r[0]); return; }
+  $('posSug').innerHTML = r.map(p => `<button class="btn" style="margin:4px 4px 0 0" data-padd="${p.id}" type="button">${esc(p.title)} · ${esc(p.price || '')}</button>`).join('');
+  $('posSug').querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { posAdd(DATA.products.find(x => x.id === b.dataset.padd)); $('posSug').innerHTML = ''; $('posQ').value = ''; });
+}
+function renderPos() {
+  const tot = posCart.reduce((n, l) => n + l.price * l.qty, 0);
+  $('posLines').innerHTML = posCart.length ? posCart.map((l, i) => {
+    const st = INV[prodKey(l)] !== undefined ? ` <span class="note" style="font-size:11px;color:var(--ink2)">(المخزون ${INV['p:' + l.id]})</span>` : '';
+    return `<div class="ordrow"><span style="flex:1">${esc(l.title)}${st}</span><input class="input" style="width:60px" dir="ltr" inputmode="numeric" data-pq="${i}" value="${l.qty}"><b style="width:70px;text-align:end">${(l.price * l.qty).toFixed(2)}</b><button class="btn btn-danger" data-pd="${i}" type="button">✕</button></div>`;
+  }).join('') : '<div class="dt">لا أصناف. امسح باركود أو ابحث بالاسم.</div>';
+  $('posTotal').textContent = 'الإجمالي: ' + tot.toFixed(2) + ' ر.س';
+  $('posLines').querySelectorAll('[data-pq]').forEach(e => e.onchange = () => { const n = parseInt(normDigits(e.value)); if (n > 0) posCart[+e.dataset.pq].qty = n; renderPos(); });
+  $('posLines').querySelectorAll('[data-pd]').forEach(b => b.onclick = () => { posCart.splice(+b.dataset.pd, 1); renderPos(); });
+}
+async function posFinish() {
+  if (!sbOn()) { status('اربط قاعدة البيانات أولاً.', 'err'); return; }
+  if (!posCart.length) return;
+  if (!can('pos')) { status('ليس لديك صلاحية البيع.', 'err'); return; }
+  const over = posCart.filter(l => INV['p:' + l.id] !== undefined && INV['p:' + l.id] < l.qty);
+  if (over.length && !confirm('الكمية المطلوبة أكبر من المخزون لـ: ' + over.map(l => l.title).join('، ') + '. متابعة؟')) return;
+  const total = posCart.reduce((n, l) => n + l.price * l.qty, 0), cost = posCart.reduce((n, l) => n + l.cost * l.qty, 0);
+  $('posDone').disabled = true;
+  try {
+    const items = posCart.map(l => ({ id: l.id, t: l.title, q: l.qty, p: l.price, c: l.cost }));
+    const s = await sb('/sales', { method: 'POST', prefer: 'return=representation', body: { items, total, cost, payment: $('posPay').value, cashier: curStaff ? curStaff.name : 'المدير' } });
+    for (const l of posCart) { const k = 'p:' + l.id; if (INV[k] !== undefined) await setInv(k, INV[k] - l.qty); }
+    actLog('sale', { total, n: items.length });
+    const inv = s && s[0] ? s[0] : { id: '', created_at: new Date().toISOString() };
+    showInvoice(inv, items, total);
+    posCart = []; renderPos(); renderSalesToday(); if (typeof renderRows === 'function') renderRows(); renderDash();
+    status('تم البيع وخُصم المخزون تلقائياً.', 'ok');
+  } catch (e) { status('تعذر إتمام البيع: ' + e.message, 'err'); }
+  finally { $('posDone').disabled = false; }
+}
+function invoiceText(inv, items, total) {
+  const d = new Date(inv.created_at);
+  return ['صيدلية الندى', 'فاتورة رقم: ' + String(inv.id || '').slice(0, 8), d.toLocaleString('ar'), '------------------']
+    .concat(items.map(i => i.t + ' ×' + i.q + ' = ' + (i.p * i.q).toFixed(2))).concat(['------------------', 'الإجمالي: ' + total.toFixed(2) + ' ر.س']).join(String.fromCharCode(10));
+}
+function showInvoice(inv, items, total) {
+  const d = new Date(inv.created_at);
+  $('posInvoice').innerHTML = `<div class="addbox" id="invoiceBox"><h2 style="font-size:15px;margin-bottom:4px">فاتورة رقم ${esc(String(inv.id || '').slice(0, 8))}</h2><div class="dt">${esc(d.toLocaleString('ar'))}</div>` +
+    items.map(i => `<div class="ordrow"><span style="flex:1">${esc(i.t)} ×${i.q}</span><b>${(i.p * i.q).toFixed(2)}</b></div>`).join('') +
+    `<div style="margin-top:8px"><b>الإجمالي: ${total.toFixed(2)} ر.س</b></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="invPrint" type="button">طباعة</button><button class="btn" id="invShare" type="button">مشاركة / نسخ</button></div></div>`;
+  const txt = invoiceText(inv, items, total);
+  $('invPrint').onclick = () => { document.body.classList.add('printinv'); window.print(); setTimeout(() => document.body.classList.remove('printinv'), 500); };
+  $('invShare').onclick = async () => { try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); status('تم نسخ نص الفاتورة.', 'ok'); } } catch (e) {} };
+}
+async function renderSalesToday() {
+  if (!sbOn()) return;
+  try {
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const r = await sb('/sales?select=total,cost&created_at=gte.' + encodeURIComponent(t0.toISOString()));
+    const tot = r.reduce((n, x) => n + +x.total, 0), pr = r.reduce((n, x) => n + (+x.total - +x.cost), 0);
+    window.__salesToday = { n: r.length, tot, pr }; renderDash();
+  } catch (e) {}
+}
+
+// ===== الجرد =====
+let invSel = null;
+function invShow(p, code) {
+  invSel = p;
+  if (!p) { $('invCard').innerHTML = `<div class="alertcard warn">الباركود <b dir="ltr">${esc(code || '')}</b> غير مسجل على صنف. ابحث بالاسم واربطه، أو أضف الصنف من «المنتجات».</div>`; return; }
+  const k = prodKey(p), q = INV[k];
+  $('invCard').innerHTML = `<div class="addbox"><b>${esc(p.title)}</b><div class="dt">الباركود: ${esc(p.bc || 'غير مسجل')} · الرصيد الحالي: <b>${q === undefined ? 'غير محدد' : q}</b></div>
+    <div class="grid2"><label class="field">الكمية الفعلية (جرد)<input class="input" id="invSet" dir="ltr" inputmode="numeric" value="${q === undefined ? '' : q}"></label>
+    <label class="field">إضافة كمية واردة (+)<input class="input" id="invAdd" dir="ltr" inputmode="numeric"></label></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-main" id="invSave" type="button">حفظ الكمية الفعلية</button><button class="btn" id="invRecv" type="button">إضافة الواردة</button>${p.bc ? '' : '<button class="btn" id="invBind" type="button">ربط الباركود المكتوب بهذا الصنف</button>'}</div></div>`;
+  $('invSave').onclick = async () => { const n = parseInt(normDigits($('invSet').value)); if (isNaN(n) || n < 0) return; try { await setInv(k, n); actLog('stocktake', { p: p.title, q: n }); status('حُفظ الجرد: ' + p.title + ' = ' + n, 'ok'); invShow(p); renderInvList(); renderDash(); renderRows(); } catch (e) { status(e.message, 'err'); } };
+  $('invRecv').onclick = async () => { const n = parseInt(normDigits($('invAdd').value)); if (isNaN(n) || n <= 0) return; try { await setInv(k, (INV[k] || 0) + n); actLog('receive', { p: p.title, q: n }); status('أُضيفت ' + n + ' إلى ' + p.title, 'ok'); invShow(p); renderInvList(); renderDash(); renderRows(); } catch (e) { status(e.message, 'err'); } };
+  if ($('invBind')) $('invBind').onclick = () => { const c = $('invQ').value.trim(); if (!/^\d{4,}$/.test(c)) { status('اكتب رقم الباركود في خانة البحث أعلاه أولاً.', 'err'); return; } p.bc = c; markDirty(); status('رُبط الباركود. اضغط «حفظ ونشر».', 'ok'); invShow(p); };
+}
+function invFind(v) {
+  v = String(v || '').trim(); if (!v) return;
+  const bc = findByCode(v); if (bc) { invShow(bc); return; }
+  const r = findByText(v);
+  if (/^\d{6,}$/.test(v) || !r.length) { invShow(null, v); $('invSugAnchor') && 0; if (r.length) {} return; }
+  if (r.length === 1) { invShow(r[0]); return; }
+  $('invCard').innerHTML = r.map(p => `<button class="btn" style="margin:4px 4px 0 0" data-isel="${p.id}" type="button">${esc(p.title)}</button>`).join('');
+  $('invCard').querySelectorAll('[data-isel]').forEach(b => b.onclick = () => invShow(DATA.products.find(x => x.id === b.dataset.isel)));
+}
+function renderInvList() {
+  const rows = (DATA.products || []).filter(p => INV[prodKey(p)] !== undefined);
+  $('invList').innerHTML = rows.length ? rows.sort((a, b) => INV[prodKey(a)] - INV[prodKey(b)]).map(p => `<div class="ordrow"><span style="flex:1">${esc(p.title)}</span><span dir="ltr" class="note" style="font-size:11px;color:var(--ink2)">${esc(p.bc || '')}</span><b style="min-width:36px;text-align:end">${INV[prodKey(p)]}</b></div>`).join('') : '<div class="dt">لا أرصدة بعد. امسح صنفاً وسجّل كميته.</div>';
+}
+function renderInv() { renderInvList(); }
+
+// ===== الطلبات =====
+let ORD = [], ordFilter = 'all', ordSeenNew = null;
+const ORD_ST = { new: 'جديد', preparing: 'قيد التجهيز', delivered: 'تم التسليم' };
+const ORD_KIND = { cart: 'طلب سلة', photo: 'طلب بالصورة', monthly: 'أدويتي الشهرية' };
+async function ordLoad(first) {
+  if (!sbOn()) return;
+  try {
+    ORD = await sb('/orders?select=*&order=created_at.desc&limit=150');
+    const n = ORD.filter(o => o.status === 'new').length;
+    if (ordSeenNew !== null && n > ordSeenNew) { toast('طلب جديد وصل (' + n + ' جديد)', 'ok'); try { if (window.Notification && Notification.permission === 'granted') new Notification('صيدلية الندى', { body: 'وصل طلب جديد' }); } catch (e) {} }
+    ordSeenNew = n; window.__ordNew = n; ordBadge(); renderOrders(); renderDash();
+  } catch (e) { if (first) status('تعذر جلب الطلبات: ' + e.message, 'err'); }
+}
+function ordBadge() { const b = $('tab-more'); if (!b) return; let i = b.querySelector('.tbadge'); const n = window.__ordNew || 0; if (n) { if (!i) { i = document.createElement('i'); i.className = 'tbadge'; b.appendChild(i); } i.textContent = n; } else if (i) i.remove(); }
+function renderOrders() {
+  const cnt = s => ORD.filter(o => s === 'all' || o.status === s).length;
+  $('ordFilter').innerHTML = [['all', 'الكل'], ['new', 'جديد'], ['preparing', 'قيد التجهيز'], ['delivered', 'تم التسليم']].map(x => `<button class="chip${ordFilter === x[0] ? ' on' : ''}" data-of="${x[0]}" type="button" style="${ordFilter === x[0] ? 'background:var(--teal);color:#fff' : ''}">${x[1]} <b style="${ordFilter === x[0] ? 'color:#fff' : ''}">${cnt(x[0])}</b></button>`).join('');
+  $('ordFilter').querySelectorAll('[data-of]').forEach(b => b.onclick = () => { ordFilter = b.dataset.of; renderOrders(); });
+  const list = ORD.filter(o => ordFilter === 'all' || o.status === ordFilter);
+  $('ordList').innerHTML = list.length ? list.map(o => {
+    const items = Array.isArray(o.items) ? o.items : [];
+    const nx = o.status === 'new' ? ['preparing', 'بدء التجهيز'] : o.status === 'preparing' ? ['delivered', 'تم التسليم'] : null;
+    return `<div class="pcard${o.status === 'new' ? ' offer' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${ORD_KIND[o.kind] || 'طلب'}</b><span class="srctag">${ORD_ST[o.status] || esc(o.status)}</span></div>
+      <div class="dt">${esc(new Date(o.created_at).toLocaleString('ar'))}${o.customer_name ? ' · ' + esc(o.customer_name) : ''}${o.customer_phone ? ' · <span dir="ltr">' + esc(o.customer_phone) + '</span>' : ''}${o.handover ? ' · ' + esc(o.handover) : ''}</div>
+      ${items.length ? '<div style="font-size:13px;margin-top:4px">' + items.map(i => esc(i.t) + ' ×' + i.q).join('<br>') + '</div>' : (o.kind === 'photo' ? '<div class="dt">العميل سيرسل صورة العلاج أو الوصفة على واتساب.</div>' : o.kind === 'monthly' ? '<div class="dt">طلب أدوية شهرية: القائمة وصلت على واتساب.</div>' : '')}
+      ${+o.total ? `<div style="margin-top:4px"><b>${(+o.total).toFixed(2)} ر.س</b></div>` : ''}
+      <div class="pcard-act">${nx ? `<button class="btn btn-main" data-ost="${o.id}" data-to="${nx[0]}" type="button">${nx[1]}</button>` : ''}${o.status !== 'delivered' ? '' : ''}${o.customer_phone ? `<a class="btn" target="_blank" rel="noreferrer" href="https://wa.me/${String(o.customer_phone).replace(/[^0-9]/g, '').replace(/^0/, '966')}">واتساب العميل</a>` : ''}</div></div>`;
+  }).join('') : '<div class="dt" style="text-align:center;padding:18px">لا طلبات في هذا التصنيف.</div>';
+  $('ordList').querySelectorAll('[data-ost]').forEach(b => b.onclick = async () => {
+    if (!can('orders')) { status('ليس لديك صلاحية الطلبات.', 'err'); return; }
+    try { await sb('/orders?id=eq.' + b.dataset.ost, { method: 'PATCH', prefer: 'return=minimal', body: { status: b.dataset.to } }); actLog('order-status', { id: b.dataset.ost.slice(0, 8), to: b.dataset.to }); await ordLoad(false); } catch (e) { status(e.message, 'err'); }
+  });
+}
+
+// ===== المستخدمون =====
+let STAFF = [], curStaff = null;
+const ROLE_PERMS = { manager: { orders: 1, pos: 1, inv: 1, rep: 1, settings: 1, staff: 1 }, seller: { orders: 1, pos: 1 }, inventory: { inv: 1 } };
+const PERM_AR = { orders: 'الطلبات', pos: 'البيع', inv: 'الجرد', rep: 'التقارير', settings: 'الإعدادات والمنتجات', staff: 'المستخدمون' };
+const can = p => !curStaff || !!(curStaff.perms && curStaff.perms[p]);
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return b64e(b); }
+async function loadStaff() { STAFF = await sb('/staff?select=*&order=created_at.asc'); renderStaff(); actList(); }
+async function actList() { try { const r = await sb('/activity_log?select=*&order=created_at.desc&limit=60'); $('actList').innerHTML = r.map(a => `<div class="audrow"><span class="at">${esc(new Date(a.created_at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span><span>${esc(a.who || '')}: ${esc(a.action)} ${esc(a.detail ? JSON.stringify(a.detail) : '')}</span></div>`).join('') || '<div class="dt">لا نشاط بعد.</div>'; } catch (e) {} }
+function applyPerms() {
+  const map = { 'd-orders': 'orders', 'd-pos': 'pos', 'd-inv': 'inv', 'd-staff': 'staff', 'd-rep': 'rep', 'd-offers': 'settings' };
+  Object.keys(map).forEach(id => { const e = $(id); if (e) e.style.display = can(map[id]) ? '' : 'none'; });
+  ['prods', 'stock'].forEach(t => { const e = $('tab-' + t); if (e) e.style.display = can('settings') ? '' : 'none'; });
+  $('publishBtn').style.display = can('settings') ? '' : 'none';
+  $('staffCur').innerHTML = 'المستخدم الحالي: <b>' + esc(curStaff ? curStaff.name : 'المدير (دخول اللوحة)') + '</b>';
+}
+function renderStaff() {
+  $('staffSwitch').innerHTML = '<button class="btn" data-sw="" type="button">المدير</button> ' + STAFF.filter(s => s.active).map(s => `<button class="btn" data-sw="${s.id}" type="button">${esc(s.name)}</button>`).join(' ') + '<div id="swPin" style="margin-top:8px"></div>';
+  $('staffSwitch').querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
+    if (!b.dataset.sw) { curStaff = null; applyPerms(); return; }
+    const s = STAFF.find(x => x.id === b.dataset.sw);
+    $('swPin').innerHTML = `<input class="input" id="swPinIn" dir="ltr" inputmode="numeric" maxlength="4" placeholder="رمز ${esc(s.name)}" style="width:140px;display:inline-block"> <button class="btn btn-main" id="swGo" type="button">دخول</button>`;
+    $('swGo').onclick = async () => { if (await sha($('swPinIn').value + s.id) === s.pin_hash) { curStaff = s; applyPerms(); actLog('switch-user', { to: s.name }); $('swPin').innerHTML = ''; } else status('الرمز غير صحيح.', 'err'); };
+  });
+  $('staffList').innerHTML = STAFF.map(s => `<div class="pcard"><div style="display:flex;justify-content:space-between"><b>${esc(s.name)}</b><span class="srctag">${s.role === 'manager' ? 'مدير' : s.role === 'inventory' ? 'جرد' : 'بائع'}${s.active ? '' : ' · موقوف'}</span></div>
+    <div style="margin-top:6px">${Object.keys(PERM_AR).map(k => `<label style="display:inline-flex;gap:4px;margin:0 0 4px 10px;font-size:13px"><input type="checkbox" data-sp="${s.id}|${k}" ${s.perms && s.perms[k] ? 'checked' : ''}>${PERM_AR[k]}</label>`).join('')}</div>
+    <div class="pcard-act"><button class="btn" data-sact="${s.id}" type="button">${s.active ? 'إيقاف' : 'تفعيل'}</button><button class="btn btn-danger" data-sdel="${s.id}" type="button">حذف</button></div></div>`).join('') || '<div class="dt">لا مستخدمين بعد.</div>';
+  $('staffList').querySelectorAll('[data-sp]').forEach(c => c.onchange = async () => { const [id, k] = c.dataset.sp.split('|'); const s = STAFF.find(x => x.id === id); s.perms = Object.assign({}, s.perms); if (c.checked) s.perms[k] = 1; else delete s.perms[k]; try { await sb('/staff?id=eq.' + id, { method: 'PATCH', prefer: 'return=minimal', body: { perms: s.perms } }); actLog('perms', { u: s.name }); } catch (e) { status(e.message, 'err'); } });
+  $('staffList').querySelectorAll('[data-sact]').forEach(b => b.onclick = async () => { const s = STAFF.find(x => x.id === b.dataset.sact); try { await sb('/staff?id=eq.' + s.id, { method: 'PATCH', prefer: 'return=minimal', body: { active: !s.active } }); await loadStaff(); } catch (e) { status(e.message, 'err'); } });
+  $('staffList').querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => { if (!confirm('حذف المستخدم؟')) return; try { await sb('/staff?id=eq.' + b.dataset.sdel, { method: 'DELETE', prefer: 'return=minimal' }); await loadStaff(); } catch (e) { status(e.message, 'err'); } });
+  applyPerms();
+}
+async function staffAdd() {
+  const name = $('stName').value.trim(), pin = $('stPin').value.trim(), role = $('stRole').value;
+  if (!name || !/^\d{4}$/.test(pin)) { status('اكتب الاسم ورمزاً من 4 أرقام.', 'err'); return; }
+  const id = crypto.randomUUID();
+  try { await sb('/staff', { method: 'POST', prefer: 'return=minimal', body: { id, name, role, pin_hash: await sha(pin + id), perms: ROLE_PERMS[role] } }); $('stName').value = $('stPin').value = ''; actLog('staff-add', { name }); await loadStaff(); status('أُضيف المستخدم.', 'ok'); } catch (e) { status(e.message, 'err'); }
+}
+
+// ===== تقارير المبيعات =====
+let SR = null;
+async function srRun() {
+  if (!sbOn()) return;
+  const days = +$('srPeriod').value, since = new Date(); since.setDate(since.getDate() - (days === 1 ? 0 : days)); if (days === 1) since.setHours(0, 0, 0, 0);
+  try {
+    const S = await sb('/sales?select=*&created_at=gte.' + encodeURIComponent(since.toISOString()) + '&order=created_at.desc&limit=5000');
+    const O = await sb('/orders?select=items,status,kind&created_at=gte.' + encodeURIComponent(since.toISOString()) + '&limit=5000');
+    SR = S;
+    const tot = S.reduce((n, x) => n + +x.total, 0), cost = S.reduce((n, x) => n + +x.cost, 0);
+    const by = {}; S.forEach(s => (s.items || []).forEach(i => { by[i.id] = by[i.id] || { t: i.t, q: 0, r: 0 }; by[i.id].q += i.q; by[i.id].r += i.q * i.p; }));
+    const best = Object.values(by).sort((a, b) => b.q - a.q).slice(0, 10);
+    const since30 = new Date(); since30.setDate(since30.getDate() - 30);
+    const S30 = days >= 30 ? S : await sb('/sales?select=items&created_at=gte.' + encodeURIComponent(since30.toISOString()) + '&limit=5000');
+    const sold = new Set(); S30.forEach(s => (s.items || []).forEach(i => sold.add(i.id)));
+    const slow = (DATA.products || []).filter(p => INV[prodKey(p)] > 0 && !sold.has(p.id)).slice(0, 15);
+    const ob = {}; O.forEach(o => (o.items || []).forEach(i => { ob[i.t] = (ob[i.t] || 0) + i.q; }));
+    const ordTop = Object.entries(ob).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    $('srOut').innerHTML = `<div class="dashchips"><span class="chip">المبيعات <b>${tot.toFixed(2)}</b></span><span class="chip">الفواتير <b>${S.length}</b></span><span class="chip">التكلفة <b>${cost.toFixed(2)}</b></span><span class="chip">الربح <b>${(tot - cost).toFixed(2)}</b></span></div>` +
+      (cost === 0 && tot > 0 ? '<div class="dt">الربح يحسب فقط للأصناف المسجل لها «سعر الشراء».</div>' : '') +
+      '<h3 style="font-size:14px;margin:10px 0 4px">الأكثر مبيعاً</h3>' + (best.map(b => `<div class="ordrow"><span style="flex:1">${esc(b.t)}</span><b>${b.q}</b></div>`).join('') || '<div class="dt">لا مبيعات في الفترة.</div>') +
+      '<h3 style="font-size:14px;margin:10px 0 4px">راكد (له رصيد ولم يُبع آخر 30 يوم)</h3>' + (slow.map(p => `<div class="ordrow"><span style="flex:1">${esc(p.title)}</span><b>${INV[prodKey(p)]}</b></div>`).join('') || '<div class="dt">لا أصناف راكدة.</div>') +
+      '<h3 style="font-size:14px;margin:10px 0 4px">الأكثر طلباً من التطبيق</h3>' + (ordTop.map(b => `<div class="ordrow"><span style="flex:1">${esc(b[0])}</span><b>${b[1]}</b></div>`).join('') || '<div class="dt">لا طلبات.</div>') +
+      '<div class="dt" style="margin-top:8px">النواقص وقرب الانتهاء: في لوحة المعلومات وكشف النواقص أعلاه.</div>';
+  } catch (e) { status('تعذر التقرير: ' + e.message, 'err'); }
+}
+function srCsv() {
+  if (!SR) { status('اعرض التقرير أولاً.', 'err'); return; }
+  const rows = [['التاريخ', 'رقم الفاتورة', 'الصنف', 'الكمية', 'سعر البيع', 'التكلفة', 'الدفع', 'البائع']];
+  SR.forEach(s => (s.items || []).forEach(i => rows.push([new Date(s.created_at).toLocaleString('en-GB'), String(s.id).slice(0, 8), i.t, i.q, i.p, i.c || '', s.payment || '', s.cashier || ''])));
+  dlCsv('sales-report.csv', rows);
+}
+
+// ربط الواجهات
+(function () {
+  const items = [['orders', 'الطلبات', 'طلبات العملاء وحالاتها', 'M4 6h16M4 12h16M4 18h10'], ['pos', 'البيع بالباركود', 'فاتورة وخصم تلقائي من المخزون', 'M3 5h18v14H3zM7 9v6M11 9v6M15 9v6M19 9v6'], ['inv', 'الجرد', 'جرد الكميات بالباركود', 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'], ['staff', 'المستخدمون', 'الصلاحيات وسجل النشاط', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6']];
+  const list = document.querySelector('#moreDrawer .dlist'), first = $('d-offers');
+  items.forEach(it => {
+    const b = document.createElement('button'); b.className = 'ditem'; b.id = 'd-' + it[0]; b.type = 'button';
+    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${it[3]}"/></svg><span class="ditem-t"><b>${it[1]}</b><i>${it[2]}</i></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>`;
+    b.onclick = () => { moreOpen(false); showTab(it[0]); if (it[0] === 'staff') actList(); if (it[0] === 'orders') ordLoad(false); };
+    list.insertBefore(b, first);
+  });
+  $('sbSave').onclick = sbConnect;
+  $('posQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); posFind($('posQ').value); } };
+  $('posScan').onclick = () => scanOnce($('posVid'), $('posMsg'), v => { posFind(v); });
+  $('posDone').onclick = posFinish; $('posClear').onclick = () => { posCart = []; renderPos(); };
+  $('invQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); invFind($('invQ').value); } };
+  $('invScan').onclick = () => scanOnce($('invVid'), $('invMsg'), v => { $('invQ').value = v; invFind(v); });
+  $('ordRefresh').onclick = () => ordLoad(false);
+  $('ordNotif').onclick = async () => { try { const r = await Notification.requestPermission(); $('ordNote').textContent = r === 'granted' ? 'الإشعارات مفعلة على هذا الجهاز (تعمل والتطبيق مفتوح).' : 'لم تُمنح الصلاحية.'; } catch (e) { $('ordNote').textContent = 'غير مدعوم في هذا التطبيق: سيظهر تنبيه داخل التطبيق وعداد على «المزيد».'; } };
+  $('stAdd').onclick = staffAdd; $('srRun').onclick = srRun; $('srCsv').onclick = srCsv;
+  renderPos(); sbUi();
+})();
 
 (async function boot(){
   try { AUTH = await fetchAuth(); } catch(e) { AUTH = null; }
