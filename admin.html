@@ -62,7 +62,7 @@ textarea.input { resize: vertical; min-height: 46px; line-height: 1.5; }
 .topbar h1 { font-size: 17px; margin: 0; }
 #tabbar { position: fixed; bottom: 0; inset-inline: 0; z-index: 35; background: #fff; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(6, 1fr); }
 .tabbtn { border: 0; background: none; font-family: inherit; padding: 7px 2px 8px; font-size: 10.5px; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-.tabbtn .ic { font-size: 21px; line-height: 1; }
+.tabbtn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbtn.on { color: var(--teal); font-weight: 700; }
 .pcards { display: grid; gap: 10px; margin-top: 10px; }
 .pcard { position: relative; border: 1px solid var(--hair); border-radius: 14px; padding: 12px; background: var(--page); display: flex; flex-direction: column; gap: 8px; }
@@ -280,12 +280,12 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <div style="margin-top:20px;margin-bottom:70px"><button class="btn" id="logoutBtn" type="button">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
   <div id="tabbar">
-    <button class="tabbtn on" id="tab-home" type="button" title="نظرة عامة وإعدادات المتجر"><span class="ic">🏠</span>الرئيسية</button>
-    <button class="tabbtn" id="tab-prods" type="button" title="بحث وتعديل وإضافة الأصناف"><span class="ic">📦</span>المنتجات</button>
-    <button class="tabbtn" id="tab-stock" type="button" title="ضبط التوفر والمخزون"><span class="ic">📋</span>المخزون</button>
-    <button class="tabbtn" id="tab-offers" type="button" title="العروض الحالية"><span class="ic">🏷️</span>العروض</button>
-    <button class="tabbtn" id="tab-rep" type="button" title="كشوف وتعديل جماعي واستيراد"><span class="ic">📊</span>التقارير</button>
-    <button class="tabbtn" id="tab-hist" type="button" title="سجل التغييرات والتراجع"><span class="ic">🕓</span>السجل</button>
+    <button class="tabbtn on" id="tab-home" type="button" title="نظرة عامة وإعدادات المتجر"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+    <button class="tabbtn" id="tab-prods" type="button" title="بحث وتعديل وإضافة الأصناف"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>المنتجات</button>
+    <button class="tabbtn" id="tab-stock" type="button" title="ضبط التوفر والمخزون"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="M9 11h6M9 15h6"/></svg>المخزون</button>
+    <button class="tabbtn" id="tab-offers" type="button" title="العروض الحالية"><svg viewBox="0 0 24 24"><path d="M20.6 13.4L11 3.8a2 2 0 0 0-1.4-.6H4a1 1 0 0 0-1 1v5.6c0 .5.2 1 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>العروض</button>
+    <button class="tabbtn" id="tab-rep" type="button" title="كشوف وتعديل جماعي واستيراد"><svg viewBox="0 0 24 24"><path d="M5 20V12"/><path d="M11 20V4"/><path d="M17 20v-6"/><path d="M2 20h20"/></svg>التقارير</button>
+    <button class="tabbtn" id="tab-hist" type="button" title="سجل التغييرات والتراجع"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>السجل</button>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
