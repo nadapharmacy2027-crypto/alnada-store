@@ -6,6 +6,12 @@
 <title>صيدلية الندى</title>
 <meta name="description" content="متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.">
 <meta name="theme-color" content="#1E7A4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="صيدلية الندى">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="img/logo.jpg">
 <style>
 :root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
@@ -128,6 +134,9 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </dialog>
 
 <script src="data.js"></script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+</script>
 <script>
 const WA = (DATA.settings && DATA.settings.wa) || '966593864479';
 const money = n => n.toFixed(2) + ' ر.س';
