@@ -101,6 +101,7 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .cosm-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: #E7F1FB; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
 .letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
 .letters .chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.drugs .more { list-style: none; text-align: center; padding: 10px 0; border: 0; }
 .spin { padding: 14px; text-align: center; color: var(--ink2); font-size: 14px; }
 footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px solid var(--hair); padding-top: 14px; }
 </style>
@@ -129,6 +130,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
     <div class="grid" id="resProd"></div>
     <h2 id="resDrugH" style="display:none">نتائج دليل الأدوية</h2>
     <ul class="drugs" id="resDrug"></ul>
+    <ul class="drugs" id="resSfda"></ul>
     <p class="caption" id="resNone" style="display:none">لا نتائج مطابقة لبحثك. جرّب اسماً آخر.</p>
   </div>
 
@@ -279,10 +281,36 @@ function drugGroups(list){
   return html;
 }
 
+const RES_PAGE = 30;
+const RES = { local: [], localShown: RES_PAGE, sfda: [], sfdaShown: RES_PAGE };
+function renderLocalDrugs(){
+  const items = RES.local.slice(0, RES.localShown);
+  const more = RES.local.length - items.length;
+  $('resDrug').innerHTML = drugGroups(items) +
+    (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="localMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>` : '');
+  const b = $('localMore');
+  if (b) b.onclick = () => { RES.localShown += RES_PAGE; renderLocalDrugs(); };
+}
+function renderSfda(){
+  const items = RES.sfda.slice(0, RES.sfdaShown);
+  const more = RES.sfda.length - items.length;
+  if (!items.length) {
+    $('resSfda').innerHTML = '<li class="spin">لا نتائج في سجل الهيئة لهذا البحث.</li>';
+    return;
+  }
+  $('resSfda').innerHTML =
+    '<li class="ghead">سجل هيئة الغذاء والدواء — السعر المعروض هو السعر الرسمي للهيئة (مرجع، وليس سعر الصيدلية)</li>' +
+    sfdaGroups(items) +
+    (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="sfdaMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>` : '');
+  $('resDrugH').style.display = '';
+  $('resNone').style.display = 'none';
+  const b = $('sfdaMore');
+  if (b) b.onclick = () => { RES.sfdaShown += RES_PAGE; renderSfda(); };
+}
 function drawAll(){
   const q = $('q').value.trim();
   const searching = q.length > 0;
-  drawChips();
+  if (!searching) drawChips();
   $('chips').style.display = searching ? 'none' : '';
   if (searching) {
     // بحث موحد: المنتجات ودليل الأدوية معاً تحت صندوق البحث مباشرة
@@ -291,12 +319,14 @@ function drawAll(){
     $('sections').innerHTML = '';
     $('nores').style.display = 'none';
     const prods = DATA.products.filter(p => matches(p, q));
-    const drugs = DRUG_LIST.filter(d => matches(d, q));
+    RES.local = DRUG_LIST.filter(d => matches(d, q));
+    RES.localShown = RES_PAGE;
     $('resProdH').style.display = prods.length ? '' : 'none';
     $('resProd').innerHTML = prods.map(tile).join('');
-    $('resDrugH').style.display = (drugs.length || q.length >= 2) ? '' : 'none';
-    $('resDrug').innerHTML = drugGroups(drugs) + (q.length >= 2 ? '<li class="spin">جارٍ البحث في سجل هيئة الغذاء والدواء…</li>' : '');
-    $('resNone').style.display = (prods.length || drugs.length) ? 'none' : '';
+    $('resDrugH').style.display = (RES.local.length || q.length >= 2) ? '' : 'none';
+    renderLocalDrugs();
+    $('resSfda').innerHTML = q.length >= 2 ? '<li class="spin">جارٍ البحث في سجل هيئة الغذاء والدواء…</li>' : '';
+    $('resNone').style.display = (prods.length || RES.local.length) ? 'none' : '';
     sfdaSearchInto(q);
     $('results').style.display = '';
     bindTiles();
@@ -404,7 +434,8 @@ $('askSend').href = askUrl();
 $('askText').oninput = () => { $('askSend').href = askUrl(); };
 $('cartBtn2').onclick = openCart;
 $('cartClose').onclick = () => $('cartDlg').close();
-$('q').oninput = drawAll;
+let qT;
+$('q').oninput = () => { clearTimeout(qT); qT = setTimeout(drawAll, 300); };
 
 const DIR_CAP = 30;
 function drawDrugs(){
@@ -531,27 +562,21 @@ let sfdaSeq = 0;
 function sfdaSearchInto(q){
   const myQ = q; const seq = ++sfdaSeq;
   const L = sfdaLetter(q);
-  if (L === '#') { const el = document.querySelector('#resDrug .spin'); if (el) el.remove(); return; }
+  if (L === '#') { $('resSfda').innerHTML = ''; return; }
   sfdaIdx().then(idx => Promise.all([
     idx.t[L] ? sfdaFetch('t', L) : Promise.resolve([]),
     idx.s[L] ? sfdaFetch('s', L) : Promise.resolve([])
   ])).then(parts => {
     if (seq !== sfdaSeq || $('q').value.trim() !== myQ) return;
     const seen = new Set();
-    const items = parts.flat().filter(it => {
+    RES.sfda = parts.flat().filter(it => {
       const k = it[0] + '|' + it[2];
       if (seen.has(k)) return false; seen.add(k);
       const hay = (it[0] + ' ' + it[1]).toUpperCase();
       return myQ.toUpperCase().split(/\s+/).every(w => hay.includes(w));
-    }).slice(0, 120);
-    const spin = document.querySelector('#resDrug .spin'); if (spin) spin.remove();
-    if (items.length) {
-      $('resDrug').insertAdjacentHTML('beforeend', '<li class="ghead">سجل هيئة الغذاء والدواء — السعر المعروض هو السعر الرسمي للهيئة (مرجع، وليس سعر الصيدلية)</li>' + sfdaGroups(items));
-      $('resDrugH').style.display = '';
-      $('resNone').style.display = 'none';
-    } else if (!$('resDrug').children.length) {
-      $('resDrug').innerHTML = '<li class="spin">لا نتائج في سجل الهيئة لهذا البحث.</li>';
-    }
+    });
+    RES.sfdaShown = RES_PAGE;
+    renderSfda();
   });
 }
 // تصفح الدليل بالحروف (اسم تجاري)
