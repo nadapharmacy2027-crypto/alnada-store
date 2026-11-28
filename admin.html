@@ -168,6 +168,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
 
+<script src="aliases.js"></script>
 <script>
 const OWNER = 'nadapharmacy2027-crypto';
 const REPO = 'alnada-store';
@@ -299,13 +300,12 @@ function renderRows() {
   const cats = DATA.categories;
   $('nCat').innerHTML = cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
   $('pickSel').innerHTML = DATA.products.filter(p => p.src !== 'owner').map(p => `<option value="${p.id}">${esc(p.title)} — ${esc(p.price || '')}</option>`).join('');
-  const q = $('rowSearch').value.trim().toLowerCase();
+  const q = $('rowSearch').value.trim();
   const onlyOffers = $('offersOnly').checked;
-  const list = DATA.products.map((p, i) => ({ p, i })).filter(x => {
-    if (onlyOffers && !x.p.was) return false;
-    if (!q) return true;
-    return ((x.p.title || '') + ' ' + (x.p.detail || '')).toLowerCase().indexOf(q) >= 0;
-  });
+  // نفس محرك بحث المتجر (aliases.js): تطبيع عربي/إنجليزي ومرادفات وترتيب بالنقاط — ما يجده العميل تجده هنا بنفس الترتيب
+  const list = DATA.products.map((p, i) => ({ p, i, sc: q ? SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.detail]), q) : 1 }))
+    .filter(x => x.sc > 0 && (!onlyOffers || x.p.was))
+    .sort((a, b) => b.sc - a.sc);
   $('rowCount').textContent = (q || onlyOffers) ? `عرض ${list.length} من ${DATA.products.length} صنف` : '';
   $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
@@ -428,6 +428,7 @@ $('addBtn').onclick = () => {
   const title = $('nTitle').value.trim();
   const price = fmtNum($('nPrice').value);
   if (!title || price === null) { status('أدخل اسم الصنف وسعره على الأقل.', 'err'); return; }
+  if (DATA.products.some(x => (x.title || '').trim() === title)) { status(`يوجد صنف باسم «${title}» في القائمة بالفعل — ابحث عنه في الجدول وعدّله بدل التكرار.`, 'err'); return; }
   const id = 'p' + Date.now().toString(36);
   const p = {
     id, cat: $('nCat').value, title, src: 'owner',

@@ -235,7 +235,12 @@ const FULL_CAT = !DATA.settings || DATA.settings.fullCatalog !== false;
 // مفاتيح العرض من لوحة التحكم: showSeed يتحكم بمنتجات المتجر الأساسية، showStock يتحكم برصيد الصيدلية (أصناف المالك)
 const SHOW_SEED = !DATA.settings || DATA.settings.showSeed !== false;
 const SHOW_STOCK = !DATA.settings || DATA.settings.showStock !== false;
-const visProds = () => DATA.products.filter(p => (p.src === 'owner') ? SHOW_STOCK : SHOW_SEED);
+const visProds = () => {
+  // نسخة المالك من صنف أساسي تحل محله في العرض حتى لا يظهر مكررًا للعميل (مطابقة بالاسم)
+  const ownerTitles = new Set();
+  if (SHOW_STOCK) DATA.products.forEach(p => { if (p.src === 'owner') ownerTitles.add((p.title || '').trim()); });
+  return DATA.products.filter(p => p.src === 'owner' ? SHOW_STOCK : (SHOW_SEED && !ownerTitles.has((p.title || '').trim())));
+};
 if (!FULL_CAT) $('q').placeholder = 'ابحث في منتجات الصيدلية…';
 
 document.getElementById('rxBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد توصيل أدويتي بوصفة طبية. سأرفق صورة الوصفة في هذه المحادثة.');
