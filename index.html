@@ -224,6 +224,16 @@ const DRUG_LIST = (typeof DRUGS !== 'undefined' && DRUGS.length) ? DRUGS : (DATA
 const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
+// نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
+const STORE_VER = '2.9.1';
+function storeVerCheck() {
+  fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const m = t.match(/const STORE_VER = '([^']+)'/);
+    if (m && m[1] !== STORE_VER) location.replace('index.html?fresh=' + Date.now() + location.hash);
+  }).catch(() => {});
+}
+setTimeout(storeVerCheck, 30 * 1000);
+setInterval(storeVerCheck, 5 * 60 * 1000);
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('nada-cart') || '{}'); } catch(e) {}
 const save = () => { try { localStorage.setItem('nada-cart', JSON.stringify(cart)); } catch(e) {} };
