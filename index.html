@@ -136,6 +136,7 @@ body.more-open #moreDrawer { transform: translateX(0); }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--ink2); margin-top: 10px; }
 .input { font: inherit; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 8px; color: var(--ink); }
 .mini { font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--hair); background: var(--page); cursor: pointer; }
+#resProdH, #resDrugH, #resCosmH { display: none !important; }
 .drugs { list-style: none; margin: 12px 0 0; padding: 0; }
 .drug { flex-wrap: wrap; }
 .drug .cmain { flex: 1 1 150px; min-width: 0; }
@@ -144,7 +145,6 @@ body.more-open #moreDrawer { transform: translateX(0); }
 .drug .stepper { flex: none; }
 .cosm-item { display: flex; align-items: center; gap: 8px; }
 .cosm-item .cmain { flex: 1; min-width: 0; }
-.cosm-item .askwa { text-decoration: none; white-space: normal; text-align: center; max-width: 110px; }
 .cosm-item .btn-add { flex: none; width: auto; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
 .cosm-item .stepper { flex: none; }
 .drug { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
@@ -155,6 +155,13 @@ body.more-open #moreDrawer { transform: translateX(0); }
 #resCosm .more { text-align: center; padding: 10px; }
 .cosm-box { border: 1px solid var(--hair); border-radius: 12px; padding: 12px; margin-top: 8px; background: rgba(255,255,255,.82); }
 .cosm-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.cgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.ctile { border: 1px solid var(--hair); border-radius: 12px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; min-width: 0; }
+.ctile .tt { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.ctile .dt { font-size: 11px; color: var(--ink2); }
+.ctile .cact { margin-top: auto; width: 100%; padding-top: 4px; }
+.ctile .cact .btn-add { width: 100%; display: block; box-sizing: border-box; font-size: 12px; padding: 7px 6px; white-space: normal; text-decoration: none; text-align: center; }
+.ctile .cact .stepper { justify-content: center; }
 .cosm-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: #E7F1FB; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
 .letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
 .letters .chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
@@ -177,6 +184,8 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   </div>
 
   <div id="results" style="display:none">
+    <h2 id="resAllH">نتائج البحث</h2>
+    <p class="caption" id="resAllCap" style="margin:0 0 6px">الأسعار استرشادية، وأسعار الأدوية هي سعر هيئة الغذاء والدواء المرجعي. أدوية الوصفة والأصناف بلا سعر تُطلب عبر واتساب.</p>
     <h2 id="resProdH" style="display:none">نتائج المنتجات</h2>
     <div class="grid" id="resProd"></div>
     <h2 id="resDrugH" style="display:none">نتائج دليل الأدوية</h2>
@@ -289,7 +298,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.7.0';
+const STORE_VER = '3.8.1';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -471,14 +480,21 @@ function bindX(el){
 
 const RES_PAGE = 30;
 const RES = { local: [], localShown: RES_PAGE, sfda: [], sfdaShown: RES_PAGE, cosm: [], cosmShown: RES_PAGE };
+function prodRow(p){
+  const q = cart[p.id] || 0, k = 'p:' + p.id;
+  const act = !inStock(k) ? (STOCK[k] === undefined ? OOS : '')
+    : q === 0 ? `<button type="button" class="btn btn-add" data-add="${p.id}">أضف</button>`
+    : `<div class="stepper"><button type="button" class="step" data-inc="${p.id}">+</button><span class="qty">${q}</span><button type="button" class="step" data-dec="${p.id}">−</button></div>`;
+  return `<li class="drug"><div class="cmain"><div class="tt">${p.title}</div>${p.detail ? `<div class="dt">${p.detail}</div>` : ''}</div>${stkBadge(k)}<span class="price">${p.price || ''}</span>${p.was ? `<span class="was">${p.was}</span>` : ''}${act}</li>`;
+}
 function renderLocalDrugs(){
   const items = RES.local.slice(0, RES.localShown);
   const more = RES.local.length - items.length;
-  $('resDrug').innerHTML = drugGroups(items) +
+  $('resDrug').innerHTML = (RES.meds || []).map(prodRow).join('') + drugGroups(items) +
     (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="localMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>` : '');
   const b = $('localMore');
   if (b) b.onclick = () => { RES.localShown += RES_PAGE; renderLocalDrugs(); };
-  bindX($('resDrug'));
+  bindX($('resDrug')); if (typeof bindTiles === 'function') bindTiles();
 }
 function renderSfda(){
   if (!FULL_CAT) { $('resSfda').innerHTML = ''; return; }
@@ -491,12 +507,11 @@ function renderSfda(){
   const more = filtered.length - items.length;
   if (!items.length) {
     $('resSfda').innerHTML = RES.sfda.length
-      ? '<li class="spin">نتائج الهيئة المطابقة ظاهرة بالفعل مدمجة في البطاقات بالأعلى.</li>'
-      : '<li class="spin">لا نتائج في سجل الهيئة لهذا البحث.</li>';
+      ? ''
+      : '';
     return;
   }
   $('resSfda').innerHTML =
-    '<li class="ghead">سجل هيئة الغذاء والدواء — السعر المعروض هو السعر الرسمي للهيئة (مرجع، وليس سعر الصيدلية)</li>' +
     sfdaGroups(items) +
     (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="sfdaMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>`
               : (RES.sfdaTotal > RES.sfda.length ? `<li class="more"><span class="caption">يُعرض أول ${RES.sfda.length.toLocaleString('ar-SA')} من ${RES.sfdaTotal.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.</span></li>` : ''));
@@ -522,8 +537,10 @@ function drawAll(){
     SFDA_MATCH = [];
     RES.local = FULL_CAT ? scoreLocal(DRUG_LIST, q).filter(d => !CUR_PKEYS.some(k => SEARCHX.sameItem(k, SEARCHX.canonKey(d.title)))) : [];
     RES.localShown = RES_PAGE;
-    $('resProdH').style.display = prods.length ? '' : 'none';
-    $('resProd').innerHTML = prods.map(tile).join('');
+    RES.meds = prods.filter(p => p.cat === 'meds');
+    const tiles = prods.filter(p => p.cat !== 'meds');
+    $('resProdH').style.display = tiles.length ? '' : 'none';
+    $('resProd').innerHTML = tiles.map(tile).join('');
     $('resDrugH').style.display = (FULL_CAT && (RES.local.length || q.length >= 2)) ? '' : 'none';
     renderLocalDrugs();
     $('resSfda').innerHTML = (FULL_CAT && q.length >= 2) ? '<li class="spin">جارٍ البحث في سجلات هيئة الغذاء والدواء…</li>' : '';
@@ -775,13 +792,14 @@ function renderCosmRes(){
   const more = RES.cosm.length - items.length;
   $('resCosmH').style.display = items.length ? '' : 'none';
   if (!items.length) { $('resCosm').innerHTML = ''; return; }
-  $('resCosm').innerHTML = items.map(r => {
+  $('resCosm').innerHTML = '<div class="cgrid">' + items.map(r => {
     const dt = [r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ');
     const ck = 'c:' + r[0] + '|' + (r[2] || '');
     const cp = (DPO[ck] !== undefined && DPO[ck] !== '' && pval(String(DPO[ck])) !== null) ? Number(pval(String(DPO[ck]))).toFixed(2) + ' ر.س' : '';
     const act = (cp && STOCK[ck] !== undefined) ? (inStock(ck) ? stkBadge(ck) + xBtn(ck, r[0], dt, cp) : (stkBadge(ck) || OOS)) : askBtn(r[0], 'ask');
-    return `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${dt}</div></div>${act}</div>`;
-  }).join('')
+    const sub = [r[2], r[3]].filter(Boolean).join(' · ');
+    return `<div class="ctile"><span class="cosm-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM8 6h8l1 4v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9z"/><path d="M10 13h4"/></svg></span><div class="tt">${r[0]}</div>${sub ? `<div class="dt">${sub}</div>` : ''}<div class="cact">${act}</div></div>`;
+  }).join('') + '</div>'
     + (more > 0 ? `<div class="more"><button type="button" class="btn btn-add" id="cosmMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></div>`
                 : (RES.cosmTotal > RES.cosm.length ? `<div class="more"><span class="caption">يُعرض أول ${RES.cosm.length.toLocaleString('ar-SA')} من ${RES.cosmTotal.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.</span></div>` : ''));
   const b = $('cosmMore');
