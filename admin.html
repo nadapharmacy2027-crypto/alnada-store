@@ -190,16 +190,22 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <label class="field">السعر (ر.س)<input class="input" id="nPrice" dir="ltr" inputmode="decimal"></label>
         <label class="field">السعر قبل الخصم (اختياري)<input class="input" id="nWas" dir="ltr" inputmode="decimal"></label>
         <label class="field">القسم<select class="input" id="nCat"></select></label>
+        <label class="field">الباركود (اختياري)<input class="input" id="nBc" dir="ltr" inputmode="numeric"></label>
         <label class="field">صورة المنتج (اختياري)<input class="input" id="nImg" type="file" accept="image/*"></label>
         <input id="rowImg" type="file" accept="image/*" style="display:none">
       </div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="scanBtn" type="button">مسح باركود بالكاميرا</button>
+        <span class="note" id="scanMsg"></span>
+      </div>
+      <video id="scanVid" style="display:none;width:100%;max-width:360px;border-radius:10px;margin-top:6px" playsinline muted></video>
       <div style="margin-top:10px"><button class="btn btn-main" id="addBtn" type="button">أضف إلى القائمة</button></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">بعد الإضافة اضغط «حفظ ونشر» لتظهر للعملاء.</div>
       </div>
     </div>
 
     <div class="addbox">
-      <h2 style="margin-bottom:8px">تعديل جماعي وتصدير</h2>
+      <h2 style="margin-bottom:8px">تعديل جماعي وتقارير</h2>
       <div class="grid2">
         <label class="field">النطاق<select class="input" id="bCat"><option value="">كل الأقسام</option></select></label>
         <label class="field">نوع التعديل<select class="input" id="bMode">
@@ -213,7 +219,20 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn btn-main" id="bPrev" type="button">معاينة</button>
         <button class="btn btn-danger" id="bApply" type="button" style="display:none">تطبيق على الأصناف المعروضة</button>
-        <button class="btn" id="bCsv" type="button">تصدير CSV</button>
+        <button class="btn" id="bCsv" type="button">تصدير الكتالوج CSV</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="csvStock" type="button">تنزيل كشف المخزون</button>
+        <button class="btn" id="csvShort" type="button">تنزيل كشف النواقص</button>
+        <label style="font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center">حد النقص <input class="input qtyin" id="lowTh" dir="ltr" inputmode="numeric" value="3"></label>
+      </div>
+      <div style="font-size:12px;color:var(--ink2);margin-top:6px">كشف المخزون: الأصناف التي ضبطتها كمتوفر مع العدد وحالته. كشف النواقص: المتوفر بكمية ≤ حد النقص، وأصناف رصيدك غير المتوفرة حاليًا (عند تفعيل وضع المخزون). أما كشف الطلبات: الطلبات تصل على واتساب رقمك مباشرة ولا تُسجَّل داخل التطبيق حاليًا — اطلب من المساعد ملف الطلبات متى شئت، وستُسجَّل تلقائيًا داخل التطبيق عند ربط قاعدة بيانات (مرحلة لاحقة).</div>
+      <div style="margin-top:10px;border-top:1px solid var(--hair);padding-top:10px">
+        <label class="field">استيراد أصناف من ملف CSV (نفس تنسيق التصدير: الاسم، السعر، الوصف، القسم، قبل الخصم، باركود)
+          <input class="input" id="impFile" type="file" accept=".csv,text/csv">
+        </label>
+        <div id="impRes"></div>
+        <button class="btn btn-danger" id="impApply" type="button" style="display:none;margin-top:6px">تطبيق الاستيراد</button>
       </div>
       <div id="bRes" style="margin-top:8px"></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">المعاينة تعرض ما سيتغيّر قبل التطبيق. التعديل الجماعي يطال أصناف القائمة فقط (منتجاتك والأساسية)، ولا يمس أسعار سجل الهيئة الاسترشادية ولا أدوية الوصفة. يسري بعد «حفظ ونشر».</div>
@@ -443,7 +462,7 @@ $('pickAdd').onclick = () => {
   const src = DATA.products.find(p => p.id === $('pickSel').value);
   if (!src) { status('اختر صنفًا من القائمة أولًا.', 'err'); return; }
   if (DATA.products.some(p => p.src === 'owner' && p.title === src.title)) { status(`«${src.title}» موجود في رصيدك بالفعل — عدّله من الجدول.`, 'err'); return; }
-  const np = { id: 'p' + Date.now().toString(36), src: 'owner', cat: src.cat, title: src.title, detail: src.detail || '', price: src.price, was: '', photo: src.photo };
+  const np = { id: 'p' + Date.now().toString(36), src: 'owner', cat: src.cat, title: src.title, detail: src.detail || '', price: src.price, was: '', photo: src.photo, bc: src.bc || '' };
   DATA.products.push(np); audit('add', np.id, np.title, null, np.price); renderRows();
   status(`أُضيف «${src.title}» إلى رصيدك بسعره الحالي. عدّل ما تشاء من الجدول ثم اضغط «حفظ ونشر».`, 'ok');
 };
@@ -688,13 +707,149 @@ $('bApply').onclick = () => {
   renderRows();
   status('طُبِّق التعديل الجماعي وسُجِّل في آخر التغييرات. اضغط «حفظ ونشر».', 'ok');
 };
-$('bCsv').onclick = () => {
-  const rows = [['id', 'الاسم', 'الوصف', 'القسم', 'السعر', 'قبل الخصم', 'مخفي', 'المصدر']];
-  DATA.products.forEach(p => rows.push([p.id, p.title, p.detail || '', (DATA.categories.find(c => c.id === p.cat) || {}).label || p.cat, p.price || '', p.was || '', p.hide ? 'نعم' : '', p.src === 'owner' ? 'رصيدك' : 'أساسي']));
+function dlCsv(fname, rows) {
   const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'alnada-catalog.csv'; a.click(); URL.revokeObjectURL(a.href);
+  a.download = fname; a.click(); URL.revokeObjectURL(a.href);
+}
+$('bCsv').onclick = () => {
+  const rows = [['id', 'الاسم', 'الوصف', 'القسم', 'السعر', 'قبل الخصم', 'مخفي', 'المصدر', 'باركود']];
+  DATA.products.forEach(p => rows.push([p.id, p.title, p.detail || '', (DATA.categories.find(c => c.id === p.cat) || {}).label || p.cat, p.price || '', p.was || '', p.hide ? 'نعم' : '', p.src === 'owner' ? 'رصيدك' : 'أساسي', p.bc || '']));
+  dlCsv('alnada-catalog.csv', rows);
+};
+$('csvStock').onclick = () => {
+  const m = stockMap(), labels = DATA.settings.stockLabels || {};
+  const keys = Object.keys(m);
+  if (!keys.length) { status('لا مخزون مسجَّل بعد — اضبط الأصناف المتوفرة من قسم «المخزون والتوفر» أولًا.', 'err'); return; }
+  const th = fmtNum($('lowTh').value) || 3;
+  const rows = [['الصنف', 'العدد', 'الحالة']];
+  keys.forEach(k => rows.push([labels[k] || k.replace(/^[pxcl]:/, '').split('|')[0], (m[k] === '' || m[k] == null) ? 'بدون عدد محدد' : m[k], (m[k] !== '' && m[k] != null && +m[k] <= th) ? 'منخفض' : 'متوفر']));
+  dlCsv('alnada-stock.csv', rows);
+  status('نُزِّل كشف المخزون (' + keys.length + ' صنف).', 'ok');
+};
+$('csvShort').onclick = () => {
+  const m = stockMap(), labels = DATA.settings.stockLabels || {};
+  const th = fmtNum($('lowTh').value) || 3;
+  const rows = [['الصنف', 'السبب', 'الكمية الحالية']];
+  Object.keys(m).forEach(k => { if (m[k] !== '' && m[k] != null && +m[k] <= th) rows.push([labels[k] || k.replace(/^[pxcl]:/, '').split('|')[0], 'كمية منخفضة (≤ ' + th + ')', m[k]]); });
+  if (DATA.settings.stockMode) DATA.products.filter(p => p.src === 'owner' && !p.hide && m['p:' + p.id] === undefined).forEach(p => rows.push([p.title, 'غير متوفر حاليًا', '0']));
+  if (rows.length === 1) { status('لا نواقص حسب حد النقص الحالي (' + th + ').', 'ok'); return; }
+  dlCsv('alnada-shortages.csv', rows);
+  status('نُزِّل كشف النواقص (' + (rows.length - 1) + ' صنف).', 'ok');
+};
+
+// ===== استيراد CSV بمعاينة وتحقق =====
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', inQ = false;
+  text = String(text).replace(/^\ufeff/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false; } else cell += ch; }
+    else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row); row = [];
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+let impPlan = null;
+$('impFile').onchange = () => {
+  const f = $('impFile').files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => importPreview(String(rd.result || ''));
+  rd.readAsText(f, 'utf-8');
+};
+function importPreview(text) {
+  const rows = parseCsv(text);
+  impPlan = null; $('impApply').style.display = 'none';
+  if (rows.length < 2) { $('impRes').innerHTML = '<div class="dt">الملف فارغ أو غير مقروء — استخدم ملفًا بتنسيق التصدير نفسه.</div>'; return; }
+  const head = rows[0].map(h => h.trim());
+  const col = names => head.findIndex(h => names.indexOf(h) > -1);
+  const cTitle = col(['الاسم', 'name', 'title']), cPrice = col(['السعر', 'price']);
+  const cDetail = col(['الوصف', 'detail']), cCat = col(['القسم', 'category']);
+  const cWas = col(['قبل الخصم', 'was', 'old_price']), cBc = col(['باركود', 'barcode', 'bc']);
+  if (cTitle < 0 || cPrice < 0) { $('impRes').innerHTML = '<div class="dt">لم أجد عمودي «الاسم» و«السعر» في الملف.</div>'; return; }
+  const plan = [], errs = [];
+  rows.slice(1).forEach((r, ri) => {
+    const title = (r[cTitle] || '').trim();
+    const price = fmtNum(r[cPrice] || '');
+    if (!title) { errs.push('سطر ' + (ri + 2) + ': بلا اسم — سيُتجاهل'); return; }
+    if (price === null || price <= 0) { errs.push('سطر ' + (ri + 2) + ' («' + title + '»): سعر غير صالح — سيُتجاهل'); return; }
+    const catLbl = cCat >= 0 ? (r[cCat] || '').trim() : '';
+    const cat = (DATA.categories.find(c => c.label === catLbl) || {}).id || DATA.categories[0].id;
+    const was = cWas >= 0 ? fmtNum(r[cWas] || '') : null;
+    const ex = DATA.products.find(p => (p.title || '').trim() === title);
+    plan.push({ title, price, detail: cDetail >= 0 ? (r[cDetail] || '').trim() : '', cat, was: (was !== null && was > price) ? was : null, bc: cBc >= 0 ? (r[cBc] || '').trim() : '', ex });
+  });
+  if (!plan.length) { $('impRes').innerHTML = '<div class="dt">لا أسطر صالحة للاستيراد.</div>' + errs.map(e => '<div class="dt" style="color:var(--red)">' + esc(e) + '</div>').join(''); return; }
+  impPlan = plan;
+  const adds = plan.filter(x => !x.ex).length, upds = plan.filter(x => x.ex).length;
+  $('impRes').innerHTML = `<div class="dt" style="font-weight:600">جاهز للاستيراد: ${adds} إضافة جديدة، ${upds} تحديث سعر لصنف موجود (مطابقة بالاسم).</div>` +
+    plan.slice(0, 10).map(x => `<div class="bulkrow"><span style="flex:1">${esc(x.title)}</span><span dir="ltr">${x.ex ? esc(x.ex.price || '—') + ' ← ' : ''}${x.price.toFixed(2)} ر.س ${x.ex ? '(تحديث)' : '(جديد)'}</span></div>`).join('') +
+    (plan.length > 10 ? `<div class="dt">…و${plan.length - 10} سطر آخر.</div>` : '') +
+    errs.map(e => '<div class="dt" style="color:var(--red)">' + esc(e) + '</div>').join('');
+  $('impApply').style.display = '';
+}
+$('impApply').onclick = () => {
+  if (!impPlan || !impPlan.length) return;
+  if (!confirm(`استيراد ${impPlan.length} صنف؟ (يسري بعد الحفظ والنشر)`)) return;
+  const items = []; let adds = 0, upds = 0;
+  impPlan.forEach(x => {
+    if (x.ex) {
+      items.push({ id: x.ex.id, b: x.ex.price || '', a: priceStr(x.price) });
+      x.ex.price = priceStr(x.price);
+      if (x.was) x.ex.was = priceStr(x.was);
+      if (x.detail) x.ex.detail = x.detail;
+      if (x.bc) x.ex.bc = x.bc;
+      upds++;
+    } else {
+      DATA.products.push({ id: 'p' + Date.now().toString(36) + 'i' + adds, src: 'owner', cat: x.cat, title: x.title, detail: x.detail, price: priceStr(x.price), was: x.was ? priceStr(x.was) : '', bc: x.bc, photo: 'img/ph-generic.png' });
+      adds++;
+    }
+  });
+  audit('bulk', '', `استيراد CSV — ${adds} إضافة و${upds} تحديث`, null, null, { items, count: impPlan.length });
+  impPlan = null; $('impApply').style.display = 'none'; $('impRes').innerHTML = ''; $('impFile').value = '';
+  renderRows();
+  status(`تم الاستيراد: ${adds} إضافة و${upds} تحديث، وسُجِّل في آخر التغييرات. اضغط «حفظ ونشر».`, 'ok');
+};
+
+// ===== مسح الباركود بالكاميرا =====
+let scanStream = null, scanTimer = null;
+function stopScan() {
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  $('scanVid').style.display = 'none';
+}
+$('scanBtn').onclick = async () => {
+  if (scanStream) { stopScan(); $('scanMsg').textContent = ''; return; }
+  if (!('BarcodeDetector' in window)) { $('scanMsg').textContent = 'هذا المتصفح لا يدعم قراءة الباركود — أدخله يدويًا في خانة الباركود.'; return; }
+  try {
+    const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('scanVid'); v.srcObject = scanStream; v.style.display = ''; await v.play();
+    $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود… اضغط الزر مجددًا للإيقاف.';
+    scanTimer = setInterval(async () => {
+      try {
+        const codes = await det.detect(v);
+        if (codes && codes.length) {
+          const val = codes[0].rawValue;
+          stopScan();
+          $('nBc').value = val;
+          const ex = DATA.products.find(p => p.bc && p.bc === val);
+          if (ex) { $('rowSearch').value = ex.title; renderRows(); $('scanMsg').textContent = 'الباركود ' + val + ' مسجَّل على «' + ex.title + '» — ظهر في الجدول لتعديله.'; }
+          else { setMode(false); $('scanMsg').textContent = 'باركود جديد: ' + val + ' — أكمل بيانات الصنف وأضفه.'; }
+        }
+      } catch (e) {}
+    }, 700);
+  } catch (e) {
+    stopScan();
+    $('scanMsg').textContent = 'تعذّر فتح الكاميرا (تحقّق من إذن الكاميرا) — أدخل الباركود يدويًا.';
+  }
 };
 
 // تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
@@ -741,7 +896,8 @@ $('addBtn').onclick = () => {
     detail: $('nDetail').value.trim(),
     price: priceStr(price),
     was: (fmtNum($('nWas').value) !== null && fmtNum($('nWas').value) > price) ? priceStr(fmtNum($('nWas').value)) : '',
-    photo: 'img/ph-generic.png'
+    photo: 'img/ph-generic.png',
+    bc: $('nBc').value.trim()
   };
   const file = $('nImg').files[0];
   if (file) {
@@ -756,7 +912,7 @@ $('addBtn').onclick = () => {
     DATA.products.push(p); audit('add', p.id, title, null, p.price); renderRows();
     status('أُضيف «' + title + '» (بصورة الشعار مؤقتًا). اضغط «حفظ ونشر» ليظهر للعملاء.', 'ok');
   }
-  $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = '';
+  $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = ''; $('nBc').value = '';
 };
 
 $('publishBtn').onclick = async () => {
