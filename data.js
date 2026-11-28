@@ -15,6 +15,10 @@ const DATA = {
   {
    "id": "personal",
    "label": "العناية الشخصية"
+  },
+  {
+   "id": "slim",
+   "label": "رشاقتك"
   }
  ],
  "products": [
@@ -159,6 +163,46 @@ const DATA = {
    "was": "33.95 ر.س",
    "id": "p-sensodyne",
    "cat": "personal"
+  },
+  {
+   "cat": "slim",
+   "detail": "مكمل غذائي: إل-كارنيتين 500 مج لدعم حرق الدهون مع الرياضة",
+   "photo": "img/ph-generic.png",
+   "price": "85.00 ر.س",
+   "title": "إل-كارنيتين 500 مج 30 كبسولة",
+   "id": "sl-lcarn"
+  },
+  {
+   "cat": "slim",
+   "detail": "مكمل غذائي: مستخلص الشاي الأخضر لدعم الأيض",
+   "photo": "img/ph-generic.png",
+   "price": "46.50 ر.س",
+   "title": "شاي أخضر مركز 60 كبسولة",
+   "id": "sl-gtea"
+  },
+  {
+   "cat": "slim",
+   "detail": "ألياف السيليوم للشعور بالشبع ودعم الهضم",
+   "photo": "img/ph-generic.png",
+   "price": "39.75 ر.س",
+   "title": "ألياف سيليوم 100 كبسولة",
+   "id": "sl-psyllium"
+  },
+  {
+   "cat": "slim",
+   "detail": "مكمل غذائي: كروميوم بيكولينات لدعم التحكم بالشهية",
+   "photo": "img/ph-generic.png",
+   "price": "33.00 ر.س",
+   "title": "كروميوم 200 مكجم 90 قرص",
+   "id": "sl-chrom"
+  },
+  {
+   "cat": "slim",
+   "detail": "مشروب بروتين دايت بنكهة الفانيلا — وجبة بديلة خفيفة",
+   "photo": "img/ph-generic.png",
+   "price": "120.00 ر.س",
+   "title": "بروتين دايت شيك فانيلا 500 جم",
+   "id": "sl-shake"
   },
   {
    "detail": "حماية من الجراثيم بدون ماء",

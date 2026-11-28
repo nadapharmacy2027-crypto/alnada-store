@@ -21,7 +21,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); font-family: 'Tajawal', "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
 body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.jpg') center / cover no-repeat; opacity: .14; z-index: -1; pointer-events: none; }
-#splash { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashOut .3s ease 1.25s forwards; }
+#splash { position: fixed; inset: 0; background: #fff; z-index: 9999; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashOut .3s ease 1.25s forwards; }
 #splash .capsule { width: 34px; height: 84px; border-radius: 17px; background: linear-gradient(to bottom, var(--teal) 50%, #fff 50%); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 4px 14px rgba(37,31,33,.12); transform: rotate(-135deg) scale(.4); opacity: .0; animation: capIn .55s cubic-bezier(.2,.9,.3,1.2) .05s forwards, capOut .2s ease .62s forwards; }
 #splash img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--sand); opacity: 0; animation: logoIn .3s ease .72s forwards; }
 #splash .sname { font-size: 15px; font-weight: 600; color: var(--ink); opacity: 0; animation: logoIn .3s ease .85s forwards; }
@@ -29,7 +29,7 @@ body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.j
 @keyframes capOut { to { transform: rotate(0deg) scale(.85); opacity: 0; } }
 @keyframes logoIn { to { opacity: 1; } }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 48px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 20px 20px 130px; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
 .brand img { width: 132px; height: 132px; object-fit: cover; object-position: top; border-radius: 50%; background: var(--sand); }
 .tagline { color: var(--ink2); font-size: 14px; }
@@ -50,6 +50,15 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 .btn-order { width: 100%; background: var(--blue); border-color: var(--blue); color: #fff; padding: 13px; margin-top: 10px; border-radius: 10px; }
 .btn-rx { display: block; width: 100%; max-width: 420px; margin: 12px auto 0; background: var(--blue); border-color: var(--blue); color: #fff; padding: 13px; border-radius: 999px; font-size: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+#chips { position: sticky; top: 0; z-index: 500; background: rgba(255,255,255,.95); padding: 8px 0 6px; margin-top: 0; backdrop-filter: blur(6px); }
+#bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 9000; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.97); border-top: 1px solid var(--hair); box-shadow: 0 -2px 10px rgba(37,31,33,.08); }
+#bar .btn { flex: 1; padding: 12px 6px; font-size: 14px; white-space: nowrap; }
+.blogo, .slogo { position: relative; }
+.drop { position: absolute; background: #1C9D75; border-radius: 50% 50% 55% 55%; opacity: 0; animation: dropFall 1.7s ease-in infinite; }
+.blogo .drop { width: 11px; height: 15px; left: 52%; top: 19%; animation-name: dropFall; }
+.slogo .drop { width: 8px; height: 11px; left: 56.5%; top: 17%; animation-name: dropFallS; }
+@keyframes dropFall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 82% { transform: translateY(50px); opacity: 1; } 100% { transform: translateY(56px); opacity: 0; } }
+@keyframes dropFallS { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 82% { transform: translateY(36px); opacity: 1; } 100% { transform: translateY(42px); opacity: 0; } }
 .chip { font: inherit; padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--ink2); cursor: pointer; }
 .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
 h2 { font-size: 21px; margin: 26px 0 12px; }
@@ -97,10 +106,10 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="capsule"></div><img src="img/logo.jpg" alt=""><div class="sname">صيدلية الندى</div></div>
+<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg" alt=""><span class="drop"></span></div><div class="sname">صيدلية الندى</div></div>
 <div class="wrap">
   <div class="brand">
-    <img src="img/logo.jpg" alt="شعار صيدلية الندى">
+    <div class="blogo"><img src="img/logo.jpg" alt="شعار صيدلية الندى"><span class="drop"></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
   </div>
   <h1>صيدلية الندى</h1>
@@ -172,6 +181,19 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <footer>الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.</footer>
 </div>
 
+<div id="bar">
+  <button class="btn" id="barAsk" type="button">استشر الصيدلي</button>
+  <button class="btn" id="barCart" type="button">عرض السلة</button>
+  <button class="btn btn-cart" id="barOrder" type="button" disabled>إنهاء الطلب</button>
+</div>
+
+<dialog id="askDlg" aria-label="استشر الصيدلي">
+  <div class="dhead"><strong>استشر الصيدلي</strong><button class="mini" id="askClose" type="button">إغلاق</button></div>
+  <p class="caption">اكتب استشارتك وسيصلك رد الصيدلي على واتساب. لا تُحفظ الاستشارة داخل التطبيق.</p>
+  <textarea class="input" id="askText" rows="4" placeholder="مثال: ما الجرعة المناسبة لشراب الكحة لطفل عمره 6 سنوات؟" style="width:100%;resize:vertical"></textarea>
+  <a class="btn btn-order" id="askSend" target="_blank" rel="noreferrer">أرسل الاستشارة عبر واتساب</a>
+</dialog>
+
 <dialog id="cartDlg" aria-label="سلة التسوق">
   <div class="dhead"><strong>سلة التسوق</strong><button class="mini" id="cartClose" type="button">إغلاق</button></div>
   <div id="cartBody"></div>
@@ -204,8 +226,15 @@ $('strip').innerHTML = ['cetaphil-cleanser.jpg','lrp-sunscreen.jpg','jamieson-om
 
 // chips
 let activeCat = 'all';
+// روابط مباشرة: #cat=offers أو #cat=slim يفتح القسم، #ask يفتح استشارة الصيدلي
+{
+  const h = location.hash || '';
+  if (h.startsWith('#cat=')) activeCat = decodeURIComponent(h.slice(5));
+  if (h === '#ask') setTimeout(() => $('askDlg').showModal(), 400);
+}
 function drawChips(){
-  $('chips').innerHTML = `<button type="button" class="chip ${activeCat==='all'?'on':''}" data-c="all">الكل</button>` +
+  $('chips').innerHTML = `<button type="button" class="chip ${activeCat==='offers'?'on':''}" data-c="offers">العروض</button>` +
+    `<button type="button" class="chip ${activeCat==='all'?'on':''}" data-c="all">الكل</button>` +
     DATA.categories.map(c => `<button type="button" class="chip ${activeCat===c.id?'on':''}" data-c="${c.id}">${c.label}</button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { activeCat = b.dataset.c; drawAll(); });
 }
@@ -280,12 +309,18 @@ function drawAll(){
   const offers = vis.filter(p => p.was);
   $('offersH').style.display = (offers.length && activeCat === 'all') ? '' : 'none';
   $('offers').innerHTML = activeCat === 'all' ? offers.map(tile).join('') : '';
+  if (activeCat === 'offers') {
+    $('sections').innerHTML = `<h2>العروض</h2>${offers.length ? `<div class="grid">${offers.map(tile).join('')}</div>` : '<p class="caption">لا عروض حاليًا.</p>'}`;
+    $('nores').style.display = 'none';
+    bindTiles(); drawCartState();
+    return;
+  }
   let any = false;
   $('sections').innerHTML = DATA.categories.map(c => {
     const items = vis.filter(p => p.cat === c.id);
     if (!items.length || (activeCat !== 'all' && activeCat !== c.id)) return '';
     any = true;
-    return `<h2>${c.label}</h2><div class="grid">${items.map(tile).join('')}</div>`;
+    return `<h2>${c.label}</h2>${c.id === 'slim' ? '<p class="caption">مكملات غذائية ومنتجات عناية بالوزن فقط — لا تُعرض هنا أدوية التخسيس الموصوفة، وأسعارها استرشادية.</p>' : ''}<div class="grid">${items.map(tile).join('')}</div>`;
   }).join('');
   if (activeCat !== 'all') { const items = vis.filter(p => p.cat === activeCat); any = items.length > 0; }
   $('nores').style.display = 'none';
@@ -312,6 +347,7 @@ function drawCartState(){
   const total = L.reduce((n,l) => n + (pval(l.p.price)||0) * l.qty, 0);
   const unpriced = L.some(l => pval(l.p.price) === null);
   $('cartBtn').textContent = 'السلة' + (count ? ` (${count})` : '');
+  if ($('barCart')) { $('barCart').textContent = 'عرض السلة' + (count ? ` (${count})` : ''); $('barOrder').disabled = count === 0; }
   $('cartSummary').textContent = `السلة: ${count} منتج`;
   $('cartTotal').textContent = unpriced ? 'بعض المنتجات بلا سعر، يُؤكد الإجمالي على واتساب.' : `الإجمالي التقريبي: ${money(total)}`;
   $('cartBtn2').disabled = count === 0;
@@ -360,6 +396,13 @@ function openCart(){
 }
 
 $('cartBtn').onclick = openCart;
+$('barCart').onclick = openCart;
+$('barOrder').onclick = () => { window.open(orderUrl(), '_blank'); };
+$('barAsk').onclick = () => $('askDlg').showModal();
+$('askClose').onclick = () => $('askDlg').close();
+const askUrl = () => 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استشارة للصيدلي:\n' + ($('askText').value.trim() || '…'));
+$('askSend').href = askUrl();
+$('askText').oninput = () => { $('askSend').href = askUrl(); };
 $('cartBtn2').onclick = openCart;
 $('cartClose').onclick = () => $('cartDlg').close();
 $('q').oninput = drawAll;

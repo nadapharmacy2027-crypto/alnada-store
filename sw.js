@@ -1,4 +1,4 @@
-const CACHE = 'nada-store-v8';
+const CACHE = 'nada-store-v9';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
