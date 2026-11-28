@@ -87,6 +87,12 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .otc { font-size: 12px; font-weight: 600; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
 .ghead { list-style: none; padding: 12px 0 2px; font-size: 13px; font-weight: 700; color: var(--blue2); }
 .ghead em { font-style: normal; font-weight: 600; color: var(--ink2); font-size: 12px; }
+.cosm-box { border: 1px solid var(--hair); border-radius: 12px; padding: 12px; margin-top: 8px; background: rgba(255,255,255,.82); }
+.cosm-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.cosm-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: #E7F1FB; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
+.letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.letters .chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.spin { padding: 14px; text-align: center; color: var(--ink2); font-size: 14px; }
 footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px solid var(--hair); padding-top: 14px; }
 </style>
 </head>
@@ -101,6 +107,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <p class="sub">تسوّق واطلب عبر واتساب</p>
   <p class="intro">متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل بأسعار الصيدلية. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.</p>
   <p class="caption">أسعار استرشادية تُحدَّث من إدارة الصيدلية. صور المنتجات: المواقع الرسمية للعلامات التجارية.</p>
+  <p style="margin:12px 0 0"><a class="btn btn-order" style="max-width:420px;margin:0 auto;display:block" href="https://github.com/nadapharmacy2027-crypto/alnada-store/releases/download/v1.6/alnada-pharmacy.apk">حمّل تطبيق الأندرويد (APK)</a></p>
   <div class="strip" id="strip"></div>
 
   <div class="toolbar">
@@ -148,6 +155,19 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <ul class="drugs" id="drugs"></ul>
   <p class="caption" id="drugsMore" style="display:none">يظهر هنا جزء من الدليل. ابحث بالاسم في الأعلى للوصول لأي دواء.</p>
 
+  <h2>سجل مستحضرات التجميل — هيئة الغذاء والدواء</h2>
+  <div class="callout">
+    <b>سجل استرشادي (2022–2023)</b>
+    أكثر من 329 ألف مستحضر تجميل مسجّل لدى الهيئة، للاستعلام فقط — لا تُباع عبر التطبيق ولا تتضمن أسعارًا. اختر التصنيف ثم تصفّح بالحرف أو ابحث بالاسم.
+  </div>
+  <div class="cosm-box">
+    <input class="search" id="cq" type="search" placeholder="ابحث في سجل التجميل… (حرفان أو أكثر)" aria-label="بحث في سجل التجميل">
+    <div class="chips" id="cchips" style="margin-top:8px"></div>
+    <div class="letters" id="cletters"></div>
+    <div id="clist"></div>
+    <p class="caption" id="cnote" style="display:none"></p>
+  </div>
+
   <footer>الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.</footer>
 </div>
 
@@ -166,6 +186,7 @@ setTimeout(() => { const s = document.getElementById('splash'); if (s) s.remove(
 const WA = (DATA.settings && DATA.settings.wa) || '966593864479';
 // دليل الأدوية: drugs.js الحالي، ويُستبدل لاحقاً ببيانات SFDA الكاملة (تُحمَّل عند أول بحث) دون تغيير هذا الكود
 const DRUG_LIST = (typeof DRUGS !== 'undefined' && DRUGS.length) ? DRUGS : (DATA.drugs || []);
+
 const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
@@ -352,6 +373,90 @@ drawAll();
 drawDrugs();
 // دعم رابط بحث مباشر #q=كلمة
 if (location.hash.indexOf('#q=') === 0) { try { $('q').value = decodeURIComponent(location.hash.slice(3)); drawAll(); } catch(e) {} }
+
+// سجل المستحضرات العشبية والصحية (SFDA 2023): يُدمج مع دليل الأدوية بعد التحميل، معلومات فقط
+fetch('data/guide-health.json').then(r => r.ok ? r.json() : []).then(rows => {
+  rows.forEach(r => DRUG_LIST.push({ id: 'h-' + r[0], title: r[0], sci: r[1], sciAr: '', detail: (r[2] ? r[2] + ' · ' : '') + r[3] }));
+  if ($('q').value.trim()) drawAll();
+}).catch(() => {});
+
+// سجل مستحضرات التجميل: تحميل كسول حسب التصنيف والحرف
+const COSM = { idx: null, cat: null, letter: null, cache: {}, q: '' };
+const AR_DIAC = /[\u064B-\u0652\u0670]/g;
+function normFirst(t){
+  t = (t || '').replace(AR_DIAC, '').trim();
+  if (!t) return '#';
+  let c = t[0];
+  c = ({'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ة':'ه','ى':'ي'})[c] || c;
+  c = c.toLowerCase();
+  return c;
+}
+function cosmFetch(cat, L){
+  const key = cat.k + '/' + L;
+  if (COSM.cache[key]) return Promise.resolve(COSM.cache[key]);
+  return fetch('data/cosm/' + cat.k + '-' + encodeURIComponent(L) + '.json')
+    .then(r => r.ok ? r.json() : []).then(rows => { COSM.cache[key] = rows; return rows; }).catch(() => []);
+}
+function cosmRender(rows, note){
+  const CAP = 60;
+  const items = COSM.q ? rows.filter(r => (r[0] + ' ' + (r[1]||'') + ' ' + (r[2]||'')).includes(COSM.q)) : rows;
+  $('clist').innerHTML = items.slice(0, CAP).map(r =>
+    `<div class="cosm-item"><div class="cosm-ico">${(r[0]||'؟')[0]}</div><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${[r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ')}</div></div></div>`).join('')
+    || '<div class="spin">لا نتائج مطابقة.</div>';
+  $('cnote').style.display = '';
+  $('cnote').textContent = (note ? note + ' ' : '') + (items.length > CAP ? `يُعرض ${CAP} من ${items.length.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.` : `${items.length.toLocaleString('ar-SA')} نتيجة.`);
+}
+function cosmLetters(){
+  const cat = COSM.idx.find(c => c.k === COSM.cat);
+  if (!cat) { $('cletters').innerHTML = ''; return; }
+  $('cletters').innerHTML = Object.keys(cat.shards).sort().map(L =>
+    `<button type="button" class="chip ${COSM.letter===L?'on':''}" data-L="${L}">${L} (${cat.shards[L].toLocaleString('ar-SA')})</button>`).join('');
+  $('cletters').querySelectorAll('button').forEach(b => b.onclick = () => {
+    COSM.letter = b.dataset.L; cosmLetters();
+    $('clist').innerHTML = '<div class="spin">جارٍ التحميل…</div>';
+    cosmFetch(cat, COSM.letter).then(rows => cosmRender(rows, `تصنيف «${cat.ar}» — حرف «${COSM.letter}».`));
+  });
+}
+function cosmSearch(){
+  const q = COSM.q;
+  if (q.length < 2) return;
+  const L = normFirst(q);
+  const cats = COSM.cat ? COSM.idx.filter(c => c.k === COSM.cat) : COSM.idx;
+  $('clist').innerHTML = '<div class="spin">جارٍ البحث في السجل…</div>';
+  Promise.all(cats.map(c => c.shards[L] ? cosmFetch(c, L) : Promise.resolve([]))).then(parts => {
+    cosmRender(parts.flat(), COSM.cat ? '' : 'بحث في كل التصنيفات.');
+  });
+}
+fetch('data/cosm-index.json').then(r => r.ok ? r.json() : []).then(idx => {
+  COSM.idx = idx;
+  $('cchips').innerHTML = idx.map(c => `<button type="button" class="chip" data-k="${c.k}">${c.ar} (${c.n.toLocaleString('ar-SA')})</button>`).join('');
+  $('cchips').querySelectorAll('button').forEach(b => b.onclick = () => {
+    COSM.cat = (COSM.cat === b.dataset.k) ? null : b.dataset.k; COSM.letter = null;
+    $('cchips').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === COSM.cat));
+    cosmLetters(); $('clist').innerHTML = '';
+    $('cnote').style.display = ''; $('cnote').textContent = COSM.cat ? 'اختر حرفًا للتصفح أو اكتب في البحث.' : 'اختر التصنيف ثم تصفّح بالحرف أو ابحث.';
+    if (COSM.q.length >= 2) cosmSearch();
+  });
+  // رابط مباشر: #cq=كلمة يبحث في سجل التجميل
+  const h = location.hash || '';
+  if (h.startsWith('#cq=')) {
+    const v = decodeURIComponent(h.slice(4));
+    $('cq').value = v; COSM.q = v;
+    if (v.trim().length >= 2) { COSM.q = v.trim(); cosmSearch(); }
+  }
+}).catch(() => {});
+let cqT;
+$('cq').addEventListener('input', () => {
+  clearTimeout(cqT);
+  cqT = setTimeout(() => {
+    COSM.q = $('cq').value.trim();
+    if (!COSM.idx) return;
+    if (COSM.q.length >= 2) cosmSearch();
+    else if (COSM.letter && COSM.cat) { const c = COSM.idx.find(x => x.k === COSM.cat); cosmFetch(c, COSM.letter).then(r => cosmRender(r)); }
+    else { $('clist').innerHTML = ''; $('cnote').style.display = 'none'; }
+  }, 450);
+});
+
 </script>
 </body>
 </html>
