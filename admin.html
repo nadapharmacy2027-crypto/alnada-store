@@ -160,7 +160,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.8.0</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.8.2</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -323,23 +323,10 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
 
     <section class="tabsec" id="sec-rep">
     <div class="rowhead"><h2>التقارير</h2></div>
-    <div class="addbox">
+    <div class="addbox" id="ordRep">
       <h2 style="margin-bottom:8px">تقارير الطلبات</h2>
-      <div class="dt" style="margin-bottom:10px">طلبات العملاء تخرج من التطبيق كرسائل واتساب إلى رقمك مباشرة ولا تُسجَّل داخل التطبيق حاليًا. هذه التقارير جاهزة وتنتظر تفعيل تسجيل الطلبات (قاعدة بيانات، مرحلة لاحقة بموافقتك)، وستُملأ تلقائيًا حينها دون أي عمل إضافي.</div>
-      <div class="pcards" style="margin-top:0">
-        <div class="pcard">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>تقرير الطلبات</b><span class="badge-wait">يتطلب تسجيل الطلبات</span></div>
-          <div class="dt">كل الطلبات الواردة من التطبيق بالوقت والأصناف والإجمالي.</div>
-        </div>
-        <div class="pcard">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>الأصناف الأكثر طلبًا</b><span class="badge-wait">يتطلب تسجيل الطلبات</span></div>
-          <div class="dt">ترتيب الأصناف بعدد مرات طلبها لمعرفة ما يجب توفيره باستمرار.</div>
-        </div>
-        <div class="pcard">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>أصناف طُلبت ولم تكن متوفرة</b><span class="badge-wait">يتطلب تسجيل الطلبات</span></div>
-          <div class="dt">طلبات لم تكتمل لأن الصنف كان غير متوفر — قائمة نواقص جاهزة للشراء.</div>
-        </div>
-      </div>
+      <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
+      <div id="ordRepOut"><div class="dt">اضغط «عرض التقرير» في الأسفل لعرض تقرير الطلبات والمبيعات للفترة المختارة.</div></div>
     </div>
     <div class="addbox" id="salesRep">
       <h2 style="margin-bottom:8px">تقارير المبيعات والأرباح</h2>
@@ -394,7 +381,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     </section>
     <section class="tabsec" id="sec-orders">
     <div class="rowhead"><h2>الطلبات</h2><button class="btn" id="ordRefresh" type="button">تحديث</button></div>
-    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد. افتح «الرئيسية» ثم «ربط قاعدة البيانات».</div>
+    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد. افتح «المزيد» ثم «ربط قاعدة البيانات».</div>
     <div class="dashchips" id="ordFilter"></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="ordNotif" type="button">تفعيل إشعارات الجهاز</button><span class="note" id="ordNote" style="font-size:12px;color:var(--ink2)"></span></div>
     <div id="ordList"></div>
@@ -501,7 +488,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <span class="ditem-t"><b style="color:var(--red)">تسجيل الخروج</b><i>من هذا الجهاز</i></span>
       </button>
     </div>
-    <div class="dfoot">الإصدار 2.8.0</div>
+    <div class="dfoot">الإصدار 2.8.2</div>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -514,7 +501,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.8.1';
+const APP_VER = '2.8.2';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -978,7 +965,7 @@ $('tab-more').onclick = () => moreOpen(true);
 $('moreOverlay').onclick = () => moreOpen(false);
 $('moreClose').onclick = () => moreOpen(false);
 $('d-offers').onclick = () => { moreOpen(false); showTab('offers'); };
-$('d-rep').onclick = () => { moreOpen(false); showTab('rep'); };
+$('d-rep').onclick = () => { moreOpen(false); showTab('rep'); if (typeof sbOn === 'function' && sbOn()) srRun(); };
 let rowSearchT = null;
 function onSearchInput() { renderRows(); clearTimeout(rowSearchT); rowSearchT = setTimeout(dbSearch, 350); }
 $('rowSearch').oninput = onSearchInput;
@@ -1965,12 +1952,13 @@ async function srRun() {
     const slow = (DATA.products || []).filter(p => INV[prodKey(p)] > 0 && !sold.has(p.id)).slice(0, 15);
     const ob = {}; O.forEach(o => (o.items || []).forEach(i => { ob[i.t] = (ob[i.t] || 0) + i.q; }));
     const ordTop = Object.entries(ob).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const stc = { new: 0, preparing: 0, delivered: 0 }, kc = { cart: 0, photo: 0, monthly: 0 }; O.forEach(o => { stc[o.status] = (stc[o.status] || 0) + 1; kc[o.kind] = (kc[o.kind] || 0) + 1; });
+    $('ordRepOut').innerHTML = `<div class="dashchips"><span class="chip">كل الطلبات <b>${O.length}</b></span><span class="chip">جديد <b>${stc.new || 0}</b></span><span class="chip">قيد التجهيز <b>${stc.preparing || 0}</b></span><span class="chip">تم التسليم <b>${stc.delivered || 0}</b></span></div><div class="dashchips"><span class="chip">طلب سلة <b>${kc.cart || 0}</b></span><span class="chip">بالصورة <b>${kc.photo || 0}</b></span><span class="chip">أدويتي الشهرية <b>${kc.monthly || 0}</b></span></div><h3 style="font-size:14px;margin:10px 0 4px">الأصناف الأكثر طلباً</h3>` + (ordTop.map(b => `<div class="ordrow"><span style="flex:1">${esc(b[0])}</span><b>${b[1]}</b></div>`).join('') || '<div class="dt">لا أصناف في طلبات السلة بعد (طلبات الصورة والأدوية الشهرية بلا أصناف).</div>');
     $('srOut').innerHTML = `<div class="dashchips"><span class="chip">المبيعات <b>${tot.toFixed(2)}</b></span><span class="chip">الفواتير <b>${S.length}</b></span><span class="chip">التكلفة <b>${cost.toFixed(2)}</b></span><span class="chip">الربح <b>${(tot - cost).toFixed(2)}</b></span></div>` +
       (cost === 0 && tot > 0 ? '<div class="dt">الربح يحسب فقط للأصناف المسجل لها «سعر الشراء».</div>' : '') +
       '<h3 style="font-size:14px;margin:10px 0 4px">الأكثر مبيعاً</h3>' + (best.map(b => `<div class="ordrow"><span style="flex:1">${esc(b.t)}</span><b>${b.q}</b></div>`).join('') || '<div class="dt">لا مبيعات في الفترة.</div>') +
       '<h3 style="font-size:14px;margin:10px 0 4px">راكد (له رصيد ولم يُبع آخر 30 يوم)</h3>' + (slow.map(p => `<div class="ordrow"><span style="flex:1">${esc(p.title)}</span><b>${INV[prodKey(p)]}</b></div>`).join('') || '<div class="dt">لا أصناف راكدة.</div>') +
-      '<h3 style="font-size:14px;margin:10px 0 4px">الأكثر طلباً من التطبيق</h3>' + (ordTop.map(b => `<div class="ordrow"><span style="flex:1">${esc(b[0])}</span><b>${b[1]}</b></div>`).join('') || '<div class="dt">لا طلبات.</div>') +
-      '<div class="dt" style="margin-top:8px">النواقص وقرب الانتهاء: في لوحة المعلومات وكشف النواقص أعلاه.</div>';
+            '<div class="dt" style="margin-top:8px">النواقص وقرب الانتهاء: في لوحة المعلومات وكشف النواقص أعلاه.</div>';
   } catch (e) { status('تعذر التقرير: ' + e.message, 'err'); }
 }
 function srCsv() {
