@@ -301,7 +301,8 @@ function renderSfda(){
   $('resSfda').innerHTML =
     '<li class="ghead">سجل هيئة الغذاء والدواء — السعر المعروض هو السعر الرسمي للهيئة (مرجع، وليس سعر الصيدلية)</li>' +
     sfdaGroups(items) +
-    (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="sfdaMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>` : '');
+    (more > 0 ? `<li class="more"><button type="button" class="btn btn-add" id="sfdaMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></li>`
+              : (RES.sfdaTotal > RES.sfda.length ? `<li class="more"><span class="caption">يُعرض أول ${RES.sfda.length.toLocaleString('ar-SA')} من ${RES.sfdaTotal.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.</span></li>` : ''));
   $('resDrugH').style.display = '';
   $('resNone').style.display = 'none';
   const b = $('sfdaMore');
@@ -454,7 +455,7 @@ fetch('data/guide-health.json').then(r => r.ok ? r.json() : []).then(rows => {
 }).catch(() => {});
 
 // سجل مستحضرات التجميل: تحميل كسول حسب التصنيف والحرف
-const COSM = { idx: null, cat: null, letter: null, cache: {}, q: '' };
+const COSM = { idx: null, cat: null, letter: null, q: '', seq: 0 };
 const AR_DIAC = /[\u064B-\u0652\u0670]/g;
 function normFirst(t){
   t = (t || '').replace(AR_DIAC, '').trim();
@@ -465,19 +466,17 @@ function normFirst(t){
   return c;
 }
 function cosmFetch(cat, L){
-  const key = cat.k + '/' + L;
-  if (COSM.cache[key]) return Promise.resolve(COSM.cache[key]);
   return fetch('data/cosm/' + cat.k + '-' + encodeURIComponent(L) + '.json')
-    .then(r => r.ok ? r.json() : []).then(rows => { COSM.cache[key] = rows; return rows; }).catch(() => []);
+    .then(r => r.ok ? r.json() : []).catch(() => []);
 }
-function cosmRender(rows, note){
+function cosmRender(rows, total, note){
   const CAP = 60;
-  const items = COSM.q ? rows.filter(r => (r[0] + ' ' + (r[1]||'') + ' ' + (r[2]||'')).includes(COSM.q)) : rows;
+  const items = rows;
   $('clist').innerHTML = items.slice(0, CAP).map(r =>
-    `<div class="cosm-item"><div class="cosm-ico">${(r[0]||'؟')[0]}</div><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${[r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ')}</div></div></div>`).join('')
+    `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${[r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ')}</div></div></div>`).join('')
     || '<div class="spin">لا نتائج مطابقة.</div>';
   $('cnote').style.display = '';
-  $('cnote').textContent = (note ? note + ' ' : '') + (items.length > CAP ? `يُعرض ${CAP} من ${items.length.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.` : `${items.length.toLocaleString('ar-SA')} نتيجة.`);
+  $('cnote').textContent = (note ? note + ' ' : '') + (total > CAP ? `يُعرض ${Math.min(CAP, items.length).toLocaleString('ar-SA')} من ${total.toLocaleString('ar-SA')} نتيجة — حدّد بحثك أكثر.` : `${total.toLocaleString('ar-SA')} نتيجة.`);
 }
 function cosmLetters(){
   const cat = COSM.idx.find(c => c.k === COSM.cat);
@@ -487,7 +486,11 @@ function cosmLetters(){
   $('cletters').querySelectorAll('button').forEach(b => b.onclick = () => {
     COSM.letter = b.dataset.L; cosmLetters();
     $('clist').innerHTML = '<div class="spin">جارٍ التحميل…</div>';
-    cosmFetch(cat, COSM.letter).then(rows => cosmRender(rows, `تصنيف «${cat.ar}» — حرف «${COSM.letter}».`));
+    const note = `تصنيف «${cat.ar}» — حرف «${COSM.letter}».`;
+    wkRun('cosm', ['data/cosm/' + cat.k + '-' + encodeURIComponent(COSM.letter) + '.json'], '').then(r => {
+      if (r) cosmRender(r.rows, r.total, note);
+      else cosmFetch(cat, COSM.letter).then(rows => cosmRender(rows, rows.length, note));
+    });
   });
 }
 function cosmSearch(){
@@ -495,9 +498,18 @@ function cosmSearch(){
   if (q.length < 2) return;
   const L = normFirst(q);
   const cats = COSM.cat ? COSM.idx.filter(c => c.k === COSM.cat) : COSM.idx;
+  const urls = cats.filter(c => c.shards[L]).map(c => 'data/cosm/' + c.k + '-' + encodeURIComponent(L) + '.json');
+  const seq = ++COSM.seq;
+  const note = COSM.cat ? '' : 'بحث في كل التصنيفات.';
   $('clist').innerHTML = '<div class="spin">جارٍ البحث في السجل…</div>';
-  Promise.all(cats.map(c => c.shards[L] ? cosmFetch(c, L) : Promise.resolve([]))).then(parts => {
-    cosmRender(parts.flat(), COSM.cat ? '' : 'بحث في كل التصنيفات.');
+  wkRun('cosm', urls, q).then(r => {
+    if (seq !== COSM.seq) return;
+    if (r) { cosmRender(r.rows, r.total, note); return; }
+    Promise.all(urls.map(u => fetch(u).then(x => x.ok ? x.json() : []).catch(() => []))).then(parts => {
+      if (seq !== COSM.seq) return;
+      const items = parts.flat().filter(r2 => (r2[0] + ' ' + (r2[1]||'') + ' ' + (r2[2]||'')).includes(q));
+      cosmRender(items.slice(0, 300), items.length, note);
+    });
   });
 }
 fetch('data/cosm-index.json').then(r => r.ok ? r.json() : []).then(idx => {
@@ -525,19 +537,30 @@ $('cq').addEventListener('input', () => {
     COSM.q = $('cq').value.trim();
     if (!COSM.idx) return;
     if (COSM.q.length >= 2) cosmSearch();
-    else if (COSM.letter && COSM.cat) { const c = COSM.idx.find(x => x.k === COSM.cat); cosmFetch(c, COSM.letter).then(r => cosmRender(r)); }
+    else if (COSM.letter && COSM.cat) { const c = COSM.idx.find(x => x.k === COSM.cat); wkRun('cosm', ['data/cosm/' + c.k + '-' + encodeURIComponent(COSM.letter) + '.json'], '').then(r => { if (r) cosmRender(r.rows, r.total); else cosmFetch(c, COSM.letter).then(rows => cosmRender(rows, rows.length)); }); }
     else { $('clist').innerHTML = ''; $('cnote').style.display = 'none'; }
   }, 450);
 });
 
 
 // دليل أدوية SFDA الكامل: 9,216 مستحضرًا بشرائح كسولة حسب الحرف (اسم تجاري t- ومادة فعالة s-)
-const SFDA = { idx: null, cache: {}, lastQ: '' };
+const SFDA = { idx: null, lastQ: '' };
+// عامل بحث خارج الخيط الرئيسي: الجلب والتحليل والترشيح يتم فيه حتى لا تتجمد الواجهة
+const WK = (typeof Worker !== 'undefined') ? new Worker('search-worker.js') : null;
+let wkSeq = 0;
+const wkPending = new Map();
+if (WK) WK.onmessage = e => { const p = wkPending.get(e.data.id); if (p) { wkPending.delete(e.data.id); p(e.data); } };
+function wkRun(kind, urls, q){
+  return new Promise(res => {
+    if (!WK) { res(null); return; }
+    const id = ++wkSeq;
+    wkPending.set(id, res);
+    WK.postMessage({ id, kind, jobs: urls, q });
+  });
+}
 function sfdaFetch(kind, L){
-  const key = kind + L;
-  if (SFDA.cache[key]) return Promise.resolve(SFDA.cache[key]);
   return fetch('data/drugs/' + kind + '-' + encodeURIComponent(L) + '.json')
-    .then(r => r.ok ? r.json() : []).then(rows => { SFDA.cache[key] = rows; return rows; }).catch(() => []);
+    .then(r => r.ok ? r.json() : []).catch(() => []);
 }
 function sfdaIdx(){ return SFDA.idx ? Promise.resolve(SFDA.idx) : fetch('data/drugs-index.json').then(r => r.ok ? r.json() : {t:{},s:{}}).then(i => { SFDA.idx = i; return i; }).catch(() => ({t:{},s:{}})); }
 function sfdaLetter(q){ const c = (q || '').trim()[0]; return c ? (c.toUpperCase().match(/[A-Z]/) ? c.toUpperCase() : '#') : '#'; }
@@ -563,20 +586,29 @@ function sfdaSearchInto(q){
   const myQ = q; const seq = ++sfdaSeq;
   const L = sfdaLetter(q);
   if (L === '#') { $('resSfda').innerHTML = ''; return; }
-  sfdaIdx().then(idx => Promise.all([
-    idx.t[L] ? sfdaFetch('t', L) : Promise.resolve([]),
-    idx.s[L] ? sfdaFetch('s', L) : Promise.resolve([])
-  ])).then(parts => {
-    if (seq !== sfdaSeq || $('q').value.trim() !== myQ) return;
-    const seen = new Set();
-    RES.sfda = parts.flat().filter(it => {
-      const k = it[0] + '|' + it[2];
-      if (seen.has(k)) return false; seen.add(k);
-      const hay = (it[0] + ' ' + it[1]).toUpperCase();
-      return myQ.toUpperCase().split(/\s+/).every(w => hay.includes(w));
+  sfdaIdx().then(idx => {
+    const urls = [];
+    if (idx.t[L]) urls.push('data/drugs/t-' + encodeURIComponent(L) + '.json');
+    if (idx.s[L]) urls.push('data/drugs/s-' + encodeURIComponent(L) + '.json');
+    const apply = (rows, total) => {
+      if (seq !== sfdaSeq || $('q').value.trim() !== myQ) return;
+      RES.sfda = rows; RES.sfdaTotal = total; RES.sfdaShown = RES_PAGE;
+      renderSfda();
+    };
+    wkRun('sfda', urls, myQ).then(r => {
+      if (r) { apply(r.rows, r.total); return; }
+      // احتياط عند غياب Worker: نفس العمل على الخيط الرئيسي (أجهزة قديمة جدا)
+      Promise.all(urls.map(u => fetch(u).then(x => x.ok ? x.json() : []).catch(() => []))).then(parts => {
+        const seen = new Set();
+        const rows = parts.flat().filter(it => {
+          const k = it[0] + '|' + it[2];
+          if (seen.has(k)) return false; seen.add(k);
+          const hay = (it[0] + ' ' + it[1]).toUpperCase();
+          return myQ.toUpperCase().split(/\s+/).every(w => hay.includes(w));
+        });
+        apply(rows.slice(0, 300), rows.length);
+      });
     });
-    RES.sfdaShown = RES_PAGE;
-    renderSfda();
   });
 }
 // تصفح الدليل بالحروف (اسم تجاري)
@@ -587,10 +619,14 @@ sfdaIdx().then(idx => {
     box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && !x.classList.contains('on')));
     if (!b.classList.contains('on')) { $('drugs').innerHTML = ''; return; }
     $('drugs').innerHTML = '<li class="spin">جارٍ التحميل…</li>';
-    sfdaFetch('t', b.dataset.L).then(rows => {
-      const CAP = 80;
-      $('drugs').innerHTML = rows.slice(0, CAP).map(sfdaRow).join('');
-      $('drugsMore').style.display = '';
+    wkRun('sfda', ['data/drugs/t-' + encodeURIComponent(b.dataset.L) + '.json'], '').then(r => {
+      const paint = rows => {
+        const CAP = 80;
+        $('drugs').innerHTML = rows.slice(0, CAP).map(sfdaRow).join('');
+        $('drugsMore').style.display = '';
+      };
+      if (r) paint(r.rows);
+      else sfdaFetch('t', b.dataset.L).then(paint);
     });
   });
 });

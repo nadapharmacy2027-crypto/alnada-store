@@ -1,7 +1,8 @@
-const CACHE = 'nada-store-v10';
+const CACHE = 'nada-store-v11';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
+  './search-worker.js',
   './img/logo.jpg',
   './img/icon-192.png',
   './img/icon-512.png',
