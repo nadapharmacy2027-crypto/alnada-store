@@ -126,6 +126,8 @@ dialog::backdrop { background: rgba(37,31,33,.4); }
 .letters .chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
 .drugs .more { list-style: none; text-align: center; padding: 10px 0; border: 0; }
 .spin { padding: 14px; text-align: center; color: var(--ink2); font-size: 14px; }
+.oos { display: inline-block; color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tile .oos { margin-top: 4px; }
 footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px solid var(--hair); padding-top: 14px; }
 </style>
 </head>
@@ -241,6 +243,11 @@ const visProds = () => {
   if (SHOW_STOCK) DATA.products.forEach(p => { if (p.src === 'owner') ownerTitles.add((p.title || '').trim()); });
   return DATA.products.filter(p => p.src === 'owner' ? SHOW_STOCK : (SHOW_SEED && !ownerTitles.has((p.title || '').trim())));
 };
+// وضع المخزون: عند تفعيله من لوحة التحكم يظهر كل شيء «غير متوفر» ولا يُضاف للسلة إلا ما ضبطه المالك كمتوفر
+const STOCK_MODE = !!(DATA.settings && DATA.settings.stockMode);
+const STOCK = (DATA.settings && DATA.settings.stock) || {};
+const inStock = k => !STOCK_MODE || STOCK[k] !== undefined;
+const OOS = '<span class="oos">غير متوفر</span>';
 if (!FULL_CAT) $('q').placeholder = 'ابحث في منتجات الصيدلية…';
 
 document.getElementById('rxBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أريد توصيل أدويتي بوصفة طبية. سأرفق صورة الوصفة في هذه المحادثة.');
@@ -285,9 +292,11 @@ function tile(p){
       <div class="tt">${p.title}</div>
       ${p.detail ? `<div class="dt">${p.detail}</div>` : ''}
       <div class="prow"><span class="price">${p.price||''}</span>${p.was ? `<span class="was">${p.was}</span>` : ''}</div>
-      ${q === 0
-        ? `<button type="button" class="btn btn-add" data-add="${p.id}">أضف إلى السلة</button>`
-        : `<div class="stepper"><button type="button" class="step" data-inc="${p.id}">+</button><span class="qty">${q}</span><button type="button" class="step" data-dec="${p.id}">−</button></div>`}
+      ${!inStock('p:' + p.id)
+        ? OOS
+        : q === 0
+          ? `<button type="button" class="btn btn-add" data-add="${p.id}">أضف إلى السلة</button>`
+          : `<div class="stepper"><button type="button" class="step" data-inc="${p.id}">+</button><span class="qty">${q}</span><button type="button" class="step" data-dec="${p.id}">−</button></div>`}
     </div>
   </div>`;
 }
@@ -297,7 +306,9 @@ function drugRow(d){
   const badge = d.rx === true ? '<span class="rx">يُصرف بوصفة</span>'
               : d.rx === false ? '<span class="otc">بدون وصفة</span>'
               : (d.badge ? `<span class="rx">${d.badge}</span>` : '');
-  const act = d.rx === false ? xBtn('l:' + (d.id || d.title), d.title, [sf, d.detail].filter(Boolean).join(' · '), d.price || '') : '';
+  const act = d.rx === false
+    ? (inStock('l:' + (d.id || d.title)) ? xBtn('l:' + (d.id || d.title), d.title, [sf, d.detail].filter(Boolean).join(' · '), d.price || '') : OOS)
+    : '';
   return `<li class="drug">
     <div class="cmain"><div class="tt">${d.title}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${d.detail ? `<div class="dt">${d.detail}</div>` : ''}</div>
     ${badge}
@@ -534,7 +545,7 @@ function sfdaRow(it){
   let act = '';
   // زر السلة للأدوية المصنفة بدون وصفة (O) حصرًا وبسعر معروف؛ الموصوفة وغير المعروفة لا زر لها أبدًا
   if (it[4] === 'O' && pval(String(priceRaw || '')) !== null) {
-    act = xBtn(key, it[0], sf, Number(pval(String(priceRaw))).toFixed(2) + ' ر.س');
+    act = inStock(key) ? xBtn(key, it[0], sf, Number(pval(String(priceRaw))).toFixed(2) + ' ر.س') : OOS;
   }
   return `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${sf ? `<div class="dt">${sf}</div>` : ''}${meta ? `<div class="dt">${meta}</div>` : ''}</div>${badge}<span class="price" title="السعر المرجعي لهيئة الغذاء والدواء">${priceRaw ? String(priceRaw).replace(/ ?ر\.س$/, '') + ' ر.س' : ''}</span>${act}</li>`;
 }
@@ -608,7 +619,8 @@ function renderCosmRes(){
   if (!items.length) { $('resCosm').innerHTML = ''; return; }
   $('resCosm').innerHTML = items.map(r => {
     const dt = [r[1], r[2] ? 'العلامة: ' + r[2] : '', r[3], r[4], r[5]].filter(Boolean).join(' · ');
-    const act = xBtn('c:' + r[0] + '|' + (r[2] || ''), r[0], dt, '');
+    const ck = 'c:' + r[0] + '|' + (r[2] || '');
+    const act = inStock(ck) ? xBtn(ck, r[0], dt, '') : OOS;
     return `<div class="cosm-item"><div class="cmain"><div class="tt">${r[0]}</div><div class="dt">${dt}</div></div>${act}</div>`;
   }).join('')
     + (more > 0 ? `<div class="more"><button type="button" class="btn btn-add" id="cosmMore">عرض المزيد (${more.toLocaleString('ar-SA')} نتيجة)</button></div>`

@@ -382,6 +382,9 @@ const DATA = {
   "wa": "966593864479",
   "fullCatalog": true,
   "showSeed": true,
-  "showStock": true
+  "showStock": true,
+  "stockMode": false,
+  "stock": {},
+  "stockLabels": {}
  }
 };

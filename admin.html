@@ -42,6 +42,12 @@ tr.offrow td { background: #fdf3f4; }
 .srctag { font-size: 11px; color: var(--teal); margin-top: 3px; }
 .srctag.seed { color: var(--ink4); }
 .modebtn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.stkrow { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hair); font-size: 13px; }
+.stkrow .cmain { flex: 1; min-width: 0; }
+.stkrow .tt { font-weight: 600; }
+.stkrow .dt { color: var(--ink2); font-size: 12px; }
+.qtyin { width: 70px; flex: none; }
+.oos2 { color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: none; }
 .pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
 .rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
 h2 { font-size: 18px; margin: 0; }
@@ -134,6 +140,21 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">يصل تغيير الرقم لكل العملاء بعد «حفظ ونشر»، لكل أزرار واتساب في المتجر.</div>
     </div>
 
+    <div class="rowhead"><h2>المخزون والتوفر</h2></div>
+    <div class="addbox">
+      <div class="sqrow" style="margin-top:0">
+        <input type="checkbox" class="sq" id="sStockMode">
+        <span>وضع «كل شيء غير متوفر حتى أضيفه»<br>
+          <span class="note">عند تفعيله يرى العملاء كل القاعدة (منتجاتك وأدوية الهيئة والتجميل والأعشاب) لكن بشارة «غير متوفر» وبلا زر إضافة للسلة، إلا الأصناف التي تضبطها كمتوفر من البحث بالأسفل. أدوية الوصفة لا تتأثر (لا تُضاف للسلة أصلًا وتُطلب عبر واتساب). يسري بعد «حفظ ونشر».</span>
+        </span>
+      </div>
+      <label class="field" style="margin-top:10px">ابحث في القاعدة كلها (منتجاتك + دليل الأدوية + سجل الهيئة + التجميل) واضبط المتوفر
+        <input class="input" id="stkQ" placeholder="مثال: panadol أو سيتافيل أو فيتامين…">
+      </label>
+      <div id="stkRes"></div>
+      <div id="stkMine" style="margin-top:10px"></div>
+    </div>
+
     <div class="addbox">
       <h2 style="margin-bottom:8px">إضافة صنف</h2>
       <div class="field">طريقة الإضافة
@@ -169,6 +190,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
 
 <script src="aliases.js"></script>
+<script src="drugs.js"></script>
 <script>
 const OWNER = 'nadapharmacy2027-crypto';
 const REPO = 'alnada-store';
@@ -286,6 +308,10 @@ async function loadData() {
   $('sFullCat').checked = DATA.settings.fullCatalog !== false;
   $('sShowSeed').checked = DATA.settings.showSeed !== false;
   $('sShowStock').checked = DATA.settings.showStock !== false;
+  $('sStockMode').checked = !!DATA.settings.stockMode;
+  DATA.settings.stock = DATA.settings.stock || {};
+  DATA.settings.stockLabels = DATA.settings.stockLabels || {};
+  renderStkMine();
   renderDP();
   renderRows();
   status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
@@ -391,6 +417,128 @@ $('sShowStock').onchange = () => {
 };
 $('sWa').oninput = markDirty;
 
+// ===== مدير المخزون: بحث في القاعدة كلها وضبط التوفر لكل صنف =====
+function stockMap() { DATA.settings = DATA.settings || {}; DATA.settings.stock = DATA.settings.stock || {}; DATA.settings.stockLabels = DATA.settings.stockLabels || {}; return DATA.settings.stock; }
+function scoreLocalAdmin(items, q) {
+  return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.sci, p.sciAr, p.detail]), q) }))
+    .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.p);
+}
+const STK = { didx: null, cidx: null, shards: {}, health: null, seq: 0 };
+let stkT = null, stkLast = { q: '', rows: [] };
+async function stkDidx() { if (STK.didx) return STK.didx; try { STK.didx = await fetch('data/drugs-index.json').then(r => r.ok ? r.json() : { t: {}, s: {} }); } catch (e) { STK.didx = { t: {}, s: {} }; } return STK.didx; }
+async function stkCidx() { if (STK.cidx) return STK.cidx; try { STK.cidx = await fetch('data/cosm-index.json').then(r => r.ok ? r.json() : []); } catch (e) { STK.cidx = []; } return STK.cidx; }
+async function stkShard(u) { if (STK.shards[u]) return STK.shards[u]; try { const a = await fetch(u).then(r => r.ok ? r.json() : []); STK.shards[u] = a; return a; } catch (e) { return []; } }
+async function ensureHealth() { if (STK.health) return; try { STK.health = await fetch('data/guide-health.json').then(r => r.ok ? r.json() : []); } catch (e) { STK.health = []; } }
+
+function stkRow(key, title, meta, mode) {
+  // mode: 'ctl' = زر توفر + عدد | 'rx' = بوصفة بلا ضبط | 'none' = بلا ضبط
+  const m = stockMap();
+  const on = m[key] !== undefined;
+  const qty = on ? String(m[key] === '' || m[key] == null ? '' : m[key]) : '';
+  const ek = encodeURIComponent(key), et = encodeURIComponent(title);
+  return `<div class="stkrow">
+    <div class="cmain"><div class="tt">${esc(title)}</div>${meta ? `<div class="dt">${esc(meta)}</div>` : ''}</div>
+    ${mode === 'ctl'
+      ? `<input class="input qtyin" dir="ltr" inputmode="decimal" placeholder="العدد" title="اختياري: الكمية المتوفرة" data-qty="${ek}" value="${esc(qty)}"><button class="btn ${on ? 'btn-danger' : 'btn-main'}" data-stk="${ek}" data-title="${et}" type="button">${on ? 'إيقاف التوفر' : 'متوفر'}</button>`
+      : mode === 'rx' ? '<span class="oos2">يُصرف بوصفة</span>' : ''}
+  </div>`;
+}
+function bindStk(el) {
+  el.querySelectorAll('[data-stk]').forEach(b => b.onclick = () => {
+    const key = decodeURIComponent(b.dataset.stk);
+    const m = stockMap();
+    if (m[key] !== undefined) { delete m[key]; delete DATA.settings.stockLabels[key]; }
+    else {
+      const qin = el.querySelector('[data-qty="' + b.dataset.stk + '"]');
+      const qv = qin ? fmtNum(qin.value) : null;
+      m[key] = qv !== null ? qv : '';
+      DATA.settings.stockLabels[key] = decodeURIComponent(b.dataset.title);
+    }
+    markDirty(); renderStkMine(); stkRenderLast();
+    status(m[key] !== undefined ? 'أُضيف للمتوفر. اضغط «حفظ ونشر».' : 'أُزيل من المتوفر. اضغط «حفظ ونشر».', 'ok');
+  });
+  el.querySelectorAll('[data-qty]').forEach(inp => inp.onchange = () => {
+    const key = decodeURIComponent(inp.dataset.qty);
+    const m = stockMap();
+    if (m[key] !== undefined) { const qv = fmtNum(inp.value); m[key] = qv !== null ? qv : ''; markDirty(); }
+  });
+}
+function stkRenderLast() {
+  $('stkRes').innerHTML = stkLast.rows.length ? stkLast.rows.join('') : (stkLast.q ? '<div class="dt" style="padding:8px 0">لا نتائج مطابقة.</div>' : '');
+  bindStk($('stkRes'));
+}
+function renderStkMine() {
+  const m = stockMap(); const labels = DATA.settings.stockLabels || {};
+  const keys = Object.keys(m);
+  $('stkMine').innerHTML = '<div class="dt" style="font-weight:600;margin-bottom:2px">الأصناف المتوفرة حاليًا (' + keys.length + ')</div>' +
+    (keys.length
+      ? '<div style="max-height:230px;overflow:auto;border:1px solid var(--hair);border-radius:10px;padding:0 10px">' + keys.map(k => {
+          const lab = labels[k] || k.replace(/^[pxcl]:/, '').split('|')[0];
+          const qty = (m[k] === '' || m[k] == null) ? 'بدون عدد محدد' : 'العدد: ' + m[k];
+          return `<div class="stkrow"><div class="cmain"><div class="tt">${esc(lab)}</div><div class="dt">${qty}</div></div><button class="btn btn-danger" data-unstk="${encodeURIComponent(k)}" type="button">إيقاف</button></div>`;
+        }).join('') + '</div>'
+      : '<div class="dt">لا شيء بعد — ابحث بالأعلى واضغط «متوفر» على ما لديك في الصيدلية.</div>');
+  $('stkMine').querySelectorAll('[data-unstk]').forEach(b => b.onclick = () => {
+    const k = decodeURIComponent(b.dataset.unstk);
+    delete stockMap()[k]; delete DATA.settings.stockLabels[k];
+    markDirty(); renderStkMine(); stkRenderLast();
+  });
+}
+$('sStockMode').onchange = () => {
+  DATA.settings = DATA.settings || {};
+  DATA.settings.stockMode = $('sStockMode').checked;
+  markDirty();
+  status($('sStockMode').checked
+    ? 'فُعِّل وضع «كل شيء غير متوفر»: سيظهر كل شيء بشارة «غير متوفر» إلا ما تضيفه بالأسفل. اضغط «حفظ ونشر».'
+    : 'أُلغي الوضع: يعود العرض والإضافة للسلة كما كان. اضغط «حفظ ونشر».', 'ok');
+};
+$('stkQ').oninput = () => { clearTimeout(stkT); stkT = setTimeout(stkSearch, 350); };
+async function stkSearch() {
+  const q = $('stkQ').value.trim();
+  const seq = ++STK.seq;
+  if (q.length < 2) { stkLast = { q: '', rows: [] }; stkRenderLast(); return; }
+  $('stkRes').innerHTML = '<div class="dt" style="padding:8px 0">جارٍ البحث في القاعدة…</div>';
+  const rows = [];
+  scoreLocalAdmin(DATA.products, q).slice(0, 5).forEach(p => rows.push(stkRow('p:' + p.id, p.title, 'من منتجاتك' + (p.price ? ' · ' + p.price : ''), 'ctl')));
+  await ensureHealth(); if (seq !== STK.seq) return;
+  const localDrugs = (typeof DRUGS !== 'undefined' ? DRUGS : []).concat((STK.health || []).map(r => ({ id: 'h-' + r[0], title: r[0], sci: r[1], sciAr: '', detail: (r[2] ? r[2] + ' · ' : '') + r[3] })));
+  scoreLocalAdmin(localDrugs, q).slice(0, 5).forEach(d => rows.push(stkRow('l:' + (d.id || d.title), d.title, ['دليل الأدوية', d.sci, d.detail].filter(Boolean).join(' · '), d.rx === false ? 'ctl' : 'rx')));
+  const didx = await stkDidx(); if (seq !== STK.seq) return;
+  const seen = new Set(); const srows = [];
+  const jobs = [];
+  SEARCHX.firstLetters(q).forEach(L => {
+    if (didx.t[L]) jobs.push('data/drugs/t-' + encodeURIComponent(L) + '.json');
+    if (didx.s[L]) jobs.push('data/drugs/s-' + encodeURIComponent(L) + '.json');
+  });
+  for (const u of jobs) {
+    const arr = await stkShard(u); if (seq !== STK.seq) return;
+    arr.forEach(it => {
+      const k = it[0] + '|' + it[2]; if (seen.has(k)) return;
+      const sc = SEARCHX.scoreRecord(SEARCHX.prepFields([it[0], it[1]]), q);
+      if (sc > 0) { seen.add(k); srows.push({ it, sc }); }
+    });
+  }
+  srows.sort((a, b) => b.sc - a.sc).slice(0, 15).forEach(({ it }) =>
+    rows.push(stkRow('x:' + it[0] + '|' + (it[2] || ''), it[0], ['سجل الهيئة', it[2], it[3], it[5] ? 'سعر الهيئة: ' + it[5] : ''].filter(Boolean).join(' · '), it[4] === 'O' ? 'ctl' : (it[4] === 'P' ? 'rx' : 'none'))));
+  let L0 = (SEARCHX.norm(q) || '')[0] || '';
+  if (L0 && L0 !== '#') {
+    L0 = L0.toLowerCase();
+    const cidx = await stkCidx(); if (seq !== STK.seq) return;
+    const cjobs = [];
+    cidx.forEach(c => { if (c.shards[L0]) cjobs.push('data/cosm/' + c.k + '-' + encodeURIComponent(L0) + '.json'); });
+    const crows = [];
+    for (const u of cjobs.slice(0, 6)) {
+      const arr = await stkShard(u); if (seq !== STK.seq) return;
+      arr.forEach(r => { const sc = SEARCHX.scoreRecord(SEARCHX.prepFields([r[0], r[1], r[2]]), q); if (sc > 0) crows.push({ r, sc }); });
+    }
+    crows.sort((a, b) => b.sc - a.sc).slice(0, 10).forEach(({ r }) =>
+      rows.push(stkRow('c:' + r[0] + '|' + (r[2] || ''), r[0], ['تجميل', r[2] ? 'العلامة: ' + r[2] : ''].filter(Boolean).join(' · '), 'ctl')));
+  }
+  if (seq !== STK.seq) return;
+  stkLast = { q, rows };
+  stkRenderLast();
+}
+
 // تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
 let rowImgTarget = null;
 $('rowImg').onchange = async () => {
@@ -469,6 +617,7 @@ $('publishBtn').onclick = async () => {
     DATA.settings.fullCatalog = $('sFullCat').checked;
     DATA.settings.showSeed = $('sShowSeed').checked;
     DATA.settings.showStock = $('sShowStock').checked;
+    DATA.settings.stockMode = $('sStockMode').checked;
     const wa = $('sWa').value.replace(/[^0-9]/g, '');
     if (wa) DATA.settings.wa = wa;
     const body = 'const DATA = ' + JSON.stringify(DATA, null, 1) + ';\n';
