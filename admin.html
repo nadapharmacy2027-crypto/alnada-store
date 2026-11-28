@@ -160,12 +160,25 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.7.2</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.8.0</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
       أي تعديل تضغط بعده «حفظ ونشر» يصل كل العملاء. الأسعار بالريال السعودي. حقل «السعر قبل الخصم» اختياري: إن وضعت سعراً أعلى من السعر الحالي يظهر المنتج كعرض مع السعر القديم مشطوباً. دليل الأدوية (أدوية الوصفة) لا يُعدَّل من هنا ولا يُضاف للسلة أبداً — لتعديله راسل المساعد.
     </div>
+    <div class="rowhead"><h2>ملخص اليوم</h2></div>
+    <div class="addbox">
+      <div class="dashchips" id="homeChips"></div>
+      <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">أحدث الطلبات الجديدة</h2><button class="btn" id="homeOrdAll" type="button">كل الطلبات</button></div>
+      <div id="homeOrders"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-main" id="homeGoPos" type="button">بيع بالباركود</button>
+        <button class="btn" id="homeGoInv" type="button">الجرد</button>
+        <button class="btn" id="homeGoDash" type="button">لوحة المعلومات والتنبيهات</button>
+      </div>
+    </div>
+    </section>
+    <section class="tabsec" id="sec-dash">
     <div class="rowhead"><h2>لوحة المعلومات</h2></div>
     <div class="addbox">
       <div class="dashchips" id="dashChips"></div>
@@ -173,6 +186,8 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">آخر التغييرات</h2><button class="btn btn-danger" id="undoBtn" type="button" style="display:none">تراجع عن آخر تغيير</button></div>
       <div id="auditList"></div>
     </div>
+    </section>
+    <section class="tabsec" id="sec-link">
     <div class="rowhead"><h2>ربط قاعدة البيانات</h2></div>
     <div class="addbox">
       <div id="sbConn"></div>
@@ -181,6 +196,8 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <label class="field">كلمة سر Supabase<input class="input" id="sbPass" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label>
       <div style="margin-top:8px"><button class="btn btn-main" id="sbSave" type="button">ربط</button> <span class="note" id="sbConnMsg" style="font-size:12px"></span></div>
     </div>
+    </section>
+    <section class="tabsec" id="sec-view">
     <div class="rowhead"><h2>عرض تطبيق العميل</h2></div>
     <div class="addbox">
       <div class="sqrow"><input type="checkbox" class="sq" id="sShowPlan"><span>زر «أدويتي الشهرية»<br><span class="note">إظهار أو إخفاء الزر في الصفحة الرئيسية للعميل.</span></span></div>
@@ -189,6 +206,8 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div id="catOrder"></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:8px">يسري بعد «حفظ ونشر». الأصناف المميزة تُحدَّد من خيار «تفاصيل إضافية» داخل كارت كل صنف.</div>
     </div>
+    </section>
+    <section class="tabsec" id="sec-sset">
     <div class="rowhead"><h2>إعدادات المتجر</h2></div>
     <div class="addbox">
       <div class="sqrow">
@@ -220,7 +239,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       </div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">يصل تغيير الرقم لكل العملاء بعد «حفظ ونشر»، لكل أزرار واتساب في المتجر.</div>
     </div>
-    </section>
+        </section>
 
     <section class="tabsec" id="sec-prods">
     <div class="rowhead"><h2>المنتجات</h2></div>
@@ -457,12 +476,32 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <span class="ditem-t"><b>التقارير</b><i>تقارير الطلبات والكشوف</i></span>
         <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
+      <button class="ditem" id="d-dash" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="ditem-t"><b>لوحة المعلومات</b><i>العدادات والتنبيهات وآخر التغييرات</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="ditem" id="d-view" type="button">
+        <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>
+        <span class="ditem-t"><b>عرض تطبيق العميل</b><i>الأزرار وترتيب الأقسام</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="ditem" id="d-sset" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="ditem-t"><b>إعدادات المتجر</b><i>واتساب والعرض ودليل الأدوية</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="ditem" id="d-link" type="button">
+        <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+        <span class="ditem-t"><b>ربط قاعدة البيانات</b><i>الطلبات والجرد والبيع</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
       <button class="ditem" id="logoutBtn" type="button" style="margin-top:8px;border-top:1px solid var(--hair)">
         <svg viewBox="0 0 24 24" style="stroke:var(--red)"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg>
         <span class="ditem-t"><b style="color:var(--red)">تسجيل الخروج</b><i>من هذا الجهاز</i></span>
       </button>
     </div>
-    <div class="dfoot">الإصدار 2.7.2</div>
+    <div class="dfoot">الإصدار 2.8.0</div>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -475,7 +514,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.7.2';
+const APP_VER = '2.8.0';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -906,6 +945,10 @@ const TABS = [
   ['stock', 'وضع «كل شيء غير متوفر» وضبط الأصناف المتوفرة وأعدادها.'],
   ['offers', 'الأصناف المخفَّضة حاليًا وإنهاء العروض. الإضافة من تبويب المنتجات.'],
   ['rep', 'تعديل جماعي، تنزيل كشوف المخزون والنواقص والكتالوج، واستيراد CSV.'],
+  ['dash', 'لوحة المعلومات والتنبيهات وآخر التغييرات.'],
+  ['link', 'ربط قاعدة البيانات.'],
+  ['view', 'عرض تطبيق العميل وترتيب الأقسام.'],
+  ['sset', 'إعدادات المتجر.'],
   ['orders', 'طلبات العملاء وحالاتها.'],
   ['pos', 'بيع بالباركود وفاتورة.'],
   ['inv', 'جرد الكميات بالباركود.'],
@@ -917,7 +960,7 @@ function showTab(id) {
     const s = $('sec-' + t[0]); if (s) s.classList.toggle('on', t[0] === id);
     const b = $('tab-' + t[0]); if (b) b.classList.toggle('on', t[0] === id);
   });
-  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', ['offers','rep','orders','pos','inv','staff'].indexOf(id) > -1);
+  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', ['offers','rep','orders','pos','inv','staff','dash','link','view','sset'].indexOf(id) > -1);
   window.scrollTo(0, 0);
 }
 TABS.forEach(t => {
@@ -1223,7 +1266,7 @@ function renderDash() {
     `<span class="chip">مخفية <b>${hid}</b></span>` +
     `<span class="chip">مخزون منخفض <b>${low}</b></span>` +
     (typeof sbOn === 'function' && sbOn() ? `<span class="chip">طلبات جديدة <b>${window.__ordNew || 0}</b></span>` + (window.__salesToday ? `<span class="chip">مبيعات اليوم <b>${window.__salesToday.tot.toFixed(2)}</b></span><span class="chip">فواتير اليوم <b>${window.__salesToday.n}</b></span><span class="chip">ربح اليوم <b>${window.__salesToday.pr.toFixed(2)}</b></span>` : '') : '');
-  renderAlerts();
+  renderAlerts(); renderHome();
   const L = auditLog();
   const rowHtml = e => `<div class="audrow"><span class="at">${new Date(e.at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(audDesc(e))}</span></div>`;
   $('auditList').innerHTML = L.length
@@ -1875,7 +1918,7 @@ async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new Text
 async function loadStaff() { STAFF = await sb('/staff?select=*&order=created_at.asc'); renderStaff(); actList(); }
 async function actList() { try { const r = await sb('/activity_log?select=*&order=created_at.desc&limit=60'); $('actList').innerHTML = r.map(a => `<div class="audrow"><span class="at">${esc(new Date(a.created_at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span><span>${esc(a.who || '')}: ${esc(a.action)} ${esc(a.detail ? JSON.stringify(a.detail) : '')}</span></div>`).join('') || '<div class="dt">لا نشاط بعد.</div>'; } catch (e) {} }
 function applyPerms() {
-  const map = { 'd-orders': 'orders', 'd-pos': 'pos', 'd-inv': 'inv', 'd-staff': 'staff', 'd-rep': 'rep', 'd-offers': 'settings' };
+  const map = { 'd-orders': 'orders', 'd-pos': 'pos', 'd-inv': 'inv', 'd-staff': 'staff', 'd-rep': 'rep', 'd-offers': 'settings', 'd-dash': 'rep', 'd-view': 'settings', 'd-sset': 'settings', 'd-link': 'settings' };
   Object.keys(map).forEach(id => { const e = $(id); if (e) e.style.display = can(map[id]) ? '' : 'none'; });
   ['prods', 'stock'].forEach(t => { const e = $('tab-' + t); if (e) e.style.display = can('settings') ? '' : 'none'; });
   $('publishBtn').style.display = can('settings') ? '' : 'none';
@@ -1958,6 +2001,19 @@ function srCsv() {
   $('stAdd').onclick = staffAdd; $('srRun').onclick = srRun; $('srCsv').onclick = srCsv;
   renderPos(); sbUi();
 })();
+
+// ===== الصفحة الرئيسية المختصرة وقائمة المزيد =====
+[['dash','dash'],['view','view'],['sset','sset'],['link','link']].forEach(x => { $('d-' + x[0]).onclick = () => { moreOpen(false); showTab(x[1]); }; });
+function renderHome() {
+  if (!$('homeChips')) return;
+  const sh = shortageList().length, ex = expiryList().length, st = window.__salesToday;
+  $('homeChips').innerHTML = (sbOn() ? `<span class="chip">طلبات جديدة <b>${window.__ordNew || 0}</b></span>` + (st ? `<span class="chip">مبيعات اليوم <b>${st.tot.toFixed(2)}</b></span><span class="chip">فواتير اليوم <b>${st.n}</b></span>` : '') : '<span class="chip">قاعدة البيانات غير مرتبطة</span>') +
+    `<span class="chip">نواقص <b>${sh}</b></span><span class="chip">قرب الانتهاء <b>${ex}</b></span>`;
+  const nw = (typeof ORD !== 'undefined' ? ORD : []).filter(o => o.status === 'new').slice(0, 3);
+  $('homeOrders').innerHTML = !sbOn() ? '<div class="dt">اربط قاعدة البيانات من «المزيد ← ربط قاعدة البيانات» لتظهر الطلبات هنا.</div>' : nw.length ? nw.map(o => `<div class="ordrow"><b>${ORD_KIND[o.kind] || 'طلب'}</b><span style="flex:1" class="dt">${esc(new Date(o.created_at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${o.customer_name ? ' · ' + esc(o.customer_name) : ''}</span>${+o.total ? '<b>' + (+o.total).toFixed(2) + '</b>' : ''}</div>`).join('') : '<div class="dt">لا طلبات جديدة الآن.</div>';
+}
+$('homeOrdAll').onclick = () => { showTab('orders'); ordLoad(false); };
+$('homeGoPos').onclick = () => showTab('pos'); $('homeGoInv').onclick = () => showTab('inv'); $('homeGoDash').onclick = () => showTab('dash');
 
 (async function boot(){
   try { AUTH = await fetchAuth(); } catch(e) { AUTH = null; }
