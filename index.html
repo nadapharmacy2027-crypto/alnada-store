@@ -97,6 +97,16 @@ h2 { font-size: 21px; margin: 26px 0 12px; }
 .callout b { display: block; margin-bottom: 4px; }
 dialog { border: 1px solid var(--hair); border-radius: 16px; padding: 18px; max-width: 480px; width: calc(100% - 48px); color: var(--ink); background: var(--page); }
 dialog::backdrop { background: rgba(37,31,33,.4); }
+#moreDlg[open] { display: flex; flex-direction: column; max-height: 82vh; }
+#moreBody { overflow: auto; }
+.mlist { display: flex; flex-direction: column; }
+.mitem { border: 0; background: none; font: inherit; display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--hair); cursor: pointer; text-align: start; color: var(--ink); }
+.mitem > svg { width: 24px; height: 24px; stroke: var(--teal); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mitem .mt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mitem .mt b { font-size: 14.5px; }
+.mitem .mt i { font-style: normal; font-size: 11.5px; color: var(--ink2); }
+.mitem .chev { width: 16px; height: 16px; stroke: var(--ink2); flex: none; }
+.msub { font-size: 14px; margin: 14px 0 6px; color: var(--blue2); }
 .dhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .cl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .cline { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--hair); padding-bottom: 10px; }
@@ -192,6 +202,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </div>
 
 <div id="bar">
+  <button class="btn" id="barMore" type="button">المزيد</button>
   <button class="btn" id="barAsk" type="button">استشر الصيدلي</button>
   <a class="btn" id="barRx" target="_blank" rel="noreferrer">أرسل صورة الوصفة</a>
   <button class="btn btn-cart" id="barOrder" type="button" disabled>إنهاء الطلب</button>
@@ -207,6 +218,10 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 <dialog id="cartDlg" aria-label="سلة التسوق">
   <div class="dhead"><strong>سلة التسوق</strong><button class="mini" id="cartClose" type="button">إغلاق</button></div>
   <div id="cartBody"></div>
+</dialog>
+
+<dialog id="moreDlg" aria-label="المزيد">
+  <div id="moreBody"></div>
 </dialog>
 
 <script src="data.js"></script>
@@ -225,7 +240,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '2.9.1';
+const STORE_VER = '3.0.0';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -384,7 +399,7 @@ function xBtn(key, title, detail, price){
 }
 function xset(k, q){
   if (q <= 0) delete cart[k]; else { cart[k] = q; if (XREG[k]) { EXT[k] = XREG[k]; saveExt(); } }
-  save(); drawCartState(); renderLocalDrugs(); renderSfda(); renderCosmRes();
+  save(); drawCartState(); renderLocalDrugs(); renderSfda(); renderCosmRes(); refreshMore();
 }
 function bindX(el){
   el.querySelectorAll('[data-xadd]').forEach(e => e.onclick = () => xset(decodeURIComponent(e.dataset.xadd), 1));
@@ -490,7 +505,7 @@ function bindTiles(){
 
 function setQty(id, q){
   if (q <= 0) delete cart[id]; else cart[id] = q;
-  save(); drawAll();
+  save(); drawAll(); refreshMore();
 }
 
 const lines = () => Object.entries(cart).map(([id,qty]) => ({p: getP(id), qty})).filter(l => l.p && l.qty > 0);
@@ -686,6 +701,117 @@ function renderCosmRes(){
   if (b) b.onclick = () => { RES.cosmShown += RES_PAGE; renderCosmRes(); };
   bindX($('resCosm'));
 }
+
+// ===== «المزيد»: فئات جاهزة — أدوية بدون وصفة من سجل الهيئة + عناية حسب نوع البشرة =====
+const MORE_CATS = [
+  { id:'pain', label:'مسكنات الألم', sub:'باراسيتامول وإيبوبروفين ومسكنات بدون وصفة', kind:'med',
+    icon:'<rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/>',
+    subs:['PARACETAMOL','IBUPROFEN','NAPROXEN','DICLOFENAC','ACETYLSALICYLIC'], comboOK:['CAFFEINE'] },
+  { id:'fever', label:'خافضات الحرارة', sub:'باراسيتامول وإيبوبروفين — شراب وأقماع وأقراص', kind:'med',
+    icon:'<path d="M10 4a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v6"/>',
+    subs:['PARACETAMOL','IBUPROFEN'], comboOK:[], exclForms:['CREAM','GEL','EMULGEL','PATCH','OINTMENT','LOTION','SPRAY'] },
+  { id:'cough', label:'أدوية الكحة', sub:'مهدئات السعال ومذيبات البلغم بدون وصفة', kind:'med',
+    icon:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    subs:['GUAIFENESIN','AMBROXOL','BROMHEXINE'], comboOK:'any' },
+  { id:'cold', label:'نزلات البرد والإنفلونزا', sub:'تركيبات البرد: مسكن مع مضاد احتقان أو حساسية', kind:'med',
+    icon:'<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
+    subs:['PARACETAMOL','IBUPROFEN'], comboOnly:true, needAny:['PSEUDOEPHEDRINE','PHENYLEPHRINE','CHLORPHENIRAMINE','TRIPROLIDINE','PHENIRAMINE'] },
+  { id:'sk-oily', label:'عناية للبشرة الدهنية', sub:'غسول جل وترطيب خفيف غير دهني', kind:'skin',
+    icon:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/>',
+    kw:['دهني','جل','gel','ايفاكلار','effaclar','مات'] },
+  { id:'sk-sens', label:'عناية للبشرة الحساسة', sub:'تركيبات لطيفة مهدئة للبشرة', kind:'skin',
+    icon:'<path d="M12 3l7 3v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V6z"/>',
+    kw:['حساس','لطيف','gentle','sensitive','سينسيبيو','sensibio','سيكا','cica'] },
+  { id:'sk-dry', label:'عناية للبشرة الجافة', sub:'ترطيب عميق وكريمات مغذية', kind:'skin',
+    icon:'<rect x="5" y="10" width="14" height="9" rx="2"/><path d="M7 10V8h10v2M10 5h4"/>',
+    kw:['جاف','ترطيب','moistur','كريم','هيالورونيك','hyaluron','شيا','shea'] },
+];
+const MORE_VIEW = { cat: null };
+const CH_CACHE = {};
+function sChunk(L){
+  return CH_CACHE[L] || (CH_CACHE[L] = fetch('data/drugs/s-' + encodeURIComponent(L) + '.json').then(r => r.ok ? r.json() : []).catch(() => []));
+}
+const COLD_SUBS = ['PSEUDOEPHEDRINE','PHENYLEPHRINE','CHLORPHENIRAMINE','TRIPROLIDINE','PHENIRAMINE','DIPHENHYDRAMINE','ORPHENADRINE','CODEINE'];
+function sfdaInCat(cat, it){
+  if (it[4] !== 'O') return false; // «بدون وصفة» المصنفة رسميًا فقط — لا صنف موصوفًا يظهر هنا أبدًا
+  if (pval(String(it[5] || '')) === null) return false;
+  if (cat.exclForms && cat.exclForms.some(f => String(it[3] || '').toUpperCase().indexOf(f) > -1)) return false;
+  const sci = (' ' + (it[1] || '') + ' ' + (it[7] || '')).toUpperCase();
+  const has = x => sci.indexOf(x) > -1;
+  if (!cat.subs.some(has)) return false;
+  const combo = sci.indexOf(',') > -1 || sci.indexOf(' AND ') > -1;
+  if (cat.comboOnly) return combo && cat.needAny.some(has);
+  if (!combo) return true;
+  if (cat.comboOK === 'any') return true;
+  if (COLD_SUBS.some(has)) return false; // تركيبات البرد مكانها قسم نزلات البرد
+  return (cat.comboOK || []).some(has);
+}
+function sfdaCk(it){ return SEARCHX.canonKey(it[0] + ' ' + (it[2] || '') + ' ' + (it[3] || '')); }
+function renderMoreMenu(){
+  MORE_VIEW.cat = null;
+  $('moreBody').innerHTML = `<div class="dhead"><strong>المزيد</strong><button class="mini" id="moreClose" type="button">إغلاق</button></div>
+    <p class="caption">فئات جاهزة للتصفح السريع — أدوية «بدون وصفة» فقط، ولا تظهر أدوية الوصفة هنا إطلاقًا.</p>
+    <div class="mlist">` + MORE_CATS.map(c => `<button type="button" class="mitem" data-cat="${c.id}">
+      <svg viewBox="0 0 24 24">${c.icon}</svg>
+      <span class="mt"><b>${c.label}</b><i>${c.sub}</i></span>
+      <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>`).join('') + `</div>`;
+  $('moreClose').onclick = () => $('moreDlg').close();
+  $('moreBody').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => renderMoreCat(b.dataset.cat));
+}
+async function renderMoreCat(id){
+  const cat = MORE_CATS.find(c => c.id === id); if (!cat) return;
+  MORE_VIEW.cat = id;
+  const head = `<div class="dhead"><button class="mini" id="moreBack" type="button">المزيد ›</button><strong>${cat.label}</strong><button class="mini" id="moreClose2" type="button">إغلاق</button></div>`;
+  $('moreBody').innerHTML = head + '<p class="spin">جارٍ التحميل…</p>';
+  $('moreBack').onclick = renderMoreMenu;
+  $('moreClose2').onclick = () => $('moreDlg').close();
+  const vis = visProds();
+  if (cat.kind === 'skin') {
+    const tiles = vis.filter(p => p.cat === 'skincare' && (() => { const t = ((p.title || '') + ' ' + (p.detail || '')).toLowerCase(); return cat.kw.some(k => t.indexOf(k.toLowerCase()) > -1); })());
+    $('moreBody').innerHTML = head + `<p class="caption">${cat.sub}.</p>` +
+      (tiles.length ? `<div class="grid">${tiles.map(tile).join('')}</div>`
+                    : '<p class="caption">لا توجد منتجات مطابقة في المتجر حاليًا — ما يضاف من لوحة التحكم بهذا الوصف يظهر هنا تلقائيًا.</p>');
+    bindTiles(); return;
+  }
+  const letters = [...new Set(cat.subs.map(x => x[0]))];
+  const arrays = await Promise.all(letters.map(sChunk));
+  if (MORE_VIEW.cat !== id) return; // انتقل المستخدم لقسم آخر أثناء التحميل
+  const inCat = [];
+  arrays.forEach(arr => arr.forEach(it => { if (sfdaInCat(cat, it)) inCat.push(it); }));
+  // منتجات الصيدلية تُصنَّف عبر توأمها في سجل الهيئة (نفس منطق الدمج في البحث) — لا دواء موصوف يدخل القائمة
+  const tiles = vis.filter(p => {
+    const ck = SEARCHX.canonKey(p.title || '');
+    return inCat.some(it => SEARCHX.sameItem(ck, sfdaCk(it)));
+  });
+  const pkeys = tiles.map(p => SEARCHX.canonKey(p.title));
+  const seen = new Set(); let rows = [];
+  if (FULL_CAT) inCat.forEach(it => {
+    const ck = sfdaCk(it);
+    if (seen.has(ck)) return;
+    if (pkeys.some(k => SEARCHX.sameItem(k, ck))) return; // بطاقة الصيدلية تغني عن صف الهيئة
+    seen.add(ck); rows.push(it);
+  });
+  // صفوف مسجلة بنفس الاسم والشكل بأكثر من تسعيرة (عبوة/وحدة): يُبقى سعر العبوة ويُخفى سعر الوحدة الزهيد
+  const nf = {};
+  rows.forEach(it => { const k = String(it[0]).toUpperCase() + '|' + String(it[3] || '').toUpperCase(); (nf[k] = nf[k] || []).push(it); });
+  rows = [].concat.apply([], Object.keys(nf).map(k => {
+    const g = nf[k];
+    if (g.length === 1) return g;
+    const pack = g.filter(it => (pval(String(it[5] || '')) || 0) >= 4);
+    return pack.length ? pack : [g[0]];
+  }));
+  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  $('moreBody').innerHTML = head +
+    `<p class="caption">${cat.sub}. المصنف رسميًا «بدون وصفة» فقط — أسعار الهيئة المعروضة رسمية استرشادية.</p>` +
+    (tiles.length ? `<h3 class="msub">من منتجات الصيدلية</h3><div class="grid">${tiles.map(tile).join('')}</div>` : '') +
+    (rows.length ? `<h3 class="msub">من سجل هيئة الغذاء والدواء (${rows.length.toLocaleString('ar-SA')} صنفًا)</h3><ul class="drugs">${rows.map(sfdaRow).join('')}</ul>` : '') +
+    (!tiles.length && !rows.length ? '<p class="caption">لا أصناف مطابقة حاليًا.</p>' : '');
+  bindTiles();
+  bindX($('moreBody'));
+}
+function refreshMore(){ const d = $('moreDlg'); if (d && d.open && MORE_VIEW.cat) renderMoreCat(MORE_VIEW.cat); }
+$('barMore').onclick = () => { renderMoreMenu(); $('moreDlg').showModal(); };
 </script>
 <audio id="welcomeSnd" src="media/welcome.mp3" preload="auto"></audio>
 <script>
