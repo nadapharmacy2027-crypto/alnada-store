@@ -129,7 +129,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم</h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.3</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -233,6 +233,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       </div>
       <label class="field" style="margin-top:10px">ابحث في القاعدة كلها (منتجاتك + دليل الأدوية + سجل الهيئة + التجميل) واضبط المتوفر
         <input class="input" id="stkQ" placeholder="مثال: panadol أو سيتافيل أو فيتامين…">
+      <div class="note" style="font-size:12px;color:var(--ink2);margin-top:6px">ما تضبطه هنا يظهر للعميل مباشرة: شارة خضراء «متوفر · العدد N» على الصنف، و«باقي N فقط» إذا قلّ العدد عن 4، و«غير متوفر» إذا كان العدد صفرًا.</div>
       </label>
       <div id="stkRes"></div>
       <div id="stkMine" style="margin-top:10px"></div>
@@ -1103,6 +1104,10 @@ $('impApply').onclick = () => {
 };
 
 // ===== مسح الباركود بالكاميرا =====
+// زر المسح يظهر فقط حيث تتوفر قراءة الباركود فعلًا — داخل تطبيق الإدارة (WebView) القراءة غير مدعومة، فيُخفى الزر ويبقى الإدخال اليدوي
+if (!('BarcodeDetector' in window)) {
+  ['scanBtn', 'rowScanBtn'].forEach(id => { const b = $(id); if (b) b.style.display = 'none'; });
+}
 let scanStream = null, scanTimer = null;
 function stopScan() {
   if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
