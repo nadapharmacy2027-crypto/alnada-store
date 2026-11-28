@@ -250,7 +250,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </div>
 
 <div id="bar">
-  <button class="btn" id="barMore" type="button">المزيد</button>
+  <button class="btn" id="barMore" type="button">الأقسام</button>
   <a class="btn" id="barRx" target="_blank" rel="noreferrer">أرسل صورة الوصفة</a>
   <button class="btn btn-cart" id="barOrder" type="button" disabled>إنهاء الطلب</button>
 </div>
@@ -270,7 +270,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 <button id="askFab" type="button" aria-label="استشر الصيدلي" title="استشر الصيدلي"><svg viewBox="0 0 24 24"><path d="M4.6 20.2c0-3.7 3.3-5.7 7.4-5.7s7.4 2 7.4 5.7"/><circle cx="12" cy="9.6" r="3.3"/><path d="M7.3 10.6a4.7 4.7 0 0 1 9.4 0"/><path d="M16.7 10.6v1.7c0 1.4-1.1 2.5-2.5 2.5h-.6"/><circle cx="13.1" cy="14.8" r=".9"/></svg></button>
 
 <div id="moreOverlay"></div>
-<div id="moreDrawer" role="dialog" aria-label="المزيد">
+<div id="moreDrawer" role="dialog" aria-label="الأقسام">
   <div class="dhead2"><strong>صيدلية الندى</strong><button class="mclose" id="moreX" type="button" aria-label="إغلاق">✕</button></div>
   <div id="moreBody"></div>
 </div>
@@ -303,7 +303,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.3';
+const STORE_VER = '3.8.4';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -876,7 +876,7 @@ function renderMoreMenu(){
 async function renderMoreCat(id){
   const cat = MORE_CATS.find(c => c.id === id); if (!cat) return;
   MORE_VIEW.cat = id;
-  const head = `<div class="dhead"><button class="mini" id="moreBack" type="button">المزيد ›</button><strong>${cat.label}</strong></div>`;
+  const head = `<div class="dhead"><button class="mini" id="moreBack" type="button">الأقسام ›</button><strong>${cat.label}</strong></div>`;
   $('moreBody').innerHTML = head + '<p class="spin">جارٍ التحميل…</p>';
   $('moreBack').onclick = renderMoreMenu;
   const vis = visProds();
