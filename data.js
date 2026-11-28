@@ -243,16 +243,6 @@ const DATA = {
    "was": "",
    "photo": "img/ph-generic.png",
    "src": "owner"
-  },
-  {
-   "id": "pmwzw8i3m",
-   "cat": "skincare",
-   "title": "صنف فحص مؤقت يُحذف",
-   "src": "owner",
-   "detail": "",
-   "price": "99.50 ر.س",
-   "was": "",
-   "photo": "img/ph-generic.png"
   }
  ],
  "drugs": [
