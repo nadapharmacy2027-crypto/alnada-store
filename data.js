@@ -19,6 +19,10 @@ const DATA = {
   {
    "id": "slim",
    "label": "رشاقتك"
+  },
+  {
+   "id": "meds",
+   "label": "الأدوية"
   }
  ],
  "products": [
@@ -243,6 +247,17 @@ const DATA = {
    "was": "",
    "photo": "img/ph-generic.png",
    "src": "owner"
+  },
+  {
+   "id": "pmx0gibtu",
+   "cat": "meds",
+   "title": "PANADOL SOLUBLE 500MG TAB",
+   "src": "owner",
+   "detail": "PARACETAMOL · 500 mg · Tablet",
+   "price": "14.25 ر.س",
+   "was": "",
+   "photo": "img/ph-generic.png",
+   "bc": ""
   }
  ],
  "drugs": [
@@ -384,8 +399,12 @@ const DATA = {
   "showSeed": true,
   "showStock": true,
   "stockMode": false,
-  "stock": {},
-  "stockLabels": {},
+  "stock": {
+   "p:pmx0gibtu": 5
+  },
+  "stockLabels": {
+   "p:pmx0gibtu": "PANADOL SOLUBLE 500MG TAB"
+  },
   "audit": [
    {
     "at": "2026-11-28T13:10:52.985Z",
@@ -417,6 +436,22 @@ const DATA = {
     "act": "mode-off",
     "id": "",
     "label": "وضع «كل شيء غير متوفر»",
+    "b": null,
+    "a": null
+   },
+   {
+    "at": "2026-11-28T13:39:16.194Z",
+    "act": "add",
+    "id": "pmx0gibtu",
+    "label": "PANADOL SOLUBLE 500MG TAB",
+    "b": null,
+    "a": "14.25 ر.س"
+   },
+   {
+    "at": "2026-11-28T13:39:16.213Z",
+    "act": "stock-on",
+    "id": "p:pmx0gibtu",
+    "label": "PANADOL SOLUBLE 500MG TAB",
     "b": null,
     "a": null
    }
