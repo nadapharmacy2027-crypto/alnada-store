@@ -1,11 +1,15 @@
-const CACHE = 'nada-store-v2';
+const CACHE = 'nada-store-v3';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
   './img/logo.jpg',
   './img/icon-192.png',
   './img/icon-512.png',
-  './img/apple-touch-icon.png'
+  './img/apple-touch-icon.png',
+  './img/bg.jpg',
+  './fonts/Tajawal-Regular.ttf',
+  './fonts/Tajawal-Medium.ttf',
+  './fonts/Tajawal-Bold.ttf'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

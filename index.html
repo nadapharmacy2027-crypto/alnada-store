@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>صيدلية الندى</title>
 <meta name="description" content="متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.">
-<meta name="theme-color" content="#1E7A4F">
+<meta name="theme-color" content="#1A5DA5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,9 +14,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="img/logo.jpg">
 <style>
-:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
+@font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; --blue:#1A5DA5; --blue2:#124A87; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
+html, body { margin: 0; background: var(--page); color: var(--ink); font-family: 'Tajawal', "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
+body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.jpg') center / cover no-repeat; opacity: .14; z-index: -1; pointer-events: none; }
 #splash { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashOut .3s ease 1.25s forwards; }
 #splash .capsule { width: 34px; height: 84px; border-radius: 17px; background: linear-gradient(to bottom, var(--teal) 50%, #fff 50%); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 4px 14px rgba(37,31,33,.12); transform: rotate(-135deg) scale(.4); opacity: .0; animation: capIn .55s cubic-bezier(.2,.9,.3,1.2) .05s forwards, capOut .2s ease .62s forwards; }
 #splash img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--sand); opacity: 0; animation: logoIn .3s ease .72s forwards; }
@@ -40,14 +44,14 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 .search:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
 .btn { font: inherit; font-weight: 600; border: 1px solid var(--hair); border-radius: 8px; padding: 11px 14px; background: var(--page); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
 .btn:disabled { color: var(--ink4); cursor: default; }
-.btn-cart { background: var(--ink); border-color: var(--ink); color: var(--page); }
-.btn-cart:disabled { background: var(--ink4); border-color: var(--ink4); color: var(--page); }
-.btn-add { width: 100%; background: var(--teal); border-color: var(--teal); color: #fff; padding: 9px 10px; }
-.btn-order { width: 100%; background: var(--teal); border-color: var(--teal); color: #fff; padding: 13px; margin-top: 10px; border-radius: 10px; }
-.btn-rx { display: block; width: 100%; max-width: 420px; margin: 12px auto 0; background: var(--teal); border-color: var(--teal); color: #fff; padding: 13px; border-radius: 999px; font-size: 16px; }
+.btn-cart { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-cart:disabled { background: var(--ink4); border-color: var(--ink4); color: #fff; }
+.btn-add { width: 100%; background: var(--blue); border-color: var(--blue); color: #fff; padding: 9px 10px; }
+.btn-order { width: 100%; background: var(--blue); border-color: var(--blue); color: #fff; padding: 13px; margin-top: 10px; border-radius: 10px; }
+.btn-rx { display: block; width: 100%; max-width: 420px; margin: 12px auto 0; background: var(--blue); border-color: var(--blue); color: #fff; padding: 13px; border-radius: 999px; font-size: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
 .chip { font: inherit; padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--ink2); cursor: pointer; }
-.chip.on { background: var(--ink); border-color: var(--ink); color: var(--page); font-weight: 600; }
+.chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
 h2 { font-size: 21px; margin: 26px 0 12px; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
@@ -62,7 +66,7 @@ h2 { font-size: 21px; margin: 26px 0 12px; }
 .price { font-weight: 600; color: var(--teal); }
 .was { color: var(--ink4); text-decoration: line-through; font-size: 12px; }
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--teal); border-radius: 8px; padding: 2px 6px; }
-.step { width: 40px; height: 40px; border: none; background: transparent; color: var(--teal); font-size: 18px; font-weight: 600; cursor: pointer; }
+.step { width: 40px; height: 40px; border: none; background: transparent; color: var(--blue); font-size: 18px; font-weight: 600; cursor: pointer; }
 .qty { font-weight: 600; min-width: 20px; text-align: center; }
 .checkout { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid var(--hair); border-radius: 12px; padding: 14px; margin-top: 8px; }
 .callout { border: 1px solid var(--hair); border-radius: 12px; background: var(--sand); padding: 14px; line-height: 1.8; }
