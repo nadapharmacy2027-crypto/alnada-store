@@ -160,7 +160,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.7</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.7.1</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -176,8 +176,9 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <div class="rowhead"><h2>ربط قاعدة البيانات</h2></div>
     <div class="addbox">
       <div id="sbConn"></div>
-      <div class="dt">للطلبات والجرد والبيع والتقارير. الصق مفتاح Secret (يبدأ بـ sb_secret_) مرة واحدة هنا داخل التطبيق فقط. يُشفَّر بكلمة سر اللوحة ولا يُخزَّن نصياً.</div>
-      <label class="field">مفتاح Supabase Secret<input class="input" id="sbKeyIn" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" name="sb-secret-nofill" style="-webkit-text-security:disc"></label>
+      <div class="dt">للطلبات والجرد والبيع والتقارير. اكتب مرة واحدة هنا إيميل وكلمة سر مستخدم الدخول الذي أنشأته في Supabase. تُشفَّر بكلمة سر اللوحة ولا تُخزَّن نصياً. لا يُستخدم أي مفتاح سري داخل التطبيق.</div>
+      <label class="field">إيميل Supabase<input class="input" id="sbEmail" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field">كلمة سر Supabase<input class="input" id="sbPass" dir="ltr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label>
       <div style="margin-top:8px"><button class="btn btn-main" id="sbSave" type="button">ربط</button> <span class="note" id="sbConnMsg" style="font-size:12px"></span></div>
     </div>
     <div class="rowhead"><h2>عرض تطبيق العميل</h2></div>
@@ -457,7 +458,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
     </div>
-    <div class="dfoot">الإصدار 2.7.0</div>
+    <div class="dfoot">الإصدار 2.7.1</div>
   </div>
 </div>
 <div id="dirtyBar"><span class="txt">لديك تعديلات غير منشورة — لا تظهر للعملاء إلا بعد «حفظ ونشر».</span><button class="btn btn-main" id="dirtyPublish" type="button">حفظ ونشر الآن</button></div>
@@ -470,7 +471,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.7.0';
+const APP_VER = '2.7.1';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -1647,12 +1648,20 @@ async function setup(){
 $('setupBtn').onclick = setup;
 
 // ===== Supabase: الطلبات والجرد والبيع والتقارير والمستخدمون =====
-const SB = 'https://vpykewgggdoxlacywzgz.supabase.co/rest/v1';
-let sbKey = '';
-const sbOn = () => !!sbKey;
-async function sb(path, opt) {
+const SBURL = 'https://vpykewgggdoxlacywzgz.supabase.co', SB = SBURL + '/rest/v1';
+const SBPUB = 'sb_publishable_oGmBfRBl3vOTY_fJx4JvQA_AozorB9v';
+let sbTok = '', sbCred = null;
+const sbOn = () => !!sbTok;
+async function sbSignIn(e, p) {
+  const r = await fetch(SBURL + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: SBPUB, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, password: p }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('تسجيل الدخول لقاعدة البيانات فشل: ' + (j.error_description || j.msg || r.status));
+  sbTok = j.access_token; sbCred = { e, p };
+}
+async function sb(path, opt, retry) {
   opt = opt || {};
-  const r = await fetch(SB + path, { method: opt.method || 'GET', headers: Object.assign({ apikey: sbKey, Authorization: 'Bearer ' + sbKey, 'Content-Type': 'application/json' }, opt.prefer ? { Prefer: opt.prefer } : {}), body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const r = await fetch(SB + path, { method: opt.method || 'GET', headers: Object.assign({ apikey: SBPUB, Authorization: 'Bearer ' + sbTok, 'Content-Type': 'application/json' }, opt.prefer ? { Prefer: opt.prefer } : {}), body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if (r.status === 401 && !retry && sbCred) { await sbSignIn(sbCred.e, sbCred.p); return sb(path, opt, true); }
   if (!r.ok) throw new Error('Supabase ' + r.status + ' ' + (await r.text()).slice(0, 200));
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -1662,21 +1671,23 @@ async function sbBoot() {
   try {
     const r = await fetch('sbkey.js?x=' + Date.now()); if (!r.ok) return;
     const t = await r.text(); const a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-    sbKey = await decToken(aesKey, a);
+    const c = JSON.parse(await decToken(aesKey, a));
+    await sbSignIn(c.e, c.p);
     sbUi(); await sbInit();
-  } catch (e) { sbKey = ''; sbUi(); }
+  } catch (e) { sbTok = ''; sbUi(); if (e && e.message && /تسجيل الدخول/.test(e.message)) status(e.message, 'err'); }
 }
 async function sbConnect() {
-  const k = $('sbKeyIn').value.trim(); const msg = $('sbConnMsg');
-  if (!/^(sb_secret_|eyJ)/.test(k) || k.length < 30) { msg.textContent = 'هذا ليس مفتاح Secret. يبدأ المفتاح الصحيح بـ sb_secret_ وهو طويل.'; return; }
-  sbKey = k; msg.textContent = 'جارٍ التحقق…';
+  const em = $('sbEmail').value.trim(), pw = $('sbPass').value; const msg = $('sbConnMsg');
+  if (!/^\S+@\S+\.\S+$/.test(em) || !pw) { msg.textContent = 'اكتب الإيميل وكلمة السر المسجلين في Supabase.'; return; }
+  msg.textContent = 'جارٍ التحقق…';
   try {
+    await sbSignIn(em, pw);
     await sb('/orders?select=id&limit=1');
-    const e = await encToken(aesKey, k);
+    const e = await encToken(aesKey, JSON.stringify({ e: em, p: pw }));
     let sha; try { sha = (await api('/repos/' + OWNER + '/' + REPO + '/contents/sbkey.js')).sha; } catch (x) {}
     await api('/repos/' + OWNER + '/' + REPO + '/contents/sbkey.js', { method: 'PUT', body: JSON.stringify({ message: 'admin: link database', content: enc('const SBKEY = ' + JSON.stringify(e) + ';\n'), sha }) });
-    $('sbKeyIn').value = ''; msg.textContent = 'تم الربط.'; sbUi(); await sbInit();
-  } catch (x) { sbKey = ''; msg.textContent = 'فشل الربط: ' + x.message; sbUi(); }
+    $('sbEmail').value = ''; $('sbPass').value = ''; msg.textContent = 'تم الربط.'; sbUi(); await sbInit();
+  } catch (x) { sbTok = ''; msg.textContent = 'فشل الربط: ' + x.message; sbUi(); }
 }
 async function sbInit() { await loadInventory(); await loadStaff(); await ordLoad(true); renderPos(); renderInv(); renderSalesToday(); if (!window.__ordT) window.__ordT = setInterval(() => { if (sbOn()) ordLoad(false); }, 45000); }
 
