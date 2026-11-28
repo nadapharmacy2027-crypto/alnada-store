@@ -385,6 +385,7 @@ const DATA = {
   "showStock": true,
   "stockMode": false,
   "stock": {},
-  "stockLabels": {}
+  "stockLabels": {},
+  "audit": []
  }
 };

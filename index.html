@@ -241,7 +241,7 @@ const visProds = () => {
   // نسخة المالك من صنف أساسي تحل محله في العرض حتى لا يظهر مكررًا للعميل (مطابقة بالاسم)
   const ownerTitles = new Set();
   if (SHOW_STOCK) DATA.products.forEach(p => { if (p.src === 'owner') ownerTitles.add((p.title || '').trim()); });
-  return DATA.products.filter(p => p.src === 'owner' ? SHOW_STOCK : (SHOW_SEED && !ownerTitles.has((p.title || '').trim())));
+  return DATA.products.filter(p => !p.hide && (p.src === 'owner' ? SHOW_STOCK : (SHOW_SEED && !ownerTitles.has((p.title || '').trim()))));
 };
 // وضع المخزون: عند تفعيله من لوحة التحكم يظهر كل شيء «غير متوفر» ولا يُضاف للسلة إلا ما ضبطه المالك كمتوفر
 const STOCK_MODE = !!(DATA.settings && DATA.settings.stockMode);

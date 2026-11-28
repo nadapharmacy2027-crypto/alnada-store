@@ -48,6 +48,14 @@ tr.offrow td { background: #fdf3f4; }
 .stkrow .dt { color: var(--ink2); font-size: 12px; }
 .qtyin { width: 70px; flex: none; }
 .oos2 { color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 2px 8px; font-size: 11px; white-space: nowrap; flex: none; }
+.dashchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.chip { background: #f5f2ea; border: 1px solid var(--hair); border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.chip b { color: var(--teal); }
+.audrow { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--hair); font-size: 12px; }
+.audrow .at { color: var(--ink2); flex: none; }
+.hidrow { opacity: .5; }
+textarea.input { resize: vertical; min-height: 46px; line-height: 1.5; }
+.bulkrow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--hair); font-size: 13px; }
 .pimg { width: 44px; height: 44px; object-fit: contain; background: var(--sand); border-radius: 8px; }
 .rowhead { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
 h2 { font-size: 18px; margin: 0; }
@@ -140,6 +148,13 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">يصل تغيير الرقم لكل العملاء بعد «حفظ ونشر»، لكل أزرار واتساب في المتجر.</div>
     </div>
 
+    <div class="rowhead"><h2>لوحة المعلومات</h2></div>
+    <div class="addbox">
+      <div class="dashchips" id="dashChips"></div>
+      <div class="rowhead" style="margin-top:4px"><h2 style="font-size:15px">آخر التغييرات</h2><button class="btn btn-danger" id="undoBtn" type="button" style="display:none">تراجع عن آخر تغيير</button></div>
+      <div id="auditList"></div>
+    </div>
+
     <div class="rowhead"><h2>المخزون والتوفر</h2></div>
     <div class="addbox">
       <div class="sqrow" style="margin-top:0">
@@ -181,6 +196,27 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <div style="margin-top:10px"><button class="btn btn-main" id="addBtn" type="button">أضف إلى القائمة</button></div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">بعد الإضافة اضغط «حفظ ونشر» لتظهر للعملاء.</div>
       </div>
+    </div>
+
+    <div class="addbox">
+      <h2 style="margin-bottom:8px">تعديل جماعي وتصدير</h2>
+      <div class="grid2">
+        <label class="field">النطاق<select class="input" id="bCat"><option value="">كل الأقسام</option></select></label>
+        <label class="field">نوع التعديل<select class="input" id="bMode">
+          <option value="disc">خصم نسبة %</option>
+          <option value="raise">زيادة نسبة %</option>
+          <option value="cut">خصم مبلغ ثابت (ر.س)</option>
+          <option value="fixed">تحديد سعر ثابت (ر.س)</option>
+        </select></label>
+        <label class="field">القيمة<input class="input" id="bVal" dir="ltr" inputmode="decimal"></label>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-main" id="bPrev" type="button">معاينة</button>
+        <button class="btn btn-danger" id="bApply" type="button" style="display:none">تطبيق على الأصناف المعروضة</button>
+        <button class="btn" id="bCsv" type="button">تصدير CSV</button>
+      </div>
+      <div id="bRes" style="margin-top:8px"></div>
+      <div style="font-size:12px;color:var(--ink2);margin-top:6px">المعاينة تعرض ما سيتغيّر قبل التطبيق. التعديل الجماعي يطال أصناف القائمة فقط (منتجاتك والأساسية)، ولا يمس أسعار سجل الهيئة الاسترشادية ولا أدوية الوصفة. يسري بعد «حفظ ونشر».</div>
     </div>
 
     <div id="status"></div>
@@ -312,6 +348,7 @@ async function loadData() {
   DATA.settings.stock = DATA.settings.stock || {};
   DATA.settings.stockLabels = DATA.settings.stockLabels || {};
   renderStkMine();
+  renderDash();
   renderDP();
   renderRows();
   status('تم التحميل. عدّل ثم اضغط «حفظ ونشر».', 'ok');
@@ -325,6 +362,7 @@ function priceStr(n) { return n === null ? '' : n.toFixed(2) + ' ر.س'; }
 function renderRows() {
   const cats = DATA.categories;
   $('nCat').innerHTML = cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+  $('bCat').innerHTML = '<option value="">كل الأقسام</option>' + cats.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
   $('pickSel').innerHTML = DATA.products.filter(p => p.src !== 'owner').map(p => `<option value="${p.id}">${esc(p.title)} — ${esc(p.price || '')}</option>`).join('');
   const q = $('rowSearch').value.trim();
   const onlyOffers = $('offersOnly').checked;
@@ -335,22 +373,25 @@ function renderRows() {
   $('rowCount').textContent = (q || onlyOffers) ? `عرض ${list.length} من ${DATA.products.length} صنف` : '';
   $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
-    return `<tr${p.was ? ' class="offrow"' : ''}>
+    return `<tr class="${p.was ? 'offrow' : ''}${p.hide ? ' hidrow' : ''}">
       <td><img class="pimg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';"><button class="btn btn-danger" style="color:var(--teal);border-color:var(--teal)" data-img="${i}" type="button" title="تغيير الصورة">📷</button></td>
-      <td><input class="input" data-i="${i}" data-k="title" value="${esc(p.title)}">${p.was ? '<span class="offbadge">عرض</span>' : ''}<div class="srctag${p.src === 'owner' ? '' : ' seed'}">${p.src === 'owner' ? 'رصيدك' : 'أساسي'}</div></td>
+      <td><textarea class="input" data-i="${i}" data-k="title" rows="2">${esc(p.title)}</textarea>${p.was ? '<span class="offbadge">عرض</span>' : ''}<div class="srctag${p.src === 'owner' ? '' : ' seed'}">${p.src === 'owner' ? 'رصيدك' : 'أساسي'}</div></td>
       <td><input class="input" data-i="${i}" data-k="detail" value="${esc(p.detail || '')}"></td>
       <td><select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></td>
       <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></td>
       <td><input class="input" dir="ltr" style="width:80px" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></td>
-      <td><div class="actcell"><button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button><button class="btn btn-danger" data-del="${i}" type="button">حذف</button></div></td>
+      <td><div class="actcell"><button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button><button class="btn" data-hide="${i}" type="button">${p.hide ? 'إظهار' : 'إخفاء'}</button><button class="btn btn-danger" data-del="${i}" type="button">حذف</button></div></td>
     </tr>`;
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--ink2);padding:18px">لا أصناف مطابقة لبحثك.</td></tr>';
-  $('rows').querySelectorAll('input[data-k], select[data-k]').forEach(el => {
+  $('rows').querySelectorAll('input[data-k], select[data-k], textarea[data-k]').forEach(el => {
     el.onchange = () => {
       const p = DATA.products[+el.dataset.i], k = el.dataset.k;
+      const old = p[k];
       if (k === 'price' || k === 'was') { const n = fmtNum(el.value); p[k] = n === null ? (k === 'was' ? '' : p[k]) : priceStr(n); }
       else p[k] = el.value;
-      markDirty();
+      if (k === 'price' && old !== p.price) audit('price', p.id, p.title, old, p.price);
+      else if (k === 'was' && old !== p.was) audit(p.was ? 'offer-on' : 'offer-off', p.id, p.title, old, p.was);
+      else markDirty();
     };
   });
   $('rows').querySelectorAll('[data-img]').forEach(b => b.onclick = () => { rowImgTarget = +b.dataset.img; $('rowImg').click(); });
@@ -358,7 +399,8 @@ function renderRows() {
   $('rows').querySelectorAll('[data-off]').forEach(b => b.onclick = () => {
     const i = +b.dataset.off, p = DATA.products[i];
     if (b.dataset.mode === 'rm') {
-      p.was = ''; renderRows(); markDirty();
+      const ow = p.was;
+      p.was = ''; audit('offer-off', p.id, p.title, ow, ''); renderRows();
       status(`أُزيل «${p.title}» من العروض. اضغط «حفظ ونشر».`, 'ok');
       return;
     }
@@ -371,11 +413,19 @@ function renderRows() {
       return;
     }
     p.was = priceStr(n);
-    renderRows(); markDirty();
+    audit('offer-on', p.id, p.title, '', p.was); renderRows();
     status(`أُضيف «${p.title}» إلى العروض وسيظهر السعر القديم (${p.was}) مشطوبًا للعملاء. اضغط «حفظ ونشر».`, 'ok');
   });
   $('rows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-    if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(+b.dataset.del, 1); renderRows(); markDirty(); }
+    const i = +b.dataset.del, p = DATA.products[i];
+    if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(i, 1); audit('del', p.id, p.title, JSON.stringify(p), null); renderRows(); }
+  });
+  $('rows').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => {
+    const p = DATA.products[+b.dataset.hide];
+    p.hide = !p.hide;
+    audit(p.hide ? 'hide' : 'show', p.id, p.title, null, null);
+    renderRows();
+    status(p.hide ? `أُخفي «${p.title}» عن العملاء دون حذف. اضغط «حفظ ونشر».` : `أُعيد إظهار «${p.title}» للعملاء. اضغط «حفظ ونشر».`, 'ok');
   });
 }
 $('rowSearch').oninput = renderRows;
@@ -394,7 +444,7 @@ $('pickAdd').onclick = () => {
   if (!src) { status('اختر صنفًا من القائمة أولًا.', 'err'); return; }
   if (DATA.products.some(p => p.src === 'owner' && p.title === src.title)) { status(`«${src.title}» موجود في رصيدك بالفعل — عدّله من الجدول.`, 'err'); return; }
   const np = { id: 'p' + Date.now().toString(36), src: 'owner', cat: src.cat, title: src.title, detail: src.detail || '', price: src.price, was: '', photo: src.photo };
-  DATA.products.push(np); renderRows(); markDirty();
+  DATA.products.push(np); audit('add', np.id, np.title, null, np.price); renderRows();
   status(`أُضيف «${src.title}» إلى رصيدك بسعره الحالي. عدّل ما تشاء من الجدول ثم اضغط «حفظ ونشر».`, 'ok');
 };
 $('sFullCat').onchange = () => {
@@ -447,14 +497,18 @@ function bindStk(el) {
   el.querySelectorAll('[data-stk]').forEach(b => b.onclick = () => {
     const key = decodeURIComponent(b.dataset.stk);
     const m = stockMap();
-    if (m[key] !== undefined) { delete m[key]; delete DATA.settings.stockLabels[key]; }
-    else {
+    if (m[key] !== undefined) {
+      const prev = m[key];
+      delete m[key]; delete DATA.settings.stockLabels[key];
+      audit('stock-off', key, decodeURIComponent(b.dataset.title), prev === '' ? null : prev, null);
+    } else {
       const qin = el.querySelector('[data-qty="' + b.dataset.stk + '"]');
       const qv = qin ? fmtNum(qin.value) : null;
       m[key] = qv !== null ? qv : '';
       DATA.settings.stockLabels[key] = decodeURIComponent(b.dataset.title);
+      audit('stock-on', key, decodeURIComponent(b.dataset.title), null, qv);
     }
-    markDirty(); renderStkMine(); stkRenderLast();
+    renderStkMine(); stkRenderLast();
     status(m[key] !== undefined ? 'أُضيف للمتوفر. اضغط «حفظ ونشر».' : 'أُزيل من المتوفر. اضغط «حفظ ونشر».', 'ok');
   });
   el.querySelectorAll('[data-qty]').forEach(inp => inp.onchange = () => {
@@ -480,14 +534,16 @@ function renderStkMine() {
       : '<div class="dt">لا شيء بعد — ابحث بالأعلى واضغط «متوفر» على ما لديك في الصيدلية.</div>');
   $('stkMine').querySelectorAll('[data-unstk]').forEach(b => b.onclick = () => {
     const k = decodeURIComponent(b.dataset.unstk);
+    const prev = stockMap()[k];
     delete stockMap()[k]; delete DATA.settings.stockLabels[k];
-    markDirty(); renderStkMine(); stkRenderLast();
+    audit('stock-off', k, b.closest('.stkrow').querySelector('.tt').textContent, prev === '' ? null : prev, null);
+    renderStkMine(); stkRenderLast();
   });
 }
 $('sStockMode').onchange = () => {
   DATA.settings = DATA.settings || {};
   DATA.settings.stockMode = $('sStockMode').checked;
-  markDirty();
+  audit($('sStockMode').checked ? 'mode-on' : 'mode-off', '', 'وضع «كل شيء غير متوفر»', null, null);
   status($('sStockMode').checked
     ? 'فُعِّل وضع «كل شيء غير متوفر»: سيظهر كل شيء بشارة «غير متوفر» إلا ما تضيفه بالأسفل. اضغط «حفظ ونشر».'
     : 'أُلغي الوضع: يعود العرض والإضافة للسلة كما كان. اضغط «حفظ ونشر».', 'ok');
@@ -538,6 +594,108 @@ async function stkSearch() {
   stkLast = { q, rows };
   stkRenderLast();
 }
+
+// ===== لوحة المعلومات وسجل التغييرات والتراجع =====
+function auditLog() { DATA.settings = DATA.settings || {}; DATA.settings.audit = DATA.settings.audit || []; return DATA.settings.audit; }
+function audit(act, id, label, b, a, extra) {
+  const L = auditLog();
+  L.push(Object.assign({ at: new Date().toISOString(), act, id, label, b, a }, extra || {}));
+  if (L.length > 150) L.splice(0, L.length - 150);
+  markDirty(); renderDash();
+}
+const ACT_AR = { price: 'تعديل سعر', 'offer-on': 'إضافة عرض', 'offer-off': 'إنهاء عرض', hide: 'إخفاء صنف', show: 'إظهار صنف', add: 'إضافة صنف', del: 'حذف صنف', 'stock-on': 'توفير صنف', 'stock-off': 'إيقاف توفر', 'mode-on': 'تفعيل وضع «غير متوفر»', 'mode-off': 'إلغاء وضع «غير متوفر»', bulk: 'تعديل جماعي', undo: 'تراجع' };
+function audDesc(e) {
+  let d = (ACT_AR[e.act] || e.act) + ': ' + (e.label || '');
+  if (e.act === 'price') d += ` (${e.b || '—'} ← ${e.a || '—'})`;
+  if (e.act === 'bulk') d += ` — ${e.count || 0} صنف`;
+  return d;
+}
+function undoable(e) { return ['price', 'offer-on', 'offer-off', 'hide', 'show', 'add', 'del', 'stock-on', 'stock-off', 'bulk'].indexOf(e.act) > -1; }
+function renderDash() {
+  const prods = DATA.products || [];
+  const own = prods.filter(p => p.src === 'owner').length;
+  const hid = prods.filter(p => p.hide).length;
+  const off = prods.filter(p => p.was).length;
+  const sm = (DATA.settings && DATA.settings.stock) || {};
+  const low = Object.values(sm).filter(v => v !== '' && v != null && +v <= 3).length;
+  $('dashChips').innerHTML =
+    `<span class="chip">الأصناف <b>${prods.length}</b></span>` +
+    `<span class="chip">رصيدك <b>${own}</b></span>` +
+    `<span class="chip">عروض <b>${off}</b></span>` +
+    `<span class="chip">مخفية <b>${hid}</b></span>` +
+    `<span class="chip">مخزون منخفض <b>${low}</b></span>`;
+  const L = auditLog();
+  $('auditList').innerHTML = L.length
+    ? L.slice(-8).reverse().map(e => `<div class="audrow"><span class="at">${new Date(e.at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span>${esc(audDesc(e))}</span></div>`).join('')
+    : '<div class="dt" style="padding:6px 0">لا تغييرات مسجلة بعد — أي تعديل سعر أو توفر أو إخفاء يُسجَّل هنا.</div>';
+  const lastUndo = L.slice().reverse().find(undoable);
+  $('undoBtn').style.display = lastUndo ? '' : 'none';
+  $('undoBtn').onclick = lastUndo ? () => undoEntry(lastUndo) : null;
+}
+function undoEntry(e) {
+  if (!confirm('تراجع عن: ' + audDesc(e) + '؟ (يسري بعد الحفظ والنشر)')) return;
+  const byId = id => DATA.products.find(p => p.id === id);
+  if (e.act === 'price') { const p = byId(e.id); if (p) p.price = e.b || ''; }
+  else if (e.act === 'offer-on') { const p = byId(e.id); if (p) p.was = ''; }
+  else if (e.act === 'offer-off') { const p = byId(e.id); if (p) p.was = e.b || ''; }
+  else if (e.act === 'hide') { const p = byId(e.id); if (p) p.hide = false; }
+  else if (e.act === 'show') { const p = byId(e.id); if (p) p.hide = true; }
+  else if (e.act === 'add') { const i = DATA.products.findIndex(p => p.id === e.id); if (i > -1) DATA.products.splice(i, 1); }
+  else if (e.act === 'del') { try { DATA.products.push(JSON.parse(e.b)); } catch (x) {} }
+  else if (e.act === 'stock-on') { delete stockMap()[e.id]; delete DATA.settings.stockLabels[e.id]; }
+  else if (e.act === 'stock-off') { stockMap()[e.id] = e.b == null ? '' : e.b; if (e.label) DATA.settings.stockLabels[e.id] = e.label; }
+  else if (e.act === 'bulk') { (e.items || []).forEach(it => { const p = byId(it.id); if (p) p.price = it.b || ''; }); }
+  const L = auditLog(); const ix = L.lastIndexOf(e); if (ix > -1) L.splice(ix, 1);
+  audit('undo', '', 'تراجع عن: ' + audDesc(e), null, null);
+  renderRows(); renderStkMine(); stkRenderLast();
+  status('تم التراجع. اضغط «حفظ ونشر».', 'ok');
+}
+
+// ===== التعديل الجماعي والتصدير =====
+let bulkPlan = [];
+function bulkNewPrice(p, mode, v) {
+  const cur = pval(p.price);
+  if (mode === 'fixed') return v;
+  if (cur === null) return null;
+  if (mode === 'disc') return Math.max(0.05, Math.round(cur * (1 - v / 100) * 100) / 100);
+  if (mode === 'raise') return Math.round(cur * (1 + v / 100) * 100) / 100;
+  if (mode === 'cut') return Math.max(0.05, Math.round((cur - v) * 100) / 100);
+  return null;
+}
+$('bPrev').onclick = () => {
+  const mode = $('bMode').value, v = fmtNum($('bVal').value);
+  if (v === null || v <= 0) { status('أدخل قيمة صحيحة أكبر من صفر.', 'err'); return; }
+  const cat = $('bCat').value;
+  bulkPlan = DATA.products.filter(p => !cat || p.cat === cat)
+    .map(p => ({ p, n: bulkNewPrice(p, mode, v) }))
+    .filter(x => x.n !== null && x.n > 0 && priceStr(x.n) !== x.p.price);
+  if (!bulkPlan.length) { $('bRes').innerHTML = '<div class="dt">لا أصناف سيتغيّر سعرها بهذه القيمة.</div>'; $('bApply').style.display = 'none'; return; }
+  const catLbl = cat ? (DATA.categories.find(c => c.id === cat) || {}).label : 'كل الأقسام';
+  $('bRes').innerHTML = `<div class="dt" style="font-weight:600">سيُعدَّل سعر ${bulkPlan.length} صنف (${esc(catLbl)}):</div>` +
+    bulkPlan.slice(0, 10).map(x => `<div class="bulkrow"><span style="flex:1">${esc(x.p.title)}</span><span dir="ltr">${esc(x.p.price || '—')} ← ${x.n.toFixed(2)} ر.س</span></div>`).join('') +
+    (bulkPlan.length > 10 ? `<div class="dt">…و${bulkPlan.length - 10} صنف آخر.</div>` : '');
+  $('bApply').style.display = '';
+};
+$('bApply').onclick = () => {
+  if (!bulkPlan.length) return;
+  if (!confirm(`تطبيق التعديل على ${bulkPlan.length} صنف؟ (يسري بعد الحفظ والنشر)`)) return;
+  const items = bulkPlan.map(x => ({ id: x.p.id, b: x.p.price || '', a: priceStr(x.n) }));
+  bulkPlan.forEach(x => { x.p.price = priceStr(x.n); });
+  const cat = $('bCat').value;
+  const catLbl = cat ? (DATA.categories.find(c => c.id === cat) || {}).label : 'كل الأقسام';
+  audit('bulk', '', `${$('bMode').selectedOptions[0].textContent} ${normDigits($('bVal').value)} — ${catLbl}`, null, null, { items, count: bulkPlan.length });
+  bulkPlan = []; $('bApply').style.display = 'none'; $('bRes').innerHTML = '';
+  renderRows();
+  status('طُبِّق التعديل الجماعي وسُجِّل في آخر التغييرات. اضغط «حفظ ونشر».', 'ok');
+};
+$('bCsv').onclick = () => {
+  const rows = [['id', 'الاسم', 'الوصف', 'القسم', 'السعر', 'قبل الخصم', 'مخفي', 'المصدر']];
+  DATA.products.forEach(p => rows.push([p.id, p.title, p.detail || '', (DATA.categories.find(c => c.id === p.cat) || {}).label || p.cat, p.price || '', p.was || '', p.hide ? 'نعم' : '', p.src === 'owner' ? 'رصيدك' : 'أساسي']));
+  const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'alnada-catalog.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
 
 // تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
 let rowImgTarget = null;
@@ -591,11 +749,11 @@ $('addBtn').onclick = () => {
     resizeImage(file).then(b64 => {
       const fname = 'img/products/' + id + '.jpg';
       pendingImages[fname] = b64; p.photo = fname;
-      DATA.products.push(p); renderRows(); markDirty();
+      DATA.products.push(p); audit('add', p.id, title, null, p.price); renderRows();
       status('أُضيف «' + title + '» مع صورته. اضغط «حفظ ونشر».', 'ok');
     }).catch(() => status('تعذرت معالجة الصورة.', 'err'));
   } else {
-    DATA.products.push(p); renderRows(); markDirty();
+    DATA.products.push(p); audit('add', p.id, title, null, p.price); renderRows();
     status('أُضيف «' + title + '» (بصورة الشعار مؤقتًا). اضغط «حفظ ونشر» ليظهر للعملاء.', 'ok');
   }
   $('nTitle').value = $('nDetail').value = $('nPrice').value = $('nWas').value = ''; $('nImg').value = '';
