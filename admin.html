@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="img/logo.jpg">
 <style>
-:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
+:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#1A5DA5; --sand:#f4efec; --red:#ed313e; --page:#ffffff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
 .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 96px; }
@@ -16,6 +16,8 @@ h1 { font-size: 24px; margin: 8px 0 2px; }
 .callout { border: 1px solid var(--hair); border-radius: 12px; background: var(--sand); padding: 14px; line-height: 1.8; margin: 12px 0; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); margin-top: 8px; }
 .input, select.input { font: inherit; padding: 9px 10px; border: 1px solid var(--hair); border-radius: 8px; color: var(--ink); background: var(--page); width: 100%; }
+.input:focus, select.input:focus, textarea.input:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
+.btn:active, .tabbtn:active { filter: brightness(.92); }
 .btn { font: inherit; font-weight: 600; border: 1px solid var(--hair); border-radius: 8px; padding: 11px 16px; background: var(--page); color: var(--ink); cursor: pointer; }
 .btn-main { background: var(--teal); border-color: var(--teal); color: #fff; }
 .btn-danger { color: var(--red); border-color: var(--red); background: none; padding: 8px 12px; font-size: 13px; }
@@ -72,6 +74,13 @@ textarea.input { resize: vertical; min-height: 46px; line-height: 1.5; }
 .pimg-lg { width: 56px; height: 56px; object-fit: contain; background: var(--sand); border-radius: 10px; flex: none; }
 .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); }
 .prow3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+.prowstk { display: flex; gap: 8px; align-items: flex-end; }
+.prowstk .fld { flex: 1; }
+.prowstk .btn { flex: none; padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+.dbctl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.dbctl .input { width: 88px; flex: none; padding: 7px 8px; font-size: 13px; }
+.dbctl .btn { padding: 7px 10px; font-size: 12px; }
+.dbnote { font-size: 12px; color: var(--ink2); margin-top: 8px; }
 .pcard-act { display: flex; gap: 8px; flex-wrap: wrap; }
 .pcard-act .btn { flex: 1; padding: 10px 6px; font-size: 13px; text-align: center; }
 @media (min-width: 700px) { .pcards { grid-template-columns: 1fr 1fr; } }
@@ -168,12 +177,16 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <section class="tabsec" id="sec-prods">
     <div class="rowhead"><h2>المنتجات</h2></div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-      <input class="input" id="rowSearch" placeholder="ابحث هنا للوصول لصنف بسرعة (بالاسم أو الوصف)…" style="flex:1">
+      <input class="input" id="rowSearch" placeholder="ابحث في كل القاعدة: منتجاتك + سجل الهيئة + التجميل (بالاسم أو الباركود)…" style="flex:1">
+      <button class="btn" id="rowScanBtn" type="button" title="مسح باركود بالكاميرا" style="flex:none;padding:9px 12px">📷 مسح</button>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" id="offersOnly"> العروض فقط</label>
     </div>
+    <video id="rowScanVid" style="display:none;width:100%;max-width:360px;border-radius:10px;margin-top:6px" playsinline muted></video>
+    <div class="note" id="rowScanMsg" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
     <div id="rowCount" style="font-size:12px;color:var(--ink2);margin-top:4px"></div>
     <div class="dt" style="margin-top:6px">عدّل الخلايا مباشرة ثم اضغط «حفظ ونشر». لإدخال صنف في العروض: اكتب في «قبل الخصم» سعرًا أعلى من سعره ثم اضغط «أضف للعروض».</div>
     <div id="rows" class="pcards"></div>
+    <div id="rowDb"></div>
     <div class="addbox">
       <h2 style="margin-bottom:8px">إضافة صنف</h2>
       <div class="field">طريقة الإضافة
@@ -431,13 +444,21 @@ function renderRows() {
   $('pickSel').innerHTML = DATA.products.filter(p => p.src !== 'owner').map(p => `<option value="${p.id}">${esc(p.title)} — ${esc(p.price || '')}</option>`).join('');
   const q = $('rowSearch').value.trim();
   const onlyOffers = $('offersOnly').checked;
+  const digits = /^[0-9]{4,}$/.test(q);
   // نفس محرك بحث المتجر (aliases.js): تطبيع عربي/إنجليزي ومرادفات وترتيب بالنقاط — ما يجده العميل تجده هنا بنفس الترتيب
-  const list = DATA.products.map((p, i) => ({ p, i, sc: q ? SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.detail]), q) : 1 }))
+  const list = DATA.products.map((p, i) => {
+    let sc = q ? SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.detail]), q) : 1;
+    if (digits && p.bc && p.bc === q) sc = 999;
+    return { p, i, sc };
+  })
     .filter(x => x.sc > 0 && (!onlyOffers || x.p.was))
     .sort((a, b) => b.sc - a.sc);
   $('rowCount').textContent = (q || onlyOffers) ? `عرض ${list.length} من ${DATA.products.length} صنف` : '';
+  const smNow = stockMap();
   $('rows').innerHTML = list.length ? list.map(({ p, i }) => {
     const pv = pval(p.price), wv = pval(p.was);
+    const sk = 'p:' + p.id, son = smNow[sk] !== undefined;
+    const sqty = son && smNow[sk] !== '' && smNow[sk] != null ? String(smNow[sk]) : '';
     return `<div class="pcard${p.was ? ' offer' : ''}${p.hide ? ' hidrow' : ''}">
       <div class="pcard-top">
         <img class="pimg-lg" src="${p.photo}" alt="" onerror="this.onerror=null;this.src='img/ph-generic.png';">
@@ -452,6 +473,10 @@ function renderRows() {
         <label class="fld">القسم<select class="input" data-i="${i}" data-k="cat">${cats.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${c.label}</option>`).join('')}</select></label>
         <label class="fld">السعر (ر.س)<input class="input" dir="ltr" data-i="${i}" data-k="price" value="${pv === null ? '' : pv}"></label>
         <label class="fld">قبل الخصم<input class="input" dir="ltr" data-i="${i}" data-k="was" placeholder="لا خصم" value="${wv === null ? '' : wv}"></label>
+      </div>
+      <div class="prowstk">
+        <label class="fld">العدد بالمخزون<input class="input" dir="ltr" inputmode="decimal" data-pqty="${p.id}" placeholder="اختياري" value="${esc(sqty)}"></label>
+        <button class="btn ${son ? 'btn-danger' : 'btn-main'}" data-pstk="${p.id}" type="button">${son ? 'إيقاف التوفر' : 'متوفر'}</button>
       </div>
       <div class="pcard-act">
         <button class="btn btn-danger btn-off" data-off="${i}" data-mode="${p.was ? 'rm' : 'add'}" type="button">${p.was ? 'إنهاء العرض' : 'أضف للعروض'}</button>
@@ -497,6 +522,30 @@ function renderRows() {
     const i = +b.dataset.del, p = DATA.products[i];
     if (confirm('حذف هذا الصنف من المتجر؟ (يسري بعد الحفظ والنشر)')) { DATA.products.splice(i, 1); audit('del', p.id, p.title, JSON.stringify(p), null); renderRows(); }
   });
+  $('rows').querySelectorAll('[data-pstk]').forEach(b => b.onclick = () => {
+    const key = 'p:' + b.dataset.pstk;
+    const m = stockMap();
+    const p = DATA.products.find(x => x.id === b.dataset.pstk);
+    const lab = p ? p.title : key;
+    if (m[key] !== undefined) {
+      const prev = m[key];
+      delete m[key]; delete DATA.settings.stockLabels[key];
+      audit('stock-off', key, lab, prev === '' ? null : prev, null);
+    } else {
+      const qin = $('rows').querySelector('[data-pqty="' + b.dataset.pstk + '"]');
+      const qv = qin ? fmtNum(qin.value) : null;
+      m[key] = qv !== null ? qv : '';
+      DATA.settings.stockLabels[key] = lab;
+      audit('stock-on', key, lab, null, qv);
+    }
+    renderRows(); renderStkMine();
+    status(m[key] !== undefined ? 'أُضيف للمتوفر. اضغط «حفظ ونشر».' : 'أُزيل من المتوفر. اضغط «حفظ ونشر».', 'ok');
+  });
+  $('rows').querySelectorAll('[data-pqty]').forEach(inp => inp.onchange = () => {
+    const key = 'p:' + inp.dataset.pqty;
+    const m = stockMap();
+    if (m[key] !== undefined) { const qv = fmtNum(inp.value); m[key] = qv !== null ? qv : ''; markDirty(); }
+  });
   $('rows').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => {
     const p = DATA.products[+b.dataset.hide];
     p.hide = !p.hide;
@@ -520,10 +569,116 @@ function renderOffers() {
   });
 }
 
+// ===== بحث المنتجات الشامل: كل القاعدة مع التحكم الكامل (سعر/خصم/صورة/مخزون) =====
+const DBROWS = {};  // key -> {title, price, cat, detail}
+const DBIMG = {};   // key -> b64 (صورة مرفقة قبل الإضافة)
+let dbSeq = 0, dbImgTarget = null;
+function dbRenderLast() {
+  $('rowDb').innerHTML = dbLast.rows.length
+    ? '<div class="dbnote">نتائج من القاعدة (سجل الهيئة والتجميل والأعشاب) — عدّل السعر والخصم والعدد وأرفق صورة ثم «أضف للمتجر». أدوية الوصفة للعرض فقط بسعر الهيئة ولا تُضاف للسلة.</div>' + dbLast.rows.join('')
+    : '';
+  bindDb($('rowDb'));
+}
+function dbRow(key, title, meta, opts) {
+  const ek = encodeURIComponent(key);
+  if (opts.rx) return `<div class="stkrow"><div class="cmain"><div class="tt">${esc(title)}</div>${meta ? `<div class="dt">${esc(meta)}</div>` : ''}</div><span class="oos2">يُصرف بوصفة</span></div>`;
+  return `<div class="stkrow" style="align-items:flex-start"><div class="cmain"><div class="tt">${esc(title)}</div>${meta ? `<div class="dt">${esc(meta)}</div>` : ''}
+    <div class="dbctl">
+      <input class="input" dir="ltr" inputmode="decimal" placeholder="السعر" title="السعر (ر.س)" data-dbp="${ek}" value="${esc(opts.price || '')}">
+      <input class="input" dir="ltr" inputmode="decimal" placeholder="قبل الخصم" title="السعر قبل الخصم (اختياري)" data-dbw="${ek}">
+      <input class="input" dir="ltr" inputmode="decimal" placeholder="العدد" title="الكمية المتوفرة (اختياري)" data-dbq="${ek}">
+      <button class="btn" data-dbimg="${ek}" type="button" title="إرفاق صورة للصنف">${DBIMG[key] ? '✓ صورة' : '📷'}</button>
+      <button class="btn btn-main" data-dbadd="${ek}" type="button">أضف للمتجر</button>
+    </div></div></div>`;
+}
+function bindDb(el) {
+  el.querySelectorAll('[data-dbimg]').forEach(b => b.onclick = () => { dbImgTarget = decodeURIComponent(b.dataset.dbimg); $('rowImg').click(); });
+  el.querySelectorAll('[data-dbadd]').forEach(b => b.onclick = () => {
+    const key = decodeURIComponent(b.dataset.dbadd);
+    const info = DBROWS[key];
+    if (!info) return;
+    const ek = b.dataset.dbadd;
+    const pv = fmtNum((el.querySelector('[data-dbp="' + ek + '"]') || {}).value);
+    const wv = fmtNum((el.querySelector('[data-dbw="' + ek + '"]') || {}).value);
+    const qv = fmtNum((el.querySelector('[data-dbq="' + ek + '"]') || {}).value);
+    if (pv === null) { status('أدخل سعر الصنف قبل الإضافة.', 'err'); return; }
+    if (DATA.products.some(x => (x.title || '').trim() === info.title.trim())) { status(`«${info.title}» موجود في منتجاتك بالفعل — عدّله من النتائج بالأعلى.`, 'err'); return; }
+    if (!DATA.categories.some(c => c.id === info.cat)) DATA.categories.push({ id: info.cat, label: info.catLabel });
+    const id = 'p' + Date.now().toString(36);
+    const p = { id, cat: info.cat, title: info.title, src: 'owner', detail: info.detail || '', price: priceStr(pv), was: (wv !== null && wv > pv) ? priceStr(wv) : '', photo: 'img/ph-generic.png', bc: '' };
+    if (DBIMG[key]) { const fname = 'img/products/' + id + '.jpg'; pendingImages[fname] = DBIMG[key]; p.photo = fname; delete DBIMG[key]; }
+    DATA.products.push(p); audit('add', p.id, p.title, null, p.price);
+    const m = stockMap();
+    m['p:' + id] = qv !== null ? qv : '';
+    DATA.settings.stockLabels['p:' + id] = p.title;
+    audit('stock-on', 'p:' + id, p.title, null, qv);
+    renderRows(); renderStkMine(); dbRenderLast();
+    status(`أُضيف «${p.title}» إلى منتجاتك (ومتاحٌ الآن${qv !== null ? ' بعدد ' + qv : ''}) وظهر في نتائج منتجاتك بالأعلى للتعديل الكامل. اضغط «حفظ ونشر».`, 'ok');
+  });
+}
+async function dbSearch() {
+  const q = $('rowSearch').value.trim();
+  const seq = ++dbSeq;
+  Object.keys(DBROWS).forEach(k => delete DBROWS[k]);
+  if (q.length < 2 || /^[0-9]{4,}$/.test(q)) { dbLast = { q: '', rows: [] }; dbRenderLast(); return; }
+  const rows = [];
+  await ensureHealth(); if (seq !== dbSeq) return;
+  const localDrugs = (typeof DRUGS !== 'undefined' ? DRUGS : []).concat((STK.health || []).map(r => ({ id: 'h-' + r[0], title: r[0], sci: r[1], sciAr: '', detail: (r[2] ? r[2] + ' · ' : '') + r[3], health: true })));
+  scoreLocalAdmin(localDrugs, q).slice(0, 6).forEach(d => {
+    const key = 'l:' + (d.id || d.title);
+    const isRx = !d.health && d.rx !== false;
+    const pr = d.health ? '' : String(pval(d.price) !== null ? pval(d.price) : '');
+    DBROWS[key] = { title: d.title, price: pr, cat: d.health ? 'vitamins' : 'meds', catLabel: d.health ? 'الفيتامينات والمكملات' : 'الأدوية', detail: d.health ? (d.sci || '') : [d.sciAr || d.sci, d.strength, d.form].filter(Boolean).join(' · ') };
+    rows.push(dbRow(key, d.title, [d.health ? 'دليل الأعشاب والصحية' : 'دليل الأدوية', d.sci || '', d.detail || ''].filter(Boolean).join(' · '), { rx: isRx, price: pr }));
+  });
+  const didx = await stkDidx(); if (seq !== dbSeq) return;
+  const seen = new Set(); const srows = [];
+  const jobs = [];
+  SEARCHX.firstLetters(q).forEach(L => {
+    if (didx.t[L]) jobs.push('data/drugs/t-' + encodeURIComponent(L) + '.json');
+    if (didx.s[L]) jobs.push('data/drugs/s-' + encodeURIComponent(L) + '.json');
+  });
+  for (const u of jobs) {
+    const arr = await stkShard(u); if (seq !== dbSeq) return;
+    arr.forEach(it => {
+      const k = it[0] + '|' + it[2]; if (seen.has(k)) return;
+      const sc = SEARCHX.scoreRecord(SEARCHX.prepFields([it[0], it[1]]), q);
+      if (sc > 0) { seen.add(k); srows.push({ it, sc }); }
+    });
+  }
+  srows.sort((a, b) => b.sc - a.sc).slice(0, 12).forEach(({ it }) => {
+    const key = 'x:' + it[0] + '|' + (it[2] || '');
+    const isRx = it[4] !== 'O';
+    const pr = it[5] || '';
+    DBROWS[key] = { title: it[0], price: pr, cat: 'meds', catLabel: 'الأدوية', detail: [it[1], it[2], it[3]].filter(Boolean).join(' · ') };
+    rows.push(dbRow(key, it[0], ['سجل الهيئة', it[2], it[3], it[5] ? 'سعر الهيئة: ' + it[5] + ' ر.س' : ''].filter(Boolean).join(' · '), { rx: isRx, price: isRx ? '' : pr }));
+  });
+  let L0 = (SEARCHX.norm(q) || '')[0] || '';
+  if (L0 && L0 !== '#') {
+    L0 = L0.toLowerCase();
+    const cidx = await stkCidx(); if (seq !== dbSeq) return;
+    const cjobs = [];
+    cidx.forEach(c => { if (c.shards[L0]) cjobs.push('data/cosm/' + c.k + '-' + encodeURIComponent(L0) + '.json'); });
+    const crows = [];
+    for (const u of cjobs.slice(0, 6)) {
+      const arr = await stkShard(u); if (seq !== dbSeq) return;
+      arr.forEach(r => { const sc = SEARCHX.scoreRecord(SEARCHX.prepFields([r[0], r[1], r[2]]), q); if (sc > 0) crows.push({ r, sc }); });
+    }
+    crows.sort((a, b) => b.sc - a.sc).slice(0, 8).forEach(({ r }) => {
+      const key = 'c:' + r[0] + '|' + (r[2] || '');
+      DBROWS[key] = { title: r[0], price: '', cat: 'personal', catLabel: 'العناية الشخصية', detail: r[2] || '' };
+      rows.push(dbRow(key, r[0], ['تجميل', r[2] ? 'العلامة: ' + r[2] : ''].filter(Boolean).join(' · '), { rx: false, price: '' }));
+    });
+  }
+  if (seq !== dbSeq) return;
+  dbLast = { q, rows };
+  dbRenderLast();
+}
+
 // ===== التبويبات السفلية =====
 const TABS = [
   ['home', 'نظرة عامة: عدادات المتجر، آخر التغييرات مع التراجع، وإعدادات المتجر.'],
-  ['prods', 'بحث وتعديل الأسعار والأقسام والصور، وإضافة صنف جديد أو نسخ من الأساسية.'],
+  ['prods', 'بحث شامل في منتجاتك وكل القاعدة (سجل الهيئة والتجميل) مع تعديل السعر والخصم والصورة والمخزون، ومسح باركود، وإضافة صنف جديد.'],
   ['stock', 'وضع «كل شيء غير متوفر» وضبط الأصناف المتوفرة وأعدادها.'],
   ['offers', 'الأصناف المخفَّضة حاليًا وإنهاء العروض. الإضافة من تبويب المنتجات.'],
   ['rep', 'تعديل جماعي، تنزيل كشوف المخزون والنواقص والكتالوج، واستيراد CSV.'],
@@ -545,7 +700,9 @@ TABS.forEach(t => {
   b.addEventListener('touchmove', () => clearTimeout(lp));
   b.oncontextmenu = e => { e.preventDefault(); toast(t[1], 'info'); };
 });
-$('rowSearch').oninput = renderRows;
+let rowSearchT = null;
+function onSearchInput() { renderRows(); clearTimeout(rowSearchT); rowSearchT = setTimeout(dbSearch, 350); }
+$('rowSearch').oninput = onSearchInput;
 $('offersOnly').onchange = renderRows;
 function setMode(pick) {
   $('pickBox').classList.toggle('hidden', !pick);
@@ -927,38 +1084,56 @@ function stopScan() {
   if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
   $('scanVid').style.display = 'none';
 }
-$('scanBtn').onclick = async () => {
-  if (scanStream) { stopScan(); $('scanMsg').textContent = ''; return; }
-  if (!('BarcodeDetector' in window)) { $('scanMsg').textContent = 'هذا المتصفح لا يدعم قراءة الباركود — أدخله يدويًا في خانة الباركود.'; return; }
+async function startScan(msgEl, vidEl, onCode) {
+  if (scanStream) { stopScan(); msgEl.textContent = ''; return; }
+  if (!('BarcodeDetector' in window)) { msgEl.textContent = 'هذا المتصفح لا يدعم قراءة الباركود — أدخله يدويًا.'; return; }
   try {
     const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    const v = $('scanVid'); v.srcObject = scanStream; v.style.display = ''; await v.play();
-    $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود… اضغط الزر مجددًا للإيقاف.';
+    vidEl.srcObject = scanStream; vidEl.style.display = ''; await vidEl.play();
+    msgEl.textContent = 'وجّه الكاميرا نحو الباركود… اضغط زر المسح مجددًا للإيقاف.';
     scanTimer = setInterval(async () => {
       try {
-        const codes = await det.detect(v);
-        if (codes && codes.length) {
-          const val = codes[0].rawValue;
-          stopScan();
-          $('nBc').value = val;
-          const ex = DATA.products.find(p => p.bc && p.bc === val);
-          if (ex) { $('rowSearch').value = ex.title; renderRows(); $('scanMsg').textContent = 'الباركود ' + val + ' مسجَّل على «' + ex.title + '» — ظهر في الجدول لتعديله.'; }
-          else { setMode(false); $('scanMsg').textContent = 'باركود جديد: ' + val + ' — أكمل بيانات الصنف وأضفه.'; }
-        }
+        const codes = await det.detect(vidEl);
+        if (codes && codes.length) { const val = codes[0].rawValue; stopScan(); vidEl.style.display = 'none'; onCode(val); }
       } catch (e) {}
     }, 700);
   } catch (e) {
     stopScan();
-    $('scanMsg').textContent = 'تعذّر فتح الكاميرا (تحقّق من إذن الكاميرا) — أدخل الباركود يدويًا.';
+    msgEl.textContent = 'تعذّر فتح الكاميرا (تحقّق من إذن الكاميرا) — أدخل الباركود يدويًا.';
   }
-};
+}
+$('scanBtn').onclick = () => startScan($('scanMsg'), $('scanVid'), val => {
+  $('nBc').value = val;
+  const ex = DATA.products.find(p => p.bc && p.bc === val);
+  if (ex) { $('rowSearch').value = ex.title; onSearchInput(); $('scanMsg').textContent = 'الباركود ' + val + ' مسجَّل على «' + ex.title + '» — ظهر في الجدول لتعديله.'; }
+  else { setMode(false); $('scanMsg').textContent = 'باركود جديد: ' + val + ' — أكمل بيانات الصنف وأضفه.'; }
+});
+$('rowScanBtn').onclick = () => startScan($('rowScanMsg'), $('rowScanVid'), val => {
+  $('rowSearch').value = val;
+  onSearchInput();
+  const ex = DATA.products.find(p => p.bc && p.bc === val);
+  $('rowScanMsg').textContent = ex
+    ? 'الباركود ' + val + ' مسجَّل على «' + ex.title + '» — ظهر في النتائج للتعديل الكامل.'
+    : 'الباركود ' + val + ' غير مسجَّل على صنف لديك بعد — سجّلته في البحث؛ يمكنك ربطه بصنف من نتائج القاعدة بالأسفل أو من نموذج الإضافة.';
+});
 
 // تغيير صورة صنف قائم: معالجة ثم إرفاقها بالصنف — تُرفع إلى المستودع عند «حفظ ونشر»
 let rowImgTarget = null;
 $('rowImg').onchange = async () => {
   const f = $('rowImg').files[0]; $('rowImg').value = '';
-  if (!f || rowImgTarget === null) return;
+  if (!f) return;
+  if (dbImgTarget !== null) {
+    const k = dbImgTarget; dbImgTarget = null;
+    try {
+      status('جارٍ معالجة الصورة…');
+      DBIMG[k] = await resizeImage(f);
+      dbRenderLast();
+      status('أُرفقت الصورة وستُحفظ مع الصنف عند إضافته للمتجر.', 'ok');
+    } catch (e) { status('تعذرت معالجة الصورة.', 'err'); }
+    return;
+  }
+  if (rowImgTarget === null) return;
   const i = rowImgTarget; rowImgTarget = null;
   try {
     status('جارٍ معالجة الصورة…');
