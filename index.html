@@ -97,8 +97,16 @@ h2 { font-size: 21px; margin: 26px 0 12px; }
 .callout b { display: block; margin-bottom: 4px; }
 dialog { border: 1px solid var(--hair); border-radius: 16px; padding: 18px; max-width: 480px; width: calc(100% - 48px); color: var(--ink); background: var(--page); }
 dialog::backdrop { background: rgba(37,31,33,.4); }
-#moreDlg[open] { display: flex; flex-direction: column; max-height: 82vh; }
-#moreBody { overflow: auto; }
+#askFab { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: 14px; z-index: 8500; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); border: 0; box-shadow: 0 6px 16px rgba(37,31,33,.28); display: grid; place-items: center; cursor: pointer; padding: 0; }
+#askFab svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#moreOverlay { position: fixed; inset: 0; background: rgba(37,31,33,.4); z-index: 9400; opacity: 0; pointer-events: none; transition: opacity .2s; }
+body.more-open #moreOverlay { opacity: 1; pointer-events: auto; }
+#moreDrawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(86vw, 400px); background: #fff; z-index: 9500; transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,.16); }
+body.more-open #moreDrawer { transform: translateX(0); }
+.dhead2 { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; border-bottom: 1px solid var(--hair); flex: none; }
+.dhead2 strong { font-size: 16px; }
+.mclose { border: 0; background: none; font-size: 18px; color: var(--ink2); cursor: pointer; padding: 4px 8px; font-family: inherit; line-height: 1; }
+#moreBody { flex: 1; overflow: auto; padding: 10px 14px 26px; }
 .mlist { display: flex; flex-direction: column; }
 .mitem { border: 0; background: none; font: inherit; display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--hair); cursor: pointer; text-align: start; color: var(--ink); }
 .mitem > svg { width: 24px; height: 24px; stroke: var(--teal); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -203,7 +211,6 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 
 <div id="bar">
   <button class="btn" id="barMore" type="button">المزيد</button>
-  <button class="btn" id="barAsk" type="button">استشر الصيدلي</button>
   <a class="btn" id="barRx" target="_blank" rel="noreferrer">أرسل صورة الوصفة</a>
   <button class="btn btn-cart" id="barOrder" type="button" disabled>إنهاء الطلب</button>
 </div>
@@ -220,9 +227,13 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   <div id="cartBody"></div>
 </dialog>
 
-<dialog id="moreDlg" aria-label="المزيد">
+<button id="askFab" type="button" aria-label="استشر الصيدلي" title="استشر الصيدلي"><svg viewBox="0 0 24 24"><path d="M4.6 20.2c0-3.7 3.3-5.7 7.4-5.7s7.4 2 7.4 5.7"/><circle cx="12" cy="9.6" r="3.3"/><path d="M7.3 10.6a4.7 4.7 0 0 1 9.4 0"/><path d="M16.7 10.6v1.7c0 1.4-1.1 2.5-2.5 2.5h-.6"/><circle cx="13.1" cy="14.8" r=".9"/></svg></button>
+
+<div id="moreOverlay"></div>
+<div id="moreDrawer" role="dialog" aria-label="المزيد">
+  <div class="dhead2"><strong>صيدلية الندى</strong><button class="mclose" id="moreX" type="button" aria-label="إغلاق">✕</button></div>
   <div id="moreBody"></div>
-</dialog>
+</div>
 
 <script src="data.js"></script>
 <script src="drugs.js"></script>
@@ -240,7 +251,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.0.0';
+const STORE_VER = '3.1.0';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -566,7 +577,7 @@ function openCart(){
 
 $('cartBtn').onclick = openCart;
 $('barOrder').onclick = () => { window.open(orderUrl(), '_blank'); };
-$('barAsk').onclick = () => $('askDlg').showModal();
+// زر «استشر الصيدلي» أصبح عائمًا (askFab) — الربط مع بقية أزرار «المزيد»
 $('barRx').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، سأرفق صورة الوصفة الطبية في هذه المحادثة.');
 $('askClose').onclick = () => $('askDlg').close();
 const askUrl = () => 'https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استشارة للصيدلي:\n' + ($('askText').value.trim() || '…'));
@@ -749,23 +760,21 @@ function sfdaInCat(cat, it){
 function sfdaCk(it){ return SEARCHX.canonKey(it[0] + ' ' + (it[2] || '') + ' ' + (it[3] || '')); }
 function renderMoreMenu(){
   MORE_VIEW.cat = null;
-  $('moreBody').innerHTML = `<div class="dhead"><strong>المزيد</strong><button class="mini" id="moreClose" type="button">إغلاق</button></div>
+  $('moreBody').innerHTML = `
     <p class="caption">فئات جاهزة للتصفح السريع — أدوية «بدون وصفة» فقط، ولا تظهر أدوية الوصفة هنا إطلاقًا.</p>
     <div class="mlist">` + MORE_CATS.map(c => `<button type="button" class="mitem" data-cat="${c.id}">
       <svg viewBox="0 0 24 24">${c.icon}</svg>
       <span class="mt"><b>${c.label}</b><i>${c.sub}</i></span>
       <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
     </button>`).join('') + `</div>`;
-  $('moreClose').onclick = () => $('moreDlg').close();
   $('moreBody').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => renderMoreCat(b.dataset.cat));
 }
 async function renderMoreCat(id){
   const cat = MORE_CATS.find(c => c.id === id); if (!cat) return;
   MORE_VIEW.cat = id;
-  const head = `<div class="dhead"><button class="mini" id="moreBack" type="button">المزيد ›</button><strong>${cat.label}</strong><button class="mini" id="moreClose2" type="button">إغلاق</button></div>`;
+  const head = `<div class="dhead"><button class="mini" id="moreBack" type="button">المزيد ›</button><strong>${cat.label}</strong></div>`;
   $('moreBody').innerHTML = head + '<p class="spin">جارٍ التحميل…</p>';
   $('moreBack').onclick = renderMoreMenu;
-  $('moreClose2').onclick = () => $('moreDlg').close();
   const vis = visProds();
   if (cat.kind === 'skin') {
     const tiles = vis.filter(p => p.cat === 'skincare' && (() => { const t = ((p.title || '') + ' ' + (p.detail || '')).toLowerCase(); return cat.kw.some(k => t.indexOf(k.toLowerCase()) > -1); })());
@@ -810,8 +819,34 @@ async function renderMoreCat(id){
   bindTiles();
   bindX($('moreBody'));
 }
-function refreshMore(){ const d = $('moreDlg'); if (d && d.open && MORE_VIEW.cat) renderMoreCat(MORE_VIEW.cat); }
-$('barMore').onclick = () => { renderMoreMenu(); $('moreDlg').showModal(); };
+function refreshMore(){ if (document.body.classList.contains('more-open') && MORE_VIEW.cat) renderMoreCat(MORE_VIEW.cat); }
+// فتح/إغلاق القائمة الجانبية مع دعم زر رجوع الجهاز: من قائمة فرعية يعود لقائمة «المزيد»، ومنها يغلق القائمة
+let MORE_PUSHED = false;
+function moreOpen(on){
+  const open = document.body.classList.contains('more-open');
+  if (on === open) return;
+  if (on) {
+    document.body.classList.add('more-open');
+    try { history.pushState({ nadaMore: 1 }, ''); MORE_PUSHED = true; } catch(e) {}
+  } else {
+    document.body.classList.remove('more-open');
+    if (MORE_PUSHED) { MORE_PUSHED = false; try { history.back(); } catch(e) {} }
+  }
+}
+window.addEventListener('popstate', function(){
+  if (!document.body.classList.contains('more-open')) return;
+  if (MORE_VIEW.cat) {
+    renderMoreMenu();
+    try { history.pushState({ nadaMore: 1 }, ''); MORE_PUSHED = true; } catch(e) {}
+  } else {
+    MORE_PUSHED = false;
+    document.body.classList.remove('more-open');
+  }
+});
+$('barMore').onclick = () => { renderMoreMenu(); moreOpen(true); };
+$('moreX').onclick = () => moreOpen(false);
+$('moreOverlay').onclick = () => moreOpen(false);
+$('askFab').onclick = () => $('askDlg').showModal();
 </script>
 <audio id="welcomeSnd" src="media/welcome.mp3" preload="auto"></audio>
 <script>
