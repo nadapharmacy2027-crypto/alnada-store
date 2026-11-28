@@ -514,7 +514,7 @@ const REPO = 'alnada-store';
 const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 // نسخة اللوحة: عند نشر نسخة أحدث على الموقع يعاد تحميل الصفحة تلقائيًا — بلا فقدان تعديلات غير منشورة
-const APP_VER = '2.8.0';
+const APP_VER = '2.8.1';
 function verCheck() {
   fetch('admin.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/);
@@ -1260,8 +1260,8 @@ function renderDash() {
   const sm = (DATA.settings && DATA.settings.stock) || {};
   const low = Object.values(sm).filter(v => v !== '' && v != null && +v <= 3).length;
   $('dashChips').innerHTML =
-    `<span class="chip">الأصناف <b>${prods.length}</b></span>` +
-    `<span class="chip">رصيدك <b>${own}</b></span>` +
+    `<span class="chip">منتجات المتجر <b>${prods.length}</b></span>` +
+    `<span class="chip">أضفتها أنت <b>${own}</b></span>` +
     `<span class="chip">عروض <b>${off}</b></span>` +
     `<span class="chip">مخفية <b>${hid}</b></span>` +
     `<span class="chip">مخزون منخفض <b>${low}</b></span>` +
