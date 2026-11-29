@@ -31,8 +31,8 @@ body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.j
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 .wrap { min-width: 0; overflow-wrap: anywhere; max-width: 1040px; margin: 0 auto; padding: 20px 20px 130px; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
-.brand img { width: 132px; height: 132px; object-fit: cover; object-position: top; border-radius: 50%; background: var(--sand); }
-.tagline { color: #C8372D; font-weight: 700; font-size: 14px; }
+.brand img { width: 140px; height: auto; display: block; background: none; }
+.tagline { position: relative; z-index: 1; color: #C8372D; font-weight: 700; font-size: 14px; }
 h1 { color: #C8372D; font-size: 28px; margin: 12px 0 4px; }
 .sub { color: var(--ink2); margin: 0 0 6px; }
 .intro { line-height: 1.8; margin: 10px 0; }
@@ -73,6 +73,7 @@ h1 { color: #C8372D; font-size: 28px; margin: 12px 0 4px; }
 .pladd { display: flex; gap: 8px; margin-top: 10px; }
 .pladd .input { flex: 1; }
 .blogo, .slogo { position: relative; }
+.blogo { margin-bottom: -4px; }
 .blogo { --k: 1; } .slogo { --k: 1.045; }
 .dclip { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 calc(100% - 52.4% * var(--k)) 0); pointer-events: none; }
 .drop { position: absolute; background: radial-gradient(circle at 35% 28%, #e8857c 0%, #D2453A 55%, #C8372D 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; top: calc(32.5% * var(--k)); }
@@ -182,7 +183,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=5" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدلية الندى</div></div>
+<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=6" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدلية الندى</div></div>
 <div class="wrap">
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
@@ -203,7 +204,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   </div>
 
   <div class="brand">
-    <div class="blogo"><img src="img/logo.jpg?v=5" alt="شعار صيدلية الندى"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
+    <div class="blogo"><img src="img/logo.jpg?v=6" alt="شعار صيدلية الندى"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
   </div>
   <div class="planrow">
@@ -306,7 +307,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.10';
+const STORE_VER = '3.8.11';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
