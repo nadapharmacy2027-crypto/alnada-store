@@ -32,7 +32,7 @@ body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.j
 .wrap { min-width: 0; overflow-wrap: anywhere; max-width: 1040px; margin: 0 auto; padding: 20px 20px 130px; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
 .brand img { width: 132px; height: 132px; object-fit: cover; object-position: top; border-radius: 50%; background: var(--sand); }
-.tagline { color: var(--ink2); font-size: 14px; }
+.tagline { color: #C8372D; font-weight: 700; font-size: 14px; }
 h1 { font-size: 28px; margin: 12px 0 4px; }
 .sub { color: var(--ink2); margin: 0 0 6px; }
 .intro { line-height: 1.8; margin: 10px 0; }
@@ -74,10 +74,10 @@ h1 { font-size: 28px; margin: 12px 0 4px; }
 .blogo, .slogo { position: relative; }
 .blogo { --k: 1; } .slogo { --k: 1.045; }
 .dclip { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 calc(100% - 52.4% * var(--k)) 0); pointer-events: none; }
-.drop { position: absolute; background: radial-gradient(circle at 35% 28%, #8fd8ba 0%, #2ea877 55%, #1C9D75 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; top: calc(32.5% * var(--k)); }
-.blogo .drop { width: 6px; height: 8px; left: calc(51% - 3px); }
-.slogo .drop { width: 5px; height: 7px; left: calc(51% - 2.5px); }
-.ripple { position: absolute; left: 50%; top: calc(49.6% * var(--k)); width: 14%; height: 2.2%; border: 1.5px solid #1C9D75; border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.3); animation: rippleGo 1.35s ease-out infinite; }
+.drop { position: absolute; background: radial-gradient(circle at 35% 28%, #e8857c 0%, #D2453A 55%, #C8372D 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; top: calc(32.5% * var(--k)); }
+.blogo .drop { width: 4.5px; height: 6px; left: calc(51% - 2.25px); }
+.slogo .drop { width: 3.5px; height: 5px; left: calc(51% - 1.75px); }
+.ripple { position: absolute; left: 50%; top: calc(49.6% * var(--k)); width: 14%; height: 2.2%; border: 1.5px solid #C8372D; border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.3); animation: rippleGo 1.35s ease-out infinite; }
 @keyframes dropFall {
   0% { top: calc(32.5% * var(--k)); transform: scale(1); opacity: 0; }
   7% { top: calc(32.5% * var(--k)); transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(.6,.04,.85,.5); }
@@ -181,7 +181,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=3" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدلية الندى</div></div>
+<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=4" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدلية الندى</div></div>
 <div class="wrap">
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
@@ -202,7 +202,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   </div>
 
   <div class="brand">
-    <div class="blogo"><img src="img/logo.jpg?v=3" alt="شعار صيدلية الندى"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
+    <div class="blogo"><img src="img/logo.jpg?v=4" alt="شعار صيدلية الندى"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
   </div>
   <h1>صيدلية الندى</h1>
@@ -303,7 +303,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.7';
+const STORE_VER = '3.8.8';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
