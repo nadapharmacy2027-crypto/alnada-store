@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>صيدلية الندى</title>
-<meta name="description" content="متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.">
+<title>صيدليات Blue</title>
+<meta name="description" content="متجر صيدليات Blue: منتجات العناية والفيتامينات وعناية الأم والطفل. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.">
 <meta name="theme-color" content="#1A5DA5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Al Nada Pharmacy">
+<meta name="apple-mobile-web-app-title" content="Blue Pharmacy">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="img/icon-192.png">
 <style>
@@ -183,7 +183,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="img/logo.jpg?v=6" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدلية الندى</div></div>
+<div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="logo-blue.jpg" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدليات Blue</div></div>
 <div class="wrap">
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
@@ -204,7 +204,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   </div>
 
   <div class="brand">
-    <div class="blogo"><img src="img/logo.jpg?v=6" alt="شعار صيدلية الندى"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
+    <div class="blogo"><img src="logo-blue.jpg" alt="شعار صيدليات Blue"><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div>
     <div class="tagline">صيدليتكم، وأهل ثقتكم</div>
   </div>
   <div class="planrow">
@@ -245,9 +245,9 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
   </div>
 
   <section class="about">
-  <h1>صيدلية الندى</h1>
+  <h1>صيدليات Blue</h1>
   <p class="sub">تسوّق واطلب عبر واتساب</p>
-  <p class="intro">متجر صيدلية الندى: منتجات العناية والفيتامينات وعناية الأم والطفل بأسعار الصيدلية. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.</p>
+  <p class="intro">متجر صيدليات Blue: منتجات العناية والفيتامينات وعناية الأم والطفل بأسعار الصيدلية. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.</p>
   <p class="caption">أسعار استرشادية تُحدَّث من إدارة الصيدلية. الصور المعنونة «صورة توضيحية» رسوم عامة للقسم وليست صور المنتج الفعلي.</p>
   </section>
   <footer>الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.</footer>
@@ -275,7 +275,7 @@ footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px 
 
 <div id="moreOverlay"></div>
 <div id="moreDrawer" role="dialog" aria-label="الأقسام">
-  <div class="dhead2"><strong>صيدلية الندى</strong><button class="mclose" id="moreX" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="dhead2"><strong>صيدليات Blue</strong><button class="mclose" id="moreX" type="button" aria-label="إغلاق">✕</button></div>
   <div id="moreBody"></div>
 </div>
 
@@ -307,7 +307,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.8.11';
+const STORE_VER = '3.9.0';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -630,7 +630,7 @@ function orderUrl(){
   const L = lines();
   const total = L.reduce((n,l) => n + (pval(l.p.price)||0) * l.qty, 0);
   const unpriced = L.some(l => pval(l.p.price) === null);
-  const out = ['السلام عليكم، أريد الطلب من صيدلية الندى:'];
+  const out = ['السلام عليكم، أريد الطلب من صيدليات Blue:'];
   L.forEach((l,i) => { const pv = pval(l.p.price); out.push(`${i+1}. ${l.p.title} ×${l.qty}${pv!==null ? ' - ' + money(pv*l.qty) : ''}`); });
   if (!unpriced && L.length) out.push(`الإجمالي التقريبي: ${money(total)}`);
   if (name.trim()) out.push('الاسم: ' + name.trim());
@@ -991,7 +991,7 @@ $('moreX').onclick = () => moreOpen(false);
 $('moreOverlay').onclick = () => moreOpen(false);
 $('askFab').onclick = () => $('askDlg').showModal();
 </script>
-<audio id="welcomeSnd" src="media/welcome.mp3" preload="auto"></audio>
+<audio id="welcomeSnd" src="welcome-blue.mp3" preload="auto"></audio>
 <script>
 // صوت الترحيب: مرة واحدة عند فتح التطبيق — تلقائيًا حيث يُسمح، وإلا عند أول لمسة
 (function () {

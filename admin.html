@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة تحكم صيدلية الندى</title>
+<title>لوحة تحكم صيدليات Blue</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="img/logo.jpg">
 <style>
@@ -130,7 +130,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
 <body>
 <div id="toasts"></div>
 <div class="wrap">
-  <h1>لوحة تحكم صيدلية الندى</h1>
+  <h1>لوحة تحكم صيدليات Blue</h1>
   <p class="sub">تعديل الأسعار والخصومات وإضافة الأصناف — التعديلات تظهر لكل العملاء بعد الحفظ بحوالي دقيقة.</p>
 
   <div id="gate">
@@ -160,7 +160,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   </div>
 
   <div id="panel" class="hidden">
-    <div class="topbar"><h1>صيدلية الندى — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.8.2</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
+    <div class="topbar"><h1>صيدليات Blue — لوحة التحكم <span style="font-size:11px;color:var(--ink2);font-weight:400">الإصدار 2.8.2</span></h1><button class="btn btn-main" id="publishBtn" type="button">حفظ ونشر</button></div>
 
     <section class="tabsec on" id="sec-home">
     <div class="callout" style="font-size:13px">
@@ -449,7 +449,7 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
   <div id="moreDrawer" role="dialog" aria-label="المزيد">
     <div class="dhead">
       <div class="dav">ن</div>
-      <div class="dhead-t"><b>صيدلية الندى</b><span>لوحة التحكم</span></div>
+      <div class="dhead-t"><b>صيدليات Blue</b><span>لوحة التحكم</span></div>
       <button class="dclose" id="moreClose" type="button" aria-label="إغلاق">✕</button>
     </div>
     <div class="dlist">
@@ -1811,7 +1811,7 @@ async function posFinish() {
 }
 function invoiceText(inv, items, total) {
   const d = new Date(inv.created_at);
-  return ['صيدلية الندى', 'فاتورة رقم: ' + String(inv.id || '').slice(0, 8), d.toLocaleString('ar'), '------------------']
+  return ['صيدليات Blue', 'فاتورة رقم: ' + String(inv.id || '').slice(0, 8), d.toLocaleString('ar'), '------------------']
     .concat(items.map(i => i.t + ' ×' + i.q + ' = ' + (i.p * i.q).toFixed(2))).concat(['------------------', 'الإجمالي: ' + total.toFixed(2) + ' ر.س']).join(String.fromCharCode(10));
 }
 function showInvoice(inv, items, total) {
@@ -1871,7 +1871,7 @@ async function ordLoad(first) {
   try {
     ORD = await sb('/orders?select=*&order=created_at.desc&limit=150');
     const n = ORD.filter(o => o.status === 'new').length;
-    if (ordSeenNew !== null && n > ordSeenNew) { toast('طلب جديد وصل (' + n + ' جديد)', 'ok'); try { if (window.Notification && Notification.permission === 'granted') new Notification('صيدلية الندى', { body: 'وصل طلب جديد' }); } catch (e) {} }
+    if (ordSeenNew !== null && n > ordSeenNew) { toast('طلب جديد وصل (' + n + ' جديد)', 'ok'); try { if (window.Notification && Notification.permission === 'granted') new Notification('صيدليات Blue', { body: 'وصل طلب جديد' }); } catch (e) {} }
     ordSeenNew = n; window.__ordNew = n; ordBadge(); renderOrders(); renderDash();
   } catch (e) { if (first) status('تعذر جلب الطلبات: ' + e.message, 'err'); }
 }
@@ -2022,7 +2022,7 @@ $('homeGoPos').onclick = () => showTab('pos'); $('homeGoInv').onclick = () => sh
   }
 })();
 </script>
-<audio id="welcomeSnd" src="media/welcome.mp3" preload="auto"></audio>
+<audio id="welcomeSnd" src="welcome-blue.mp3" preload="auto"></audio>
 <script>
 // صوت الترحيب: يُشغَّل مرة واحدة عند فتح التطبيق — مباشرة حيث يسمح النظام، وإلا عند أول لمسة (قيود التشغيل التلقائي)
 (function () {

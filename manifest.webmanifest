@@ -1,7 +1,7 @@
 {
-  "name": "Al Nada Pharmacy",
-  "short_name": "Al Nada",
-  "description": "متجر صيدلية الندى: تسوّق واطلب عبر واتساب",
+  "name": "صيدليات Blue",
+  "short_name": "Blue",
+  "description": "متجر صيدليات Blue: تسوّق واطلب عبر واتساب",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
