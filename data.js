@@ -13,6 +13,14 @@ const DATA = {
    "label": "الأم والطفل"
   },
   {
+   "id": "milk",
+   "label": "ألبان"
+  },
+  {
+   "id": "diapers",
+   "label": "حفاظات"
+  },
+  {
    "id": "personal",
    "label": "العناية الشخصية"
   },
@@ -23,6 +31,10 @@ const DATA = {
   {
    "id": "meds",
    "label": "الأدوية"
+  },
+  {
+   "id": "sexual",
+   "label": "الصحة الجنسية"
   }
  ],
  "products": [

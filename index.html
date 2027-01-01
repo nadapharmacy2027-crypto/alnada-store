@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>صيدليات Blue</title>
 <meta name="description" content="متجر صيدليات Blue: منتجات العناية والفيتامينات وعناية الأم والطفل. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.">
-<meta name="theme-color" content="#1A5DA5">
+<meta name="theme-color" content="#0B3A66">
+<script>try{if(localStorage.getItem("blue-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,13 +18,13 @@
 @font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Tajawal'; src: url('fonts/Tajawal-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#73a89a; --sand:#f4efec; --red:#ed313e; --page:#ffffff; --blue:#1A5DA5; --blue2:#124A87; }
+:root { --ink:#251f21; --ink2:#585254; --ink4:#c0bebf; --hair:#eae9ea; --teal:#0B3A66; --sand:#F3F5F8; --red:#0B3A66; --page:#ffffff; --blue:#0B3A66; --blue2:#072A4D; }
 * { box-sizing: border-box; }
 html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; margin: 0; background: var(--page); color: var(--ink); font-family: 'Tajawal', "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif; }
 body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.jpg') center / cover no-repeat; opacity: .14; z-index: -1; pointer-events: none; }
 #splash { position: fixed; inset: 0; background: #fff; z-index: 9999; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; animation: splashOut .3s ease 1.25s forwards; }
 #splash .capsule { width: 34px; height: 84px; border-radius: 17px; background: linear-gradient(to bottom, var(--teal) 50%, #fff 50%); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 4px 14px rgba(37,31,33,.12); transform: rotate(-135deg) scale(.4); opacity: .0; animation: capIn .55s cubic-bezier(.2,.9,.3,1.2) .05s forwards, capOut .2s ease .62s forwards; }
-#splash img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--sand); opacity: 0; animation: logoIn .3s ease .72s forwards; }
+#splash img { width: 150px; height: auto; border-radius: 0; object-fit: contain; background: none; opacity: 0; animation: logoIn .3s ease .72s forwards; }
 #splash .sname { font-size: 15px; font-weight: 600; color: var(--ink); opacity: 0; animation: logoIn .3s ease .85s forwards; }
 @keyframes capIn { to { transform: rotate(0deg) scale(1); opacity: 1; } }
 @keyframes capOut { to { transform: rotate(0deg) scale(.85); opacity: 0; } }
@@ -31,13 +32,13 @@ body::before { content: ""; position: fixed; inset: 0; background: url('img/bg.j
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 .wrap { min-width: 0; overflow-wrap: anywhere; max-width: 1040px; margin: 0 auto; padding: 20px 20px 130px; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 4px; }
-.brand img { width: 140px; height: auto; display: block; background: none; }
-.tagline { position: relative; z-index: 1; color: #C8372D; font-weight: 700; font-size: 14px; }
-h1 { color: #C8372D; font-size: 28px; margin: 12px 0 4px; }
+.brand img { width: 200px; height: auto; display: block; background: none; }
+.tagline { position: relative; z-index: 1; color: #0B3A66; font-weight: 700; font-size: 14px; }
+h1 { color: #0B3A66; font-size: 28px; margin: 12px 0 4px; }
 .sub { color: var(--ink2); margin: 0 0 6px; }
 .intro { line-height: 1.8; margin: 10px 0; }
 .caption { color: var(--ink2); font-size: 12px; }
-.about { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--line, #e6ebf2); }
+.about { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--line, #dde4ee); }
 .strip { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; }
 .strip img { height: 170px; border-radius: 12px; background: var(--sand); }
 .toolbar { display: flex; gap: 8px; align-items: center; margin: 14px 0 10px; position: sticky; top: 0; z-index: 600; background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: calc(6px + env(safe-area-inset-top, 0px)) 0 6px; }
@@ -56,7 +57,7 @@ h1 { color: #C8372D; font-size: 28px; margin: 12px 0 4px; }
 #bar .btn { flex: 1; padding: 12px 6px; font-size: 14px; white-space: nowrap; }
 .planrow { display: flex; gap: 8px; margin: 12px 0 4px; }
 .planbtn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--hair); border-radius: 12px; background: #fff; font: inherit; cursor: pointer; text-align: start; color: var(--ink); text-decoration: none; }
-.planbtn .pb-ico { width: 38px; height: 38px; border-radius: 50%; background: #eef7f2; display: grid; place-items: center; flex: none; }
+.planbtn .pb-ico { width: 38px; height: 38px; border-radius: 50%; background: #E7EEF7; display: grid; place-items: center; flex: none; }
 .planbtn .pb-ico svg { width: 22px; height: 22px; stroke: var(--teal); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .planbtn .pb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .planbtn .pb-t b { font-size: 14.5px; }
@@ -69,17 +70,18 @@ h1 { color: #C8372D; font-size: 28px; margin: 12px 0 4px; }
 .planbtn .chev { stroke: #fff; }
 .plrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--hair); }
 .plrow .cmain { flex: 1; min-width: 0; }
-.plrow .del { border: 0; background: none; color: var(--red); font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 6px; }
+.plrow .del { border: 0; background: none; color: #585254; font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 6px; }
 .pladd { display: flex; gap: 8px; margin-top: 10px; }
 .pladd .input { flex: 1; }
 .blogo, .slogo { position: relative; }
 .blogo { margin-bottom: -4px; }
+.blogo .dclip, .slogo .dclip { display: none; }
 .blogo { --k: 1; } .slogo { --k: 1.045; }
 .dclip { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 calc(100% - 52.4% * var(--k)) 0); pointer-events: none; }
-.drop { position: absolute; background: radial-gradient(circle at 35% 28%, #e8857c 0%, #D2453A 55%, #C8372D 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; top: calc(32.5% * var(--k)); }
+.drop { position: absolute; background: radial-gradient(circle at 35% 28%, #4E7FB0 0%, #16497C 55%, #0B3A66 100%); border-radius: 50% 50% 58% 58% / 42% 42% 66% 66%; opacity: 0; transform-origin: 50% 100%; animation: dropFall 1.35s ease-in infinite; top: calc(32.5% * var(--k)); }
 .blogo .drop { width: 4.5px; height: 6px; left: calc(51% - 2.25px); }
 .slogo .drop { width: 3.5px; height: 5px; left: calc(51% - 1.75px); }
-.ripple { position: absolute; left: 50%; top: calc(49.6% * var(--k)); width: 14%; height: 2.2%; border: 1.5px solid #C8372D; border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.3); animation: rippleGo 1.35s ease-out infinite; }
+.ripple { position: absolute; left: 50%; top: calc(49.6% * var(--k)); width: 14%; height: 2.2%; border: 1.5px solid #0B3A66; border-radius: 50%; opacity: 0; transform: translateX(-50%) scale(.3); animation: rippleGo 1.35s ease-out infinite; }
 @keyframes dropFall {
   0% { top: calc(32.5% * var(--k)); transform: scale(1); opacity: 0; }
   7% { top: calc(32.5% * var(--k)); transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(.6,.04,.85,.5); }
@@ -169,24 +171,31 @@ body.more-open #moreDrawer { transform: translateX(0); visibility: visible; tran
 .ctile .cact { margin-top: auto; width: 100%; padding-top: 4px; }
 .ctile .cact .btn-add { width: 100%; display: block; box-sizing: border-box; font-size: 12px; padding: 7px 6px; white-space: normal; text-decoration: none; text-align: center; }
 .ctile .cact .stepper { justify-content: center; }
-.cosm-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: #E7F1FB; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
+.cosm-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: #E7EEF7; color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
 .letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
 .letters .chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
 .drugs .more { list-style: none; text-align: center; padding: 10px 0; border: 0; }
 .spin { padding: 14px; text-align: center; color: var(--ink2); font-size: 14px; }
-.oos { display: inline-block; color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.oos { display: inline-block; color: #585254; border: 1px solid #585254; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .tile .oos { margin-top: 4px; }
-.instock { display: inline-block; color: #1C9D75; border: 1px solid #1C9D75; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.instock.low { color: #b45309; border-color: #b45309; }
+.instock { display: inline-block; color: #0B3A66; border: 1px solid #0B3A66; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.instock.low { color: #585254; border-color: #585254; }
 .tile .instock { margin-top: 4px; }
 footer { color: var(--ink2); font-size: 12px; margin-top: 30px; border-top: 1px solid var(--hair); padding-top: 14px; }
+.langbtn { flex: none; direction: ltr; display: inline-flex; align-items: center; gap: 3px; height: 44px; padding: 0 8px; border: 1px solid var(--hair); border-radius: 8px; background: #fff; font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink4); cursor: pointer; white-space: nowrap; }
+.langbtn .l-sep { color: var(--ink4); opacity: .55; font-weight: 400; }
+html[dir="rtl"] .langbtn { order: 9; }
+html[dir="ltr"] .langbtn { order: -9; }
+body:not(.lang-en) .langbtn .l-ar { color: var(--blue); }
+body.lang-en .langbtn .l-en { color: var(--blue); }
+html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="capsule"></div><div class="slogo"><img src="logo-blue.jpg" alt=""><span class="dclip"><span class="drop"></span><span class="ripple"></span></span></div><div class="sname">صيدليات Blue</div></div>
 <div class="wrap">
   <div class="toolbar">
-    <input class="search" id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
+    <input class="search" id="q" type="search" placeholder="ابحث عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
     <button class="btn btn-cart" id="cartBtn" type="button">السلة</button>
   </div>
 
@@ -307,7 +316,7 @@ const money = n => n.toFixed(2) + ' ر.س';
 const pval = p => { const m = (p||'').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
 const $ = id => document.getElementById(id);
 // نسخة المتجر: عند نشر نسخة أحدث يعاد التحميل تلقائيًا حتى لا تبقى نسخة قديمة مفتوحة (السلة محفوظة محليًا)
-const STORE_VER = '3.9.0';
+const STORE_VER = '3.10.0';
 function storeVerCheck() {
   fetch('index.html?nv=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const STORE_VER = '([^']+)'/);
@@ -404,8 +413,9 @@ function scoreLocal(items, q){
     .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.p);
 }
 
+const CAT_IMG = { milk: 'img/cat-baby.png', diapers: 'img/cat-baby.png', sexual: 'img/cat-personal.png' };
 function tileImg(p){
-  const ph = 'img/cat-' + (p.cat || 'skincare') + '.png';
+  const ph = CAT_IMG[p.cat] || ('img/cat-' + (p.cat || 'skincare') + '.png');
   const real = p.photo && p.photo.indexOf('ph-generic') < 0 && p.photo.indexOf('logo.jpg') < 0;
   const src = real ? p.photo : ph;
   return `<img class="ph" src="${src}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${ph}';">` + (real ? '' : '<span class="illus">صورة توضيحية</span>');
@@ -580,7 +590,14 @@ function drawAll(){
     any = true;
     return `<h2>${c.label}</h2>${c.id === 'slim' ? '<p class="caption">مكملات غذائية ومنتجات عناية بالوزن فقط — لا تُعرض هنا أدوية التخسيس الموصوفة، وأسعارها استرشادية.</p>' : ''}<div class="grid">${items.map(tile).join('')}</div>`;
   }).join('');
-  if (activeCat !== 'all') { const items = vis.filter(p => p.cat === activeCat); any = items.length > 0; }
+  if (activeCat !== 'all') {
+    const items = vis.filter(p => p.cat === activeCat);
+    any = items.length > 0;
+    if (!items.length) {
+      const c = DATA.categories.find(x => x.id === activeCat);
+      $('sections').innerHTML = `<h2>${c ? c.label : ''}</h2><p class="caption">ما زال هذا القسم فارغًا. أي منتج تضيفه من لوحة التحكم في هذا القسم يظهر هنا تلقائيًا.</p>`;
+    }
+  }
   $('nores').style.display = 'none';
   bindTiles();
   drawCartState();
@@ -1013,5 +1030,6 @@ $('askFab').onclick = () => $('askDlg').showModal();
   window.addEventListener('load', function () { setTimeout(attempt, 800); });
 })();
 </script>
+<script src="lang.js"></script>
 </body>
 </html>
