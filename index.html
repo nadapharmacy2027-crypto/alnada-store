@@ -1552,6 +1552,8 @@ async function openDrugGroups(){
   b.innerHTML = '<p class="dg-note">كل الأدوية المسجّلة في هيئة الغذاء والدواء، مقسّمة حسب التخصص (' + total + ' صنف). الأدوية التي تُصرف بوصفة تظهر للاستعلام فقط وتُطلب عبر واتساب.</p>' +
     '<div class="mlist">' + (DG || []).map(g => `<button class="mitem" type="button" data-dg="${g.g}"><span class="mt"><b>${g.ar}</b><i>${g.en} · ${g.n} صنف${g.otc ? ' · ' + g.otc + ' بدون وصفة' : ''}</i></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('') + '</div>';
   b.querySelectorAll('[data-dg]').forEach(x => x.onclick = () => openDrugGroup(x.dataset.dg));
+  b.insertAdjacentHTML('beforeend', '<h3 class="msub" style="margin-top:16px">مستلزمات طبية</h3><div class="mlist" id="supList"><p class="caption">جارٍ التحميل…</p></div>');
+  dgSupplies();
 }
 async function openDrugGroup(g){
   const meta = (DG || []).find(x => x.g === g) || { g: g, ar: g, en: '' };
@@ -1562,6 +1564,24 @@ async function openDrugGroup(g){
     try { const r = await fetch('data/dg-' + g + '.json'); DG_ITEMS[g] = r.ok ? await r.json() : []; } catch (e) { DG_ITEMS[g] = []; }
   }
   dgRender(g, 60);
+}
+/* ===== مستلزمات طبية (قائمة عملية للصيدلية) ===== */
+var SUP = null;
+async function dgSupplies(){
+  const box = $('supList'); if (!box) return;
+  if (!SUP) { try { const r = await fetch('data/supplies.json'); SUP = r.ok ? (await r.json()).groups : []; } catch (e) { SUP = []; } }
+  const tot = (SUP || []).reduce((n, x) => n + x.items.length, 0);
+  box.innerHTML = '<p class="dg-note">' + tot + ' مستلزم طبي متوفر أو يُطلب في الصيدلية. الأسعار عند الطلب عبر واتساب.</p>' +
+    (SUP || []).map(g => `<button class="mitem" type="button" data-sg="${g.g}"><span class="mt"><b>${g.ar}</b><i>${g.en} · ${g.items.length} صنف</i></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('');
+  box.querySelectorAll('[data-sg]').forEach(x => x.onclick = () => openSupplyGroup(x.dataset.sg));
+}
+function openSupplyGroup(g){
+  const meta = (SUP || []).find(x => x.g === g) || { ar: g, items: [] };
+  const b = dgBodyEl(); if (!b) return;
+  b.innerHTML = '<div class="dhead" style="margin-bottom:8px"><button class="mini" id="dgBack" type="button">الأقسام ‹</button><strong>' + meta.ar + ' <span class="dg-count">(' + meta.items.length + ')</span></strong></div>' +
+    '<ul class="drugs">' + meta.items.map(it => `<li class="drug"><div class="cmain"><div class="tt">${it[0]}</div>${it[1] ? `<div class="dt">${it[1]}</div>` : ''}</div><span class="otc">مستلزم طبي</span>${askBtn(it[0], 'ask')}</li>`).join('') + '</ul>';
+  $('dgBack').onclick = openDrugGroups;
+  b.scrollTop = 0;
 }
 function dgRender(g, shown){
   const meta = (DG || []).find(x => x.g === g) || { ar: g, en: '' };
