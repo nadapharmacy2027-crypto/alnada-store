@@ -375,6 +375,8 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
   <div class="dhead"><strong>مسح باركود أو QR</strong><button class="mini" id="scanClose" type="button">إغلاق</button></div>
   <video id="scanVid" playsinline muted></video>
   <div class="scan-msg" id="scanMsg">وجّه الكاميرا نحو الباركود أو كود الـQR…</div>
+  <button class="btn" id="scanPick" type="button" style="margin-bottom:10px">اختر صورة من الجهاز</button>
+  <input type="file" id="scanFile" accept="image/*" hidden>
   <label class="field">أو اكتب رقم الباركود<input class="input" id="scanInput" dir="ltr" placeholder="مثال: 6281007123456"></label>
   <button class="btn btn-order" id="scanGo" type="button">ابحث بالكود</button>
 </dialog>
@@ -493,7 +495,7 @@ function drawChips(){
 
 // ترشيح وترتيب محلي بمحرك البحث ثنائي اللغة (أسماء مستعارة + تطبيع + أخطاء إملائية)
 function scoreLocal(items, q){
-  return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.en, p.sci, p.sciAr, p.detail, p.barcode]), q) }))
+  return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.en, p.sci, p.sciAr, p.detail, p.barcode || p.bc]), q) }))
     .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.p);
 }
 
@@ -1179,7 +1181,7 @@ $('askFab').onclick = () => $('askDlg').showModal();
 function byBarcode(code){
   const c = String(code || '').replace(/[^0-9A-Za-z]/g, '');
   if (!c) return null;
-  return DATA.products.find(p => String(p.barcode || '').replace(/[^0-9A-Za-z]/g, '') === c) || null;
+  return DATA.products.find(p => String(p.barcode || p.bc || '').replace(/[^0-9A-Za-z]/g, '') === c) || null;
 }
 function prodImg(p){
   const real = p.photo && p.photo.indexOf('ph-generic') < 0 && p.photo.indexOf('logo.jpg') < 0;
@@ -1195,7 +1197,7 @@ function openProd(id){
       ${p.detail ? `<div class="pd-det">${p.detail}</div>` : ''}
       <div><span class="pd-price">${p.price || ''}</span>${p.was ? `<span class="pd-was">${p.was}</span>` : ''}</div>
       ${stkBadge('p:' + p.id)}
-      ${p.barcode ? `<div class="pd-bc">باركود: ${p.barcode}</div>` : ''}
+      ${(p.barcode || p.bc) ? `<div class="pd-bc">باركود: ${p.barcode || p.bc}</div>` : ''}
       <div class="pd-actions" id="pdActions"></div>
       <div id="pdRev"></div>
     </div>`;
@@ -1290,7 +1292,58 @@ function scanHit(code){
   $('scanMsg').innerHTML = 'الكود <span dir="ltr">' + escTxt(shown) + '</span> مش مسجّل في المتجر. ' +
     '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استفسار عن منتج باركوده: ' + shown) + '" target="_blank" rel="noreferrer">اسأل الصيدلي عنه</a>';
 }
-$('scanBtn').onclick = () => { $('scanDlg').showModal(); $('scanInput').value = ''; $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود أو كود الـQR…'; scanStart(); };
+$('scanBtn').onclick = () => { $('scanDlg').showModal(); $('scanInput').value = ''; $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود أو كود الـQR…'; $('scanFile').value = ''; scanStart(); };
+function loadImgEl(url){
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = url; });
+}
+function shrinkImg(url, max){
+  return loadImgEl(url).then(im => {
+    const s = Math.min(1, max / Math.max(im.width || 1, im.height || 1));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.width * s));
+    c.height = Math.max(1, Math.round(im.height * s));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  }).catch(() => url);
+}
+async function scanImage(file){
+  const msg = $('scanMsg');
+  if (!file) return;
+  if (file.type && file.type.indexOf('image') !== 0) { msg.textContent = 'الملف مش صورة — اختر صورة فيها باركود أو QR.'; return; }
+  scanStop();
+  msg.textContent = 'جارٍ قراءة الكود من الصورة…';
+  const url = URL.createObjectURL(file);
+  try {
+    let text = '';
+    if (window.ZXing && ZXing.BrowserMultiFormatReader) {
+      try {
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+          ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A,
+          ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39,
+          ZXing.BarcodeFormat.QR_CODE
+        ]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        const reader = new ZXing.BrowserMultiFormatReader(hints, 200);
+        try { const r1 = await reader.decodeFromImageUrl(url); if (r1) text = r1.getText(); } catch (e1) {}
+        if (!text) { try { const r2 = await reader.decodeFromImageUrl(await shrinkImg(url, 1600)); if (r2) text = r2.getText(); } catch (e2) {} }
+      } catch (e) {}
+    }
+    if (!text && 'BarcodeDetector' in window) {
+      try {
+        const im = await loadImgEl(url);
+        const codes = await new BarcodeDetector({ formats: ['ean_13','ean_8','code_128','code_39','upc_a','upc_e','qr_code'] }).detect(im);
+        if (codes && codes.length) text = codes[0].rawValue;
+      } catch (e) {}
+    }
+    if (text) { scanHit(text); return; }
+    msg.textContent = 'مقدرتش ألاقي كود واضح في الصورة دي — جرّب صورة أقرب وأوضح، أو اكتب الكود تحت.';
+  } finally {
+    try { URL.revokeObjectURL(url); } catch (e) {}
+  }
+}
+$('scanPick').onclick = () => $('scanFile').click();
+$('scanFile').onchange = () => { const f = $('scanFile').files && $('scanFile').files[0]; $('scanFile').value = ''; if (f) scanImage(f); };
 $('scanClose').onclick = () => { scanStop(); $('scanDlg').close(); };
 $('scanDlg').addEventListener('close', scanStop);
 $('scanGo').onclick = () => { const v = $('scanInput').value.trim(); if (v) scanHit(v); };
