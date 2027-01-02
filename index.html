@@ -371,12 +371,12 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
 <dialog id="ordDlg" aria-label="طلباتي"><div id="ordBody"></div></dialog>
 <dialog id="loyDlg" aria-label="نقاطي"><div id="loyBody"></div></dialog>
 
-<dialog id="scanDlg" aria-label="مسح الباركود">
-  <div class="dhead"><strong>مسح الباركود</strong><button class="mini" id="scanClose" type="button">إغلاق</button></div>
+<dialog id="scanDlg" aria-label="مسح باركود أو QR">
+  <div class="dhead"><strong>مسح باركود أو QR</strong><button class="mini" id="scanClose" type="button">إغلاق</button></div>
   <video id="scanVid" playsinline muted></video>
-  <div class="scan-msg" id="scanMsg">وجّه الكاميرا نحو الباركود…</div>
-  <label class="field">أو اكتب رقم الباركود<input class="input" id="scanInput" dir="ltr" inputmode="numeric" placeholder="مثال: 6281007123456"></label>
-  <button class="btn btn-order" id="scanGo" type="button">ابحث بالباركود</button>
+  <div class="scan-msg" id="scanMsg">وجّه الكاميرا نحو الباركود أو كود الـQR…</div>
+  <label class="field">أو اكتب رقم الباركود<input class="input" id="scanInput" dir="ltr" placeholder="مثال: 6281007123456"></label>
+  <button class="btn btn-order" id="scanGo" type="button">ابحث بالكود</button>
 </dialog>
 
 <dialog id="infoDlg" aria-label="معلومات الصيدلية">
@@ -1246,7 +1246,7 @@ async function scanStart(){
     v.style.display = '';
     v.srcObject = SCAN.stream;
     await v.play();
-    msg.textContent = 'وجّه الكاميرا نحو الباركود…';
+    msg.textContent = 'وجّه الكاميرا نحو الباركود أو كود الـQR…';
     if ('BarcodeDetector' in window) {
       SCAN.detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
       SCAN.timer = setInterval(async () => {
@@ -1274,15 +1274,23 @@ async function scanStart(){
     msg.textContent = 'محتاجين إذن الكاميرا عشان نمسح الباركود — اسمح بالكاميرا من إعدادات التطبيق أو اكتب الباركود تحت.';
   }
 }
+function escTxt(v){ return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function scanHit(code){
   scanStop();
-  const p = byBarcode(code);
+  const raw = String(code || '').trim();
+  const p = byBarcode(raw);
   if (p) { $('scanDlg').close(); openProd(p.id); return; }
-  const clean = String(code).replace(/[^0-9A-Za-z]/g, '');
-  $('scanMsg').innerHTML = 'الباركود <span dir="ltr">' + clean + '</span> مش مسجّل في المتجر. ' +
-    '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استفسار عن منتج باركوده: ' + clean) + '" target="_blank" rel="noreferrer">اسأل الصيدلي عنه</a>';
+  if (/^https?:\/\//i.test(raw)) {
+    $('scanMsg').innerHTML = 'الكود فيه رابط:<br><span dir="ltr" style="word-break:break-all;font-size:12px">' + escTxt(raw) + '</span><br>' +
+      '<a href="' + escTxt(raw) + '" target="_blank" rel="noreferrer">افتح الرابط</a>';
+    return;
+  }
+  const clean = raw.replace(/[^0-9A-Za-z]/g, '');
+  const shown = clean || raw.slice(0, 60);
+  $('scanMsg').innerHTML = 'الكود <span dir="ltr">' + escTxt(shown) + '</span> مش مسجّل في المتجر. ' +
+    '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استفسار عن منتج باركوده: ' + shown) + '" target="_blank" rel="noreferrer">اسأل الصيدلي عنه</a>';
 }
-$('scanBtn').onclick = () => { $('scanDlg').showModal(); $('scanInput').value = ''; $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود…'; scanStart(); };
+$('scanBtn').onclick = () => { $('scanDlg').showModal(); $('scanInput').value = ''; $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود أو كود الـQR…'; scanStart(); };
 $('scanClose').onclick = () => { scanStop(); $('scanDlg').close(); };
 $('scanDlg').addEventListener('close', scanStop);
 $('scanGo').onclick = () => { const v = $('scanInput').value.trim(); if (v) scanHit(v); };
