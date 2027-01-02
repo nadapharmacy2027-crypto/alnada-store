@@ -238,6 +238,27 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
         <ul id="dpList" style="padding-inline-start:18px;font-size:13px"></ul>
       </div>
       <div style="font-size:12px;color:var(--ink2);margin-top:6px">يصل تغيير الرقم لكل العملاء بعد «حفظ ونشر»، لكل أزرار واتساب في المتجر.</div>
+      <div style="border-top:1px solid var(--hair);margin-top:14px;padding-top:10px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">بيانات الفرع والتواصل (تظهر للعميل في «الفرع والتواصل»)</div>
+        <label class="field">اسم الفرع<input class="input" id="sBrName" placeholder="صيدلية بلو ميد — فرع ٤، حي طويق"></label>
+        <label class="field">العنوان<input class="input" id="sBrAddr" placeholder="الرياض، حي طويق، شارع سليمان بن عبدالملك"></label>
+        <label class="field">المواعيد<input class="input" id="sBrHours" placeholder="٢٤ ساعة — طول الأسبوع"></label>
+        <label class="field">هاتف الفرع (اختياري)<input class="input" id="sBrPhone" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"></label>
+        <label class="field">رابط الموقع على الخريطة (اختياري)<input class="input" id="sBrMap" dir="ltr" placeholder="https://maps.app.goo.gl/..."></label>
+        <label class="field">سياسة الإرجاع والاستبدال (كل سطر يظهر كفقرة)<textarea class="input" id="sReturns" rows="4" placeholder="اكتب شروط الإرجاع والاستبدال كما تريد أن تظهر للعميل"></textarea></label>
+        <div style="font-size:12px;color:var(--ink2);margin-top:6px">تظهر هذه البيانات في المتجر بعد «حفظ ونشر».</div>
+      </div>
+      <div style="border-top:1px solid var(--hair);margin-top:14px;padding-top:10px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">إعدادات التوصيل (تظهر للعميل في السلة)</div>
+        <div class="grid2">
+          <label class="field">سعر التوصيل (ر.س)<input class="input" id="sDelFee" dir="ltr" inputmode="decimal" placeholder="0"></label>
+          <label class="field">توصيل مجاني فوق (ر.س)<input class="input" id="sDelFree" dir="ltr" inputmode="decimal" placeholder="150"></label>
+        </div>
+        <label class="field">أقل قيمة للطلب للتوصيل (ر.س)<input class="input" id="sDelMin" dir="ltr" inputmode="decimal" placeholder="0"></label>
+        <label class="field">وقت التوصيل التقريبي<input class="input" id="sDelEta" placeholder="٣٠–٦٠ دقيقة"></label>
+        <label class="field">مناطق التوصيل (كل منطقة في سطر)<textarea class="input" id="sDelAreas" rows="3" placeholder="حي طويق&#10;حي العوالي"></textarea></label>
+        <div style="font-size:12px;color:var(--ink2);margin-top:6px">تُحسب في سلة العميل بعد «حفظ ونشر».</div>
+      </div>
     </div>
         </section>
 
@@ -387,6 +408,13 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
     <div id="ordList"></div>
     </section>
 
+    <section class="tabsec" id="sec-reviews">
+    <div class="rowhead"><h2>تقييمات العملاء</h2><button class="btn" id="rvRefresh" type="button">تحديث</button></div>
+    <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
+    <div class="dt" style="margin-bottom:8px">التقييمات الجديدة تظهر للعميل بعد اعتمادها من هنا. «إخفاء» يرجّعها لقائمة الانتظار، و«حذف» يمسحها نهائيًا.</div>
+    <div id="rvList"></div>
+    </section>
+
     <section class="tabsec" id="sec-pos">
     <div class="rowhead"><h2>البيع بالباركود</h2></div>
     <div class="sbwarn" data-sbneed>ربط قاعدة البيانات غير مفعّل بعد.</div>
@@ -453,6 +481,16 @@ caption { text-align: right; color: var(--ink2); font-size: 12px; padding: 6px 0
       <button class="dclose" id="moreClose" type="button" aria-label="إغلاق">✕</button>
     </div>
     <div class="dlist">
+      <button class="ditem" id="d-orders" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        <span class="ditem-t"><b>الطلبات</b><i>طلبات العملاء وتغيير حالتها</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="ditem" id="d-reviews" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>
+        <span class="ditem-t"><b>تقييمات العملاء</b><i>اعتماد أو إخفاء التقييمات</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
       <button class="ditem" id="d-offers" type="button">
         <svg viewBox="0 0 24 24"><path d="M20.6 13.4L11 3.8a2 2 0 0 0-1.4-.6H4a1 1 0 0 0-1 1v5.6c0 .5.2 1 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
         <span class="ditem-t"><b>العروض</b><i>إضافة وتعديل العروض</i></span>
@@ -595,6 +633,7 @@ function toast(msg, cls) {
   setTimeout(() => t.classList.add('show'), 20);
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 5000);
 }
+function numOrNull(v){ v = String(v==null?'':v).replace(/[^0-9.\-]/g,''); if(v==='') return null; const n=parseFloat(v); return isNaN(n)?null:n; }
 function status(msg, cls) {
   $('status').textContent = msg; $('status').className = cls || '';
   if (msg) toast(msg, cls === 'err' ? 'err' : (cls === 'ok' ? 'ok' : 'info'));
@@ -619,6 +658,19 @@ async function loadData() {
   DATA = JSON.parse(txt.slice(start, end + 1));
   DATA.settings = DATA.settings || {};
   $('sWa').value = DATA.settings.wa || '';
+  const _b = DATA.settings.branch || {};
+  $('sBrName').value = _b.name || '';
+  $('sBrAddr').value = _b.address || '';
+  $('sBrHours').value = _b.hours || '';
+  $('sBrPhone').value = _b.phone || '';
+  $('sBrMap').value = _b.map || '';
+  $('sReturns').value = DATA.settings.returns || '';
+  const _dl = DATA.settings.delivery || {};
+  $('sDelFee').value = _dl.fee === undefined ? '' : _dl.fee;
+  $('sDelFree').value = _dl.freeOver === undefined ? '' : _dl.freeOver;
+  $('sDelMin').value = _dl.minOrder === undefined ? '' : _dl.minOrder;
+  $('sDelEta').value = _dl.eta || '';
+  $('sDelAreas').value = (_dl.areas || []).join('\n');
   $('sFullCat').checked = DATA.settings.fullCatalog !== false;
   $('sShowSeed').checked = DATA.settings.showSeed !== false;
   $('sShowStock').checked = DATA.settings.showStock !== false;
@@ -937,6 +989,7 @@ const TABS = [
   ['view', 'عرض تطبيق العميل وترتيب الأقسام.'],
   ['sset', 'إعدادات المتجر.'],
   ['orders', 'طلبات العملاء وحالاتها.'],
+  ['reviews', 'تقييمات العملاء: اعتماد أو إخفاء أو حذف.'],
   ['pos', 'بيع بالباركود وفاتورة.'],
   ['inv', 'جرد الكميات بالباركود.'],
   ['staff', 'المستخدمون وسجل النشاط.'],
@@ -947,7 +1000,8 @@ function showTab(id) {
     const s = $('sec-' + t[0]); if (s) s.classList.toggle('on', t[0] === id);
     const b = $('tab-' + t[0]); if (b) b.classList.toggle('on', t[0] === id);
   });
-  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', ['offers','rep','orders','pos','inv','staff','dash','link','view','sset'].indexOf(id) > -1);
+  const mb = $('tab-more'); if (mb) mb.classList.toggle('on', ['offers','rep','orders','reviews','pos','inv','staff','dash','link','view','sset'].indexOf(id) > -1);
+  if (id === 'reviews' && typeof rvLoad === 'function') rvLoad();
   window.scrollTo(0, 0);
 }
 TABS.forEach(t => {
@@ -964,6 +1018,8 @@ function moreOpen(on) { document.body.classList.toggle('more-open', on); }
 $('tab-more').onclick = () => moreOpen(true);
 $('moreOverlay').onclick = () => moreOpen(false);
 $('moreClose').onclick = () => moreOpen(false);
+$('d-orders').onclick = () => { moreOpen(false); showTab('orders'); ordLoad(false); };
+$('d-reviews').onclick = () => { moreOpen(false); showTab('reviews'); rvLoad(); };
 $('d-offers').onclick = () => { moreOpen(false); showTab('offers'); };
 $('d-rep').onclick = () => { moreOpen(false); showTab('rep'); if (typeof sbOn === 'function' && sbOn()) srRun(); };
 let rowSearchT = null;
@@ -1006,6 +1062,7 @@ $('sShowStock').onchange = () => {
   status($('sShowStock').checked ? 'سيظهر رصيد الصيدلية للعملاء. اضغط «حفظ ونشر».' : 'سيُخفى رصيد الصيدلية مؤقتًا (دون حذفه). اضغط «حفظ ونشر».', 'ok');
 };
 $('sWa').oninput = markDirty;
+['sBrName','sBrAddr','sBrHours','sBrPhone','sBrMap','sReturns','sDelFee','sDelFree','sDelMin','sDelEta','sDelAreas'].forEach(function(id){ var el=$(id); if (el) el.oninput = markDirty; });
 
 // ===== مدير المخزون: بحث في القاعدة كلها وضبط التوفر لكل صنف =====
 function stockMap() { DATA.settings = DATA.settings || {}; DATA.settings.stock = DATA.settings.stock || {}; DATA.settings.stockLabels = DATA.settings.stockLabels || {}; return DATA.settings.stock; }
@@ -1595,6 +1652,21 @@ $('publishBtn').onclick = async () => {
     DATA.settings.stockMode = $('sStockMode').checked;
     const wa = $('sWa').value.replace(/[^0-9]/g, '');
     if (wa) DATA.settings.wa = wa;
+    DATA.settings.branch = {
+      name: $('sBrName').value.trim(),
+      address: $('sBrAddr').value.trim(),
+      hours: $('sBrHours').value.trim(),
+      phone: $('sBrPhone').value.trim(),
+      map: $('sBrMap').value.trim()
+    };
+    DATA.settings.returns = $('sReturns').value.trim();
+    DATA.settings.delivery = {
+      fee: numOrNull($('sDelFee').value),
+      freeOver: numOrNull($('sDelFree').value),
+      minOrder: numOrNull($('sDelMin').value),
+      eta: $('sDelEta').value.trim(),
+      areas: $('sDelAreas').value.split('\n').map(x => x.trim()).filter(Boolean)
+    };
     const body = 'const DATA = ' + JSON.stringify(DATA, null, 1) + ';\n';
     const res = await api('/repos/' + OWNER + '/' + REPO + '/contents/data.js', {
       method: 'PUT',
@@ -1864,7 +1936,8 @@ function renderInv() { renderInvList(); }
 
 // ===== الطلبات =====
 let ORD = [], ordFilter = 'all', ordSeenNew = null;
-const ORD_ST = { new: 'جديد', preparing: 'قيد التجهيز', delivered: 'تم التسليم' };
+const ORD_ST = { new: 'جديد', preparing: 'قيد التجهيز', ready: 'جاهز', out: 'في الطريق', done: 'تم التسليم', delivered: 'تم التسليم', cancelled: 'ملغي' };
+const ORD_FLOW = [['new','جديد'],['preparing','قيد التجهيز'],['ready','جاهز'],['out','في الطريق'],['done','تم التسليم'],['cancelled','ملغي']];
 const ORD_KIND = { cart: 'طلب سلة', photo: 'طلب بالصورة', monthly: 'أدويتي الشهرية' };
 async function ordLoad(first) {
   if (!sbOn()) return;
@@ -1878,23 +1951,54 @@ async function ordLoad(first) {
 function ordBadge() { const b = $('tab-more'); if (!b) return; let i = b.querySelector('.tbadge'); const n = window.__ordNew || 0; if (n) { if (!i) { i = document.createElement('i'); i.className = 'tbadge'; b.appendChild(i); } i.textContent = n; } else if (i) i.remove(); }
 function renderOrders() {
   const cnt = s => ORD.filter(o => s === 'all' || o.status === s).length;
-  $('ordFilter').innerHTML = [['all', 'الكل'], ['new', 'جديد'], ['preparing', 'قيد التجهيز'], ['delivered', 'تم التسليم']].map(x => `<button class="chip${ordFilter === x[0] ? ' on' : ''}" data-of="${x[0]}" type="button" style="${ordFilter === x[0] ? 'background:var(--teal);color:#fff' : ''}">${x[1]} <b style="${ordFilter === x[0] ? 'color:#fff' : ''}">${cnt(x[0])}</b></button>`).join('');
+  $('ordFilter').innerHTML = [['all', 'الكل']].concat(ORD_FLOW).map(x => `<button class="chip${ordFilter === x[0] ? ' on' : ''}" data-of="${x[0]}" type="button" style="${ordFilter === x[0] ? 'background:var(--teal);color:#fff' : ''}">${x[1]} <b style="${ordFilter === x[0] ? 'color:#fff' : ''}">${cnt(x[0])}</b></button>`).join('');
   $('ordFilter').querySelectorAll('[data-of]').forEach(b => b.onclick = () => { ordFilter = b.dataset.of; renderOrders(); });
   const list = ORD.filter(o => ordFilter === 'all' || o.status === ordFilter);
   $('ordList').innerHTML = list.length ? list.map(o => {
     const items = Array.isArray(o.items) ? o.items : [];
-    const nx = o.status === 'new' ? ['preparing', 'بدء التجهيز'] : o.status === 'preparing' ? ['delivered', 'تم التسليم'] : null;
-    return `<div class="pcard${o.status === 'new' ? ' offer' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${ORD_KIND[o.kind] || 'طلب'}</b><span class="srctag">${ORD_ST[o.status] || esc(o.status)}</span></div>
+    return `<div class="pcard${o.status === 'new' ? ' offer' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${ORD_KIND[o.kind] || 'طلب'}${o.code ? ' · <span dir="ltr" style="letter-spacing:1px">' + esc(o.code) + '</span>' : ''}</b><span class="srctag">${ORD_ST[o.status] || esc(o.status)}</span></div>
       <div class="dt">${esc(new Date(o.created_at).toLocaleString('ar'))}${o.customer_name ? ' · ' + esc(o.customer_name) : ''}${o.customer_phone ? ' · <span dir="ltr">' + esc(o.customer_phone) + '</span>' : ''}${o.handover ? ' · ' + esc(o.handover) : ''}</div>
       ${items.length ? '<div style="font-size:13px;margin-top:4px">' + items.map(i => esc(i.t) + ' ×' + i.q).join('<br>') + '</div>' : (o.kind === 'photo' ? '<div class="dt">العميل سيرسل صورة العلاج أو الوصفة على واتساب.</div>' : o.kind === 'monthly' ? '<div class="dt">طلب أدوية شهرية: القائمة وصلت على واتساب.</div>' : '')}
       ${+o.total ? `<div style="margin-top:4px"><b>${(+o.total).toFixed(2)} ر.س</b></div>` : ''}
-      <div class="pcard-act">${nx ? `<button class="btn btn-main" data-ost="${o.id}" data-to="${nx[0]}" type="button">${nx[1]}</button>` : ''}${o.status !== 'delivered' ? '' : ''}${o.customer_phone ? `<a class="btn" target="_blank" rel="noreferrer" href="https://wa.me/${String(o.customer_phone).replace(/[^0-9]/g, '').replace(/^0/, '966')}">واتساب العميل</a>` : ''}</div></div>`;
+      <div class="pcard-act"><select class="input" data-ostsel="${o.id}" style="max-width:150px">${ORD_FLOW.map(st => `<option value="${st[0]}"${(o.status === st[0] || (st[0] === 'done' && o.status === 'delivered')) ? ' selected' : ''}>${st[1]}</option>`).join('')}</select>${o.customer_phone ? `<a class="btn" target="_blank" rel="noreferrer" href="https://wa.me/${String(o.customer_phone).replace(/[^0-9]/g, '').replace(/^0/, '966')}">واتساب العميل</a>` : ''}</div></div>`;
   }).join('') : '<div class="dt" style="text-align:center;padding:18px">لا طلبات في هذا التصنيف.</div>';
-  $('ordList').querySelectorAll('[data-ost]').forEach(b => b.onclick = async () => {
+  $('ordList').querySelectorAll('[data-ostsel]').forEach(sel => sel.onchange = async () => {
     if (!can('orders')) { status('ليس لديك صلاحية الطلبات.', 'err'); return; }
-    try { await sb('/orders?id=eq.' + b.dataset.ost, { method: 'PATCH', prefer: 'return=minimal', body: { status: b.dataset.to } }); actLog('order-status', { id: b.dataset.ost.slice(0, 8), to: b.dataset.to }); await ordLoad(false); } catch (e) { status(e.message, 'err'); }
+    try { await sb('/orders?id=eq.' + sel.dataset.ostsel, { method: 'PATCH', prefer: 'return=minimal', body: { status: sel.value } }); actLog('order-status', { id: sel.dataset.ostsel.slice(0, 8), to: sel.value }); status('تم تحديث حالة الطلب — يشوفها العميل في «طلباتي» فورًا.', 'ok'); await ordLoad(false); } catch (e) { status(e.message, 'err'); }
   });
 }
+
+// ===== تقييمات العملاء =====
+async function rvLoad() {
+  if (!sbOn()) return;
+  try {
+    const rows = await sb('/reviews?select=*&order=created_at.desc&limit=200');
+    const st = r => r.status === 'approved' ? 'معتمد' : 'بانتظار المراجعة';
+    $('rvList').innerHTML = rows.length ? rows.map(r => {
+      const pid = String(r.product_id || '');
+      const p = (DATA.products || []).find(x => String(x.id) === pid);
+      return `<div class="pcard${r.status !== 'approved' ? ' offer' : ''}">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b style="color:#E0A33B;letter-spacing:1px">${'★'.repeat(Math.max(0, Math.min(5, +r.stars || 0)))}</b><span class="srctag">${st(r)}</span></div>
+        <div class="dt">${esc(new Date(r.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short', numberingSystem: 'latn' }))} · ${esc(p ? p.title : pid)}</div>
+        ${r.body ? `<div style="font-size:13px;margin-top:4px">${esc(r.body)}</div>` : ''}
+        <div class="pcard-act">
+          ${r.status !== 'approved' ? `<button class="btn btn-main" data-rvok="${r.id}" type="button">اعتماد</button>` : `<button class="btn" data-rvno="${r.id}" type="button">إخفاء</button>`}
+          <button class="btn btn-danger" data-rvdel="${r.id}" type="button">حذف</button>
+        </div></div>`;
+    }).join('') : '<div class="dt" style="text-align:center;padding:18px">لا تقييمات بعد.</div>';
+    $('rvList').querySelectorAll('[data-rvok]').forEach(b => b.onclick = async () => {
+      try { await sb('/reviews?id=eq.' + b.dataset.rvok, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'approved' } }); actLog('review-approve', { id: b.dataset.rvok.slice(0, 8) }); status('تم اعتماد التقييم — ظهر للعملاء.', 'ok'); rvLoad(); } catch (e) { status(e.message, 'err'); }
+    });
+    $('rvList').querySelectorAll('[data-rvno]').forEach(b => b.onclick = async () => {
+      try { await sb('/reviews?id=eq.' + b.dataset.rvno, { method: 'PATCH', prefer: 'return=minimal', body: { status: 'pending' } }); actLog('review-hide', { id: b.dataset.rvno.slice(0, 8) }); status('تم إخفاء التقييم عن العملاء.', 'ok'); rvLoad(); } catch (e) { status(e.message, 'err'); }
+    });
+    $('rvList').querySelectorAll('[data-rvdel]').forEach(b => b.onclick = async () => {
+      if (!confirm('حذف التقييم نهائيًا؟')) return;
+      try { await sb('/reviews?id=eq.' + b.dataset.rvdel, { method: 'DELETE', prefer: 'return=minimal' }); actLog('review-delete', { id: b.dataset.rvdel.slice(0, 8) }); status('حُذف التقييم.', 'ok'); rvLoad(); } catch (e) { status(e.message, 'err'); }
+    });
+  } catch (e) { status('تعذر جلب التقييمات: ' + e.message, 'err'); }
+}
+$('rvRefresh').onclick = () => rvLoad();
 
 // ===== المستخدمون =====
 let STAFF = [], curStaff = null;
@@ -1905,7 +2009,7 @@ async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new Text
 async function loadStaff() { STAFF = await sb('/staff?select=*&order=created_at.asc'); renderStaff(); actList(); }
 async function actList() { try { const r = await sb('/activity_log?select=*&order=created_at.desc&limit=60'); $('actList').innerHTML = r.map(a => `<div class="audrow"><span class="at">${esc(new Date(a.created_at).toLocaleString('ar', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span><span>${esc(a.who || '')}: ${esc(a.action)} ${esc(a.detail ? JSON.stringify(a.detail) : '')}</span></div>`).join('') || '<div class="dt">لا نشاط بعد.</div>'; } catch (e) {} }
 function applyPerms() {
-  const map = { 'd-orders': 'orders', 'd-pos': 'pos', 'd-inv': 'inv', 'd-staff': 'staff', 'd-rep': 'rep', 'd-offers': 'settings', 'd-dash': 'rep', 'd-view': 'settings', 'd-sset': 'settings', 'd-link': 'settings' };
+  const map = { 'd-reviews': 'settings', 'd-orders': 'orders', 'd-pos': 'pos', 'd-inv': 'inv', 'd-staff': 'staff', 'd-rep': 'rep', 'd-offers': 'settings', 'd-dash': 'rep', 'd-view': 'settings', 'd-sset': 'settings', 'd-link': 'settings' };
   Object.keys(map).forEach(id => { const e = $(id); if (e) e.style.display = can(map[id]) ? '' : 'none'; });
   ['prods', 'stock'].forEach(t => { const e = $('tab-' + t); if (e) e.style.display = can('settings') ? '' : 'none'; });
   $('publishBtn').style.display = can('settings') ? '' : 'none';

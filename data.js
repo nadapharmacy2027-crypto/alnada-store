@@ -417,6 +417,8 @@ const DATA = {
   }
  ],
  "settings": {
+  "delivery": {"fee":0,"freeOver":null,"minOrder":null,"eta":"٣٠–٦٠ دقيقة","areas":[]},
+  "branch": {"name":"فرع ٤ — حي طويق","address":"الرياض، حي طويق، شارع سليمان بن عبدالملك","hours":"مفتوح ٢٤ ساعة طول الأسبوع","phone":"0562943525","map":""},
   "wa": "966593864479",
   "fullCatalog": true,
   "showSeed": true,

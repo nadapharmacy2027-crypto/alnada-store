@@ -189,6 +189,67 @@ html[dir="ltr"] .langbtn { order: -9; }
 body:not(.lang-en) .langbtn .l-ar { color: var(--blue); }
 body.lang-en .langbtn .l-en { color: var(--blue); }
 html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
+
+/* --- product sheet, barcode scan, info --- */
+.ord-code { margin-top:10px; padding:10px 12px; border:1px dashed var(--blue); border-radius:10px; font-size:13px; color:var(--ink); display:flex; align-items:center; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+.ord-code b { letter-spacing:2px; direction:ltr; font-size:15px; color:var(--blue); }
+.od-res { margin-top:12px; padding:12px; border:1px solid var(--hair); border-radius:12px; background:#fff; }
+.loy-big { font-size:34px; font-weight:800; color:var(--blue); line-height:1.2; }
+.loy-big span { font-size:14px; font-weight:700; color:var(--ink2); }
+#ordDlg, #loyDlg { padding: 0; overflow: hidden; max-height: 90vh; }
+#ordDlg > div, #loyDlg > div { max-height: 90vh; display: flex; flex-direction: column; }
+#prodDlg { max-height: 92vh; }
+#prodDlg > div { max-height: 92vh; overflow-y: auto; }
+.pd-photo { max-height: 280px; }
+.od-top { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--hair); }
+.od-body { padding:14px 16px 18px; max-height: calc(90vh - 56px); overflow:auto; }
+.od-h { font-size:12.5px; font-weight:700; color:var(--ink2); margin:0 0 8px; }
+.od-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--hair); border-radius:12px; margin-bottom:8px; background:#fff; }
+.od-row .c { font-weight:700; letter-spacing:1.5px; direction:ltr; font-size:15px; }
+.od-row .d { font-size:12px; color:var(--ink2); }
+.od-row .mini { min-width:64px; text-align:center; white-space:nowrap; }
+.dlv-ic { width:17px; height:17px; color:var(--blue); vertical-align:-3px; margin-left:6px; flex:none; }
+.dlv { margin:8px 0 10px; padding:9px 12px; border:1px solid var(--hair); border-radius:10px; background:var(--sand); font-size:13px; line-height:1.7; }
+.dlv .dt { color:var(--ink2); margin-top:2px; }
+.tl { list-style:none; padding:0; margin:12px 0 0; }
+.tl li { display:flex; gap:10px; padding:7px 0; }
+.tl .dot { width:13px; height:13px; border-radius:50%; border:2px solid var(--hair); flex:none; margin-top:4px; background:#fff; }
+.tl li.on .dot { background:var(--blue); border-color:var(--blue); }
+.tl li.on .t { font-weight:700; color:var(--ink); }
+.tl .t { font-size:14px; color:var(--ink2); }
+.tl .s { font-size:12px; color:var(--ink2); }
+.stars { color:#E0A33B; letter-spacing:1px; font-size:14px; direction:ltr; display:inline-block; }
+.pd-sec { border-top:1px solid var(--hair); margin-top:14px; padding-top:12px; }
+.pd-sec-t { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+.pd-sec-t .d { font-size:12px; font-weight:400; color:var(--ink2); }
+.rv { border-top:1px solid var(--hair); padding:8px 0; }
+.rv .b { font-size:13px; color:var(--ink2); margin-top:2px; }
+.starpick { display:flex; gap:8px; font-size:26px; color:#CFCFCF; direction:ltr; margin:6px 0 10px; }
+.starpick b { cursor:pointer; font-weight:400; }
+.starpick b.on { color:#E0A33B; }
+#prodDlg { padding: 0; overflow: hidden; }
+.pd-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--hair); }
+.pd-photo { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--sand); display: block; }
+.pd-body { padding: 14px 16px 18px; }
+.pd-title { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.pd-det { font-size: 13px; color: var(--ink2); margin-bottom: 8px; }
+.pd-price { font-size: 20px; font-weight: 700; color: var(--blue); }
+.pd-was { font-size: 13px; color: var(--ink4); text-decoration: line-through; margin-inline-start: 8px; }
+.pd-bc { font-size: 11.5px; color: var(--ink2); margin-top: 8px; direction: ltr; text-align: start; }
+.pd-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+.pd-actions .btn { flex: 1; }
+#scanBtn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
+#scanBtn svg { width: 22px; height: 22px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#scanDlg video { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 4 / 3; object-fit: cover; }
+.scan-msg { font-size: 13px; color: var(--ink2); margin: 8px 0; min-height: 18px; }
+.info h3 { font-size: 15px; margin: 14px 0 6px; color: var(--blue2); }
+.info h3:first-child { margin-top: 2px; }
+.info p { font-size: 13.5px; line-height: 1.9; margin: 0 0 8px; color: var(--ink); }
+.info a { color: var(--blue); }
+.tile [data-open] { cursor: pointer; }
+.promo { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 2px; padding: 10px 14px; border-radius: 12px; background: #E7EEF7; color: var(--blue2); font-size: 13.5px; font-weight: 700; text-align: center; line-height: 1.5; }
+.promo svg { width: 18px; height: 18px; flex: none; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.promo-inline { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: #E7EEF7; color: var(--blue2); font-size: 12.5px; font-weight: 700; text-align: center; }
 </style>
 </head>
 <body>
@@ -196,6 +257,7 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
 <div class="wrap">
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="ابحث عن منتج أو دواء أو مستحضر…" aria-label="بحث في المنتجات">
+    <button class="btn" id="scanBtn" type="button" aria-label="مسح باركود" title="مسح باركود"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></button>
     <button class="btn btn-cart" id="cartBtn" type="button">السلة</button>
   </div>
 
@@ -226,6 +288,7 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
       <span class="pb-t"><b>اطلب علاجك بالصورة</b><i>صوّر العلاج أو الوصفة وأرسلها واتساب</i></span>
     </a>
   </div>
+    <div class="promo" id="promoBar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg><span>صيدليتنا مفتوحة لك ٢٤ ساعة، والتوصيل مجانًا علينا</span></div>
     <div class="strip" id="strip"></div>
 
   <div class="chips" id="chips"></div>
@@ -259,6 +322,10 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
   <p class="intro">متجر صيدليات Blue: منتجات العناية والفيتامينات وعناية الأم والطفل بأسعار الصيدلية. اجمع طلبك في السلة وأرسله على واتساب، والدفع عند الاستلام.</p>
   <p class="caption">أسعار استرشادية تُحدَّث من إدارة الصيدلية. الصور المعنونة «صورة توضيحية» رسوم عامة للقسم وليست صور المنتج الفعلي.</p>
   </section>
+  <p class="caption" style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:16px 0 0">
+    <a href="#" id="footBranch">الفرع والتواصل</a>
+    <a href="#" id="footReturns">سياسة الإرجاع</a>
+  </p>
   <footer>الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.</footer>
 </div>
 
@@ -298,6 +365,23 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
   </div>
   <a class="btn btn-order" id="planOrder" target="_blank" rel="noreferrer" style="display:none">أرسل طلب هذا الشهر عبر واتساب</a>
   <p class="caption" style="margin-top:10px">قائمتك محفوظة على جهازك فقط. الأدوية التي تُصرف بوصفة تُرفق وصفتها على واتساب كالمعتاد ويراجعها الصيدلي قبل الصرف. تُطبَّق الشروط وفق أنظمة هيئة الغذاء والدواء.</p>
+</dialog>
+
+<dialog id="prodDlg" aria-label="بيانات الصنف"><div id="prodBody"></div></dialog>
+<dialog id="ordDlg" aria-label="طلباتي"><div id="ordBody"></div></dialog>
+<dialog id="loyDlg" aria-label="نقاطي"><div id="loyBody"></div></dialog>
+
+<dialog id="scanDlg" aria-label="مسح الباركود">
+  <div class="dhead"><strong>مسح الباركود</strong><button class="mini" id="scanClose" type="button">إغلاق</button></div>
+  <video id="scanVid" playsinline muted></video>
+  <div class="scan-msg" id="scanMsg">وجّه الكاميرا نحو الباركود…</div>
+  <label class="field">أو اكتب رقم الباركود<input class="input" id="scanInput" dir="ltr" inputmode="numeric" placeholder="مثال: 6281007123456"></label>
+  <button class="btn btn-order" id="scanGo" type="button">ابحث بالباركود</button>
+</dialog>
+
+<dialog id="infoDlg" aria-label="معلومات الصيدلية">
+  <div class="dhead"><strong id="infoTitle">معلومات الصيدلية</strong><button class="mini" id="infoClose" type="button">إغلاق</button></div>
+  <div class="info" id="infoBody"></div>
 </dialog>
 
 <script src="data.js"></script>
@@ -409,7 +493,7 @@ function drawChips(){
 
 // ترشيح وترتيب محلي بمحرك البحث ثنائي اللغة (أسماء مستعارة + تطبيع + أخطاء إملائية)
 function scoreLocal(items, q){
-  return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.en, p.sci, p.sciAr, p.detail]), q) }))
+  return items.map(p => ({ p, sc: SEARCHX.scoreRecord(SEARCHX.prepFields([p.title, p.en, p.sci, p.sciAr, p.detail, p.barcode]), q) }))
     .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).map(x => x.p);
 }
 
@@ -418,7 +502,7 @@ function tileImg(p){
   const ph = CAT_IMG[p.cat] || ('img/cat-' + (p.cat || 'skincare') + '.png');
   const real = p.photo && p.photo.indexOf('ph-generic') < 0 && p.photo.indexOf('logo.jpg') < 0;
   const src = real ? p.photo : ph;
-  return `<img class="ph" src="${src}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${ph}';">` + (real ? '' : '<span class="illus">صورة توضيحية</span>');
+  return `<img class="ph" data-open="${p.id}" src="${src}" alt="${p.title}" loading="lazy" onerror="this.onerror=null;this.src='${ph}';">` + (real ? '' : '<span class="illus">صورة توضيحية</span>');
 }
 function tile(p){
   const q = cart[p.id] || 0;
@@ -426,7 +510,7 @@ function tile(p){
     ${tileImg(p)}
     ${p.was ? '<span class="offer">عرض</span>' : ''}
     <div class="tbody">
-      <div class="tt">${p.title}</div>
+      <div class="tt" data-open="${p.id}">${p.title}</div>
       ${p.detail ? `<div class="dt">${p.detail}</div>` : ''}
       <div class="prow"><span class="price">${p.price||''}</span>${p.was ? `<span class="was">${p.was}</span>` : ''}</div>
       ${stkBadge('p:' + p.id)}
@@ -650,10 +734,35 @@ function orderUrl(){
   const out = ['السلام عليكم، أريد الطلب من صيدليات Blue:'];
   L.forEach((l,i) => { const pv = pval(l.p.price); out.push(`${i+1}. ${l.p.title} ×${l.qty}${pv!==null ? ' - ' + money(pv*l.qty) : ''}`); });
   if (!unpriced && L.length) out.push(`الإجمالي التقريبي: ${money(total)}`);
+  const _d = delivInfo(total);
+  if (_d.isDel && _d.charge) out.push(`التوصيل: ${money(_d.charge)}`);
+  if (_d.isDel && !_d.charge) out.push('التوصيل: مجاني');
   if (name.trim()) out.push('الاسم: ' + name.trim());
   if (phone.trim()) out.push('الجوال: ' + phone.trim());
   out.push('طريقة الاستلام: ' + handover);
   return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(out.join('\n'));
+}
+
+function delivInfo(total){
+  const D = (DATA.settings && DATA.settings.delivery) || {};
+  const fee = (D.fee === null || D.fee === undefined || D.fee === '') ? null : +D.fee;
+  const freeOver = (D.freeOver === null || D.freeOver === undefined || D.freeOver === '') ? null : +D.freeOver;
+  const minOrder = (D.minOrder === null || D.minOrder === undefined || D.minOrder === '') ? null : +D.minOrder;
+  const isDel = handover === 'توصيل';
+  const free = (fee === null || fee === 0) || (freeOver !== null && total >= freeOver);
+  const charge = (isDel && !free) ? fee : 0;
+  const belowMin = isDel && minOrder !== null && total < minOrder;
+  return { fee, freeOver, minOrder, eta: D.eta || '', areas: D.areas || [], isDel, free, charge, belowMin };
+}
+function delivLine(total){
+  const d = delivInfo(total);
+  if (!d.isDel) return '';
+  if (d.belowMin) return `<p class="caption" style="color:#B4462F;font-weight:700">أقل قيمة للطلب للتوصيل ${money(d.minOrder)} — كمّل طلبك أو اختر الاستلام من الصيدلية.</p>`;
+  let t = d.charge ? `التوصيل: ${money(d.charge)}` : 'التوصيل: مجاني';
+  if (d.freeOver !== null && !d.free && d.charge) t += ` — مجاني فوق ${money(d.freeOver)}`;
+  if (d.eta) t += ` · ${d.eta}`;
+  const ic = '<svg class="dlv-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="13" height="10" rx="2"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="5.5" cy="18.5" r="1.7"/><circle cx="17.5" cy="18.5" r="1.7"/></svg>';
+  return `<div class="dlv">${ic}<span>${t}</span>${d.areas.length ? `<div class="dt" style="font-size:12px">مناطق التوصيل: ${d.areas.join(' · ')}</div>` : ''}</div>`;
 }
 
 function openCart(){
@@ -668,11 +777,13 @@ function openCart(){
         <div class="stepper"><button type="button" class="step" data-cinc="${l.p.id}">+</button><span class="qty">${l.qty}</span><button type="button" class="step" data-cdec="${l.p.id}">−</button></div>
         <div class="price">${pv!==null ? money(pv*l.qty) : '-'}</div></li>`; }).join('')}</ul>
       <div class="total">${unpriced ? 'الإجمالي يُؤكد على واتساب' : 'الإجمالي التقريبي: ' + money(total)}</div>
+      ${delivLine(total)}
       <label class="field">الاسم (اختياري)<input class="input" id="fName" value="${name}"></label>
       <label class="field">الجوال (اختياري)<input class="input" id="fPhone" dir="ltr" inputmode="tel" value="${phone}"></label>
       <div class="field">طريقة الاستلام
         <div class="chips">${['الاستلام من الصيدلية','توصيل'].map(h => `<button type="button" class="chip ${handover===h?'on':''}" data-h="${h}">${h}</button>`).join('')}</div>
       </div>
+      ${handover === 'توصيل' ? '<p class="promo-inline">🕐 مفتوحين لك ٢٤ ساعة، والتوصيل مجانًا علينا</p>' : ''}
       <a class="btn btn-order" id="orderBtn" target="_blank" rel="noreferrer" href="${orderUrl()}">أرسل الطلب عبر واتساب</a>
       <p class="caption">يفتح واتساب برسالة مجهزة بتفاصيل طلبك لإرسالها للصيدلية.</p>`;
     $('cartBody').querySelectorAll('[data-cinc]').forEach(b => b.onclick = () => { setQty(b.dataset.cinc, (cart[b.dataset.cinc]||0)+1); openCart(); });
@@ -688,7 +799,14 @@ function openCart(){
 $('cartBtn').onclick = openCart;
 const logCart = () => {
   const L = lines();
-  logOrder('cart', { items: L.map(l => ({ id: l.p.id, t: l.p.title, q: l.qty, p: pval(l.p.price) })), total: L.reduce((n, l) => n + (pval(l.p.price) || 0) * l.qty, 0), customer_name: name.trim() || null, customer_phone: phone.trim() || null, handover: handover });
+  const tot = L.reduce((n, l) => n + (pval(l.p.price) || 0) * l.qty, 0);
+  const dlv = delivInfo(tot);
+  const body = { items: L.map(l => ({ id: l.p.id, t: l.p.title, q: l.qty, p: pval(l.p.price) })), total: tot, customer_name: name.trim() || null, customer_phone: phone.trim() || null, handover: handover, kind: 'cart', note: dlv.isDel ? (dlv.charge ? 'توصيل ' + money(dlv.charge) : 'توصيل مجاني') : null };
+  placeOrder(body).then(code => {
+    if (!code) { logOrder('cart', body); return; }
+    saveMyOrder({ code: String(code), phone4: (String(phone).replace(/\D/g, '').slice(-4) || ''), total: body.total, ts: Date.now(), handover: handover });
+    showOrderCode(String(code));
+  }).catch(() => logOrder('cart', body));
 };
 $('barOrder').onclick = () => {
   logCart();
@@ -886,6 +1004,28 @@ function sfdaCk(it){ return SEARCHX.canonKey(it[0] + ' ' + (it[2] || '') + ' ' +
 function renderMoreMenu(){
   MORE_VIEW.cat = null;
   $('moreBody').innerHTML = `
+    <div class="mlist" style="margin-bottom:10px">
+      <button type="button" class="mitem" data-ord="1">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        <span class="mt"><b>طلباتي وتتبع الطلب</b><i>شوف حالة طلبك برقم الطلب</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="mitem" data-loy="1">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>
+        <span class="mt"><b>نقاطي</b><i>نقاط الولاء ورصيد مشترياتك</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="mitem" data-info="branch">
+        <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span class="mt"><b>الفرع والتواصل</b><i>العنوان والمواعيد والاتصال</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="mitem" data-info="returns">
+        <svg viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/></svg>
+        <span class="mt"><b>سياسة الإرجاع والاستبدال</b><i>شروط الإرجاع والاستبدال</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </div>
     <p class="caption">فئات جاهزة للتصفح السريع — أدوية «بدون وصفة» فقط، ولا تظهر أدوية الوصفة هنا إطلاقًا.</p>
     <div class="mlist">` + MORE_CATS.map(c => `<button type="button" class="mitem" data-cat="${c.id}">
       <svg viewBox="0 0 24 24">${c.icon}</svg>
@@ -893,6 +1033,9 @@ function renderMoreMenu(){
       <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
     </button>`).join('') + `</div>`;
   $('moreBody').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => renderMoreCat(b.dataset.cat));
+  $('moreBody').querySelectorAll('[data-info]').forEach(b => b.onclick = () => { moreOpen(false); openInfo(b.dataset.info); });
+  $('moreBody').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { moreOpen(false); openOrders(); });
+  $('moreBody').querySelectorAll('[data-loy]').forEach(b => b.onclick = () => { moreOpen(false); openLoyalty(); });
 }
 async function renderMoreCat(id){
   const cat = MORE_CATS.find(c => c.id === id); if (!cat) return;
@@ -1029,6 +1172,285 @@ $('askFab').onclick = () => $('askDlg').showModal();
   document.addEventListener('touchstart', onTouch);
   window.addEventListener('load', function () { setTimeout(attempt, 800); });
 })();
+</script>
+<script>
+/* ===== بطاقة الصنف + مسح الباركود + معلومات الصيدلية ===== */
+function byBarcode(code){
+  const c = String(code || '').replace(/[^0-9A-Za-z]/g, '');
+  if (!c) return null;
+  return DATA.products.find(p => String(p.barcode || '').replace(/[^0-9A-Za-z]/g, '') === c) || null;
+}
+function prodImg(p){
+  const real = p.photo && p.photo.indexOf('ph-generic') < 0 && p.photo.indexOf('logo.jpg') < 0;
+  return real ? p.photo : (CAT_IMG[p.cat] || ('img/cat-' + (p.cat || 'skincare') + '.png'));
+}
+function openProd(id){
+  const p = getP(id); if (!p) return;
+  $('prodBody').innerHTML = `
+    <div class="pd-top"><strong>بيانات الصنف</strong><button class="mini" id="prodClose" type="button">إغلاق</button></div>
+    <img class="pd-photo" src="${prodImg(p)}" alt="${p.title}" onerror="this.onerror=null;this.src='img/cat-skincare.png'">
+    <div class="pd-body">
+      <div class="pd-title">${p.title}</div>
+      ${p.detail ? `<div class="pd-det">${p.detail}</div>` : ''}
+      <div><span class="pd-price">${p.price || ''}</span>${p.was ? `<span class="pd-was">${p.was}</span>` : ''}</div>
+      ${stkBadge('p:' + p.id)}
+      ${p.barcode ? `<div class="pd-bc">باركود: ${p.barcode}</div>` : ''}
+      <div class="pd-actions" id="pdActions"></div>
+      <div id="pdRev"></div>
+    </div>`;
+  drawPdActions(id);
+  loadReviews(id);
+  $('prodClose').onclick = () => $('prodDlg').close();
+  $('prodDlg').showModal();
+}
+function drawPdActions(id){
+  const p = getP(id), box = $('pdActions'); if (!p || !box) return;
+  const q = cart[p.id] || 0;
+  if (!inStock('p:' + p.id)) {
+    box.innerHTML = '<span class="oos">غير متوفر حاليًا</span><a class="btn" target="_blank" rel="noreferrer" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، أستفسر عن توفر: ' + p.title) + '">اسأل عن التوفر</a>';
+    return;
+  }
+  box.innerHTML = q === 0
+    ? `<button type="button" class="btn btn-add" data-padd="${p.id}">أضف إلى السلة</button>`
+    : `<div class="stepper"><button type="button" class="step" data-pinc="${p.id}">+</button><span class="qty">${q}</span><button type="button" class="step" data-pdec="${p.id}">−</button></div>`;
+  box.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { setQty(b.dataset.padd, 1); drawPdActions(id); });
+  box.querySelectorAll('[data-pinc]').forEach(b => b.onclick = () => { setQty(b.dataset.pinc, (cart[b.dataset.pinc] || 0) + 1); drawPdActions(id); });
+  box.querySelectorAll('[data-pdec]').forEach(b => b.onclick = () => { setQty(b.dataset.pdec, (cart[b.dataset.pdec] || 0) - 1); drawPdActions(id); });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-open]');
+  if (el) { e.preventDefault(); openProd(el.dataset.open); }
+});
+
+/* مسح الباركود */
+const SCAN = { stream: null, timer: null, detector: null };
+function scanStop(){
+  if (SCAN.timer) clearInterval(SCAN.timer);
+  SCAN.timer = null;
+  if (SCAN.stream) SCAN.stream.getTracks().forEach(t => t.stop());
+  SCAN.stream = null;
+  const v = $('scanVid'); if (v) v.srcObject = null;
+}
+async function scanStart(){
+  const msg = $('scanMsg');
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = 'قراءة الباركود بالكاميرا مش مدعومة هنا — اكتب رقم الباركود تحت.';
+    $('scanVid').style.display = 'none';
+    return;
+  }
+  try {
+    SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('scanVid');
+    v.srcObject = SCAN.stream;
+    await v.play();
+    SCAN.detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
+    msg.textContent = 'وجّه الكاميرا نحو الباركود…';
+    SCAN.timer = setInterval(async () => {
+      if (!SCAN.detector || !v.videoWidth) return;
+      try {
+        const codes = await SCAN.detector.detect(v);
+        if (codes && codes.length) scanHit(codes[0].rawValue);
+      } catch (e) {}
+    }, 500);
+  } catch (e) {
+    msg.textContent = 'تعذّر فتح الكاميرا (إذن الكاميرا) — اكتب الباركود تحت.';
+  }
+}
+function scanHit(code){
+  scanStop();
+  const p = byBarcode(code);
+  if (p) { $('scanDlg').close(); openProd(p.id); return; }
+  const clean = String(code).replace(/[^0-9A-Za-z]/g, '');
+  $('scanMsg').innerHTML = 'الباركود <span dir="ltr">' + clean + '</span> مش مسجّل في المتجر. ' +
+    '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استفسار عن منتج باركوده: ' + clean) + '" target="_blank" rel="noreferrer">اسأل الصيدلي عنه</a>';
+}
+$('scanBtn').onclick = () => { $('scanDlg').showModal(); $('scanInput').value = ''; $('scanMsg').textContent = 'وجّه الكاميرا نحو الباركود…'; scanStart(); };
+$('scanClose').onclick = () => { scanStop(); $('scanDlg').close(); };
+$('scanDlg').addEventListener('close', scanStop);
+$('scanGo').onclick = () => { const v = $('scanInput').value.trim(); if (v) scanHit(v); };
+$('scanInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = e.target.value.trim(); if (v) scanHit(v); } });
+$('q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const v = e.target.value.trim();
+  if (/^[0-9]{6,}$/.test(v)) { const p = byBarcode(v); if (p) { e.preventDefault(); openProd(p.id); } }
+});
+
+/* معلومات الصيدلية: الفرع والتواصل + سياسة الإرجاع */
+function openInfo(which){
+  const S = DATA.settings || {}, B = S.branch || {};
+  let html = '';
+  if (which === 'branch') {
+    $('infoTitle').textContent = 'الفرع والتواصل';
+    if (B.name || B.address || B.hours) {
+      html += '<h3>الفرع</h3><p>' + [B.name, B.address, B.hours ? 'المواعيد: ' + B.hours : ''].filter(Boolean).join('<br>') + '</p>';
+      if (B.map) html += '<p><a href="' + B.map + '" target="_blank" rel="noreferrer">افتح الموقع على الخريطة</a></p>';
+    } else {
+      html += '<h3>الفرع</h3><p>مفتوحين ٢٤ ساعة طول الأسبوع.<br>العنوان التفصيلي يُضاف من لوحة التحكم ويظهر هنا تلقائيًا.</p>';
+    }
+    if (B.phone) html += '<p>هاتف: <a href="tel:' + B.phone + '" dir="ltr">' + B.phone + '</a></p>';
+    html += '<h3>واتساب</h3><p><a href="https://wa.me/' + WA + '" target="_blank" rel="noreferrer">كلّمنا على واتساب</a> — للطلبات والاستشارات وصور الوصفات.</p>';
+  } else {
+    $('infoTitle').textContent = 'سياسة الإرجاع والاستبدال';
+    const R = String(S.returns || '').trim();
+    html = R
+      ? R.split('\n').filter(l => l.trim()).map(l => '<p>' + l + '</p>').join('')
+      : '<p>لسه محتاجين نكتب سياسة الإرجاع — كلّمنا على واتساب لأي استرجاع أو استبدال وهنرد عليك.</p>';
+    html += '<p><a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، عندي استفسار عن الإرجاع أو الاستبدال.') + '" target="_blank" rel="noreferrer">راسلنا بخصوص إرجاع أو استبدال</a></p>';
+  }
+  $('infoBody').innerHTML = html;
+  $('infoDlg').showModal();
+}
+$('infoClose').onclick = () => $('infoDlg').close();
+$('footBranch').onclick = e => { e.preventDefault(); openInfo('branch'); };
+$('footReturns').onclick = e => { e.preventDefault(); openInfo('returns'); };
+</script>
+
+<script>
+/* ===== المرحلة ٢: طلباتي وتتبع الطلب + تقييمات + نقاط الولاء ===== */
+var DEVICE = (function(){ try { var d = localStorage.getItem('blue_device'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12); localStorage.setItem('blue_device', d); } return d; } catch(e) { return 'd0'; } })();
+var MYO = 'blue_my_orders';
+function myOrders(){ try { return JSON.parse(localStorage.getItem(MYO) || '[]'); } catch(e) { return []; } }
+function saveMyOrder(o){ try { var a = myOrders().filter(function(x){ return x.code !== o.code; }); a.unshift(o); localStorage.setItem(MYO, JSON.stringify(a.slice(0, 25))); } catch(e) {} }
+var ST = { new:['تم استلام الطلب','بانتظار تأكيد الصيدلية'], preparing:['قيد التجهيز','الصيدلي يجهّز طلبك'], ready:['جاهز','طلبك جاهز للاستلام'], out:['في الطريق','المندوب في طريقه إليك'], done:['تم التسليم','شكرًا لثقتك بنا'], cancelled:['ملغي','تم إلغاء الطلب'] };
+var ST_FLOW = ['new','preparing','ready','out','done'];
+function sbPost(path, body, prefer){
+  return fetch(SB_URL + path, { method:'POST', headers: Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, prefer ? { Prefer: prefer } : {}), body: JSON.stringify(body) });
+}
+function placeOrder(body){
+  return sbPost('/rest/v1/rpc/place_order', { p: body }).then(function(r){ if (!r.ok) throw new Error('rpc'); return r.json(); });
+}
+function fmtDate(ts){ try { return new Date(ts).toLocaleString('ar-EG', { dateStyle:'medium', timeStyle:'short', numberingSystem:'latn' }); } catch(e){ return ''; } }
+function tlHtml(st){
+  if (st === 'cancelled') return '<ul class="tl"><li class="on"><span class="dot"></span><div><div class="t">ملغي</div><div class="s">تم إلغاء الطلب — كلّمنا لو محتاج توضيح</div></div></li></ul>';
+  var i = ST_FLOW.indexOf(st); if (i < 0) i = 0;
+  return '<ul class="tl">' + ST_FLOW.map(function(k, n){
+    return '<li class="' + (n <= i ? 'on' : '') + '"><span class="dot"></span><div><div class="t">' + ST[k][0] + '</div><div class="s">' + ST[k][1] + '</div></div></li>';
+  }).join('') + '</ul>';
+}
+function openOrders(){ renderOrders(); $('ordDlg').showModal(); }
+function renderOrders(){
+  var list = myOrders();
+  var rows = list.map(function(o){
+    return '<div class="od-row"><div><div class="c">' + o.code + '</div><div class="d">' + fmtDate(o.ts) + ' · ' + money(o.total) + '</div></div><button class="mini" type="button" data-trk="' + o.code + '">تتبع</button></div>';
+  }).join('');
+  $('ordBody').innerHTML =
+    '<div class="od-top"><strong>طلباتي</strong><button class="mini" id="ordClose" type="button">إغلاق</button></div>' +
+    '<div class="od-body">' +
+      (list.length ? '<div class="od-h">طلباتك المحفوظة على هذا الجهاز</div>' + rows
+        : '<p class="caption">لسه مفيش طلبات محفوظة على هذا الجهاز — تقدر تتابع أي طلب برقمه وآخر ٤ أرقام من جوالك.</p>') +
+      '<div class="od-h" style="margin-top:14px">متابعة طلب برقمه</div>' +
+      '<label class="field">رقم الطلب<input class="input" id="trkCode" dir="ltr" placeholder="0A2F64" maxlength="8"></label>' +
+      '<label class="field">آخر ٤ أرقام من جوالك<input class="input" id="trkPh" dir="ltr" inputmode="numeric" maxlength="4" placeholder="1234"></label>' +
+      '<button class="btn" id="trkGo" type="button">اعرض حالة الطلب</button>' +
+      '<div id="trkOut"></div>' +
+    '</div>';
+  $('ordClose').onclick = function(){ $('ordDlg').close(); };
+  $('trkGo').onclick = function(){ trackOne($('trkCode').value.trim(), $('trkPh').value.trim()); };
+  Array.prototype.forEach.call($('ordBody').querySelectorAll('[data-trk]'), function(b){
+    b.onclick = function(){ trackOne(b.getAttribute('data-trk'), ''); };
+  });
+}
+function trackOne(code, phone4){
+  var out = $('trkOut'); if (!out) return;
+  code = String(code || '').trim().toUpperCase();
+  if (!code) { out.innerHTML = '<p class="caption">اكتب رقم الطلب الأول.</p>'; return; }
+  var saved = myOrders().filter(function(o){ return String(o.code).toUpperCase() === code; })[0];
+  var p4 = String(phone4 || (saved && saved.phone4) || '').replace(/\D/g, '');
+  if (p4.length !== 4) { out.innerHTML = '<p class="caption">اكتب آخر ٤ أرقام من جوالك عشان نعرض طلبك.</p>'; return; }
+  out.innerHTML = '<p class="caption">جارٍ التحقق…</p>';
+  sbPost('/rest/v1/rpc/order_status', { p_code: code, p_phone4: p4 }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+    var o = rows && rows[0];
+    if (!o) { out.innerHTML = '<p class="caption">مفيش طلب بالرقم ده مع آخر ٤ أرقام دي. راجع الرقم أو كلّمنا على واتساب.</p>'; return; }
+    var items = (o.items || []).map(function(it){ return '<li>' + (it.t || it.n || 'صنف') + ' ×' + (it.q || 1) + (it.p ? ' — ' + money((+it.p) * (it.q || 1)) : '') + '</li>'; }).join('');
+    out.innerHTML = '<div class="od-res">' +
+      '<div class="od-h">الطلب ' + o.code + '</div>' +
+      '<div style="font-size:12px;color:var(--ink2)">' + fmtDate(o.created_at) + (o.handover ? ' · ' + o.handover : '') + '</div>' +
+      tlHtml(o.status) +
+      (items ? '<ul class="cl" style="margin-top:8px">' + items + '</ul>' : '') +
+      (o.total ? '<div class="total">الإجمالي: ' + money(o.total) + '</div>' : '') +
+      '<a class="btn" target="_blank" rel="noreferrer" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('السلام عليكم، استفسار عن الطلب رقم ' + o.code) + '">تواصل بخصوص الطلب</a>' +
+      '</div>';
+  }).catch(function(){ out.innerHTML = '<p class="caption">تعذّر الاتصال. جرّب تاني بعد لحظة.</p>'; });
+}
+function showOrderCode(code){
+  var btn = document.getElementById('orderBtn'); if (!btn) return;
+  var old = document.getElementById('ordCode'); if (old) old.parentNode.removeChild(old);
+  var d = document.createElement('div'); d.id = 'ordCode'; d.className = 'ord-code';
+  d.innerHTML = '<span>رقم طلبك <b>' + code + '</b> — احتفظ بيه لمتابعة الطلب</span><button class="mini" type="button" id="ordCodeBtn">تتبع</button>';
+  btn.parentNode.insertBefore(d, btn.nextSibling);
+  document.getElementById('ordCodeBtn').onclick = function(){ $('cartDlg').close(); openOrders(); setTimeout(function(){ trackOne(code, ''); }, 60); };
+}
+function starStr(n){ n = Math.max(0, Math.min(5, Math.round(+n || 0))); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+function loadReviews(pid){
+  var box = $('pdRev'); if (!box) return;
+  box.innerHTML = '<div class="pd-sec"><div class="pd-sec-t">تقييمات العملاء <span class="d">…</span></div></div>';
+  fetch(SB_URL + '/rest/v1/reviews?select=stars,body,created_at&product_id=eq.' + encodeURIComponent(pid) + '&status=eq.approved&order=created_at.desc&limit=6', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
+    .then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+      rows = rows || [];
+      var avg = rows.length ? rows.reduce(function(n, x){ return n + (+x.stars || 0); }, 0) / rows.length : 0;
+      box.innerHTML = '<div class="pd-sec"><div class="pd-sec-t">تقييمات العملاء' +
+        (rows.length ? ' <span class="stars">' + starStr(avg) + '</span> <span class="d">' + avg.toFixed(1) + ' من ٥ · ' + rows.length + ' تقييم</span>'
+                     : ' <span class="d">لسه مفيش تقييمات — كن أول واحد يقيّم</span>') +
+        '</div>' +
+        rows.map(function(x){ return '<div class="rv"><div class="stars">' + starStr(x.stars) + '</div>' + (x.body ? '<div class="b">' + String(x.body).replace(/</g, '&lt;') + '</div>' : '') + '</div>'; }).join('') +
+        '<button class="mini" id="rvAdd" type="button">أضف تقييمك</button><div id="rvForm"></div></div>';
+      $('rvAdd').onclick = function(){ openReviewForm(pid); };
+    }).catch(function(){ box.innerHTML = ''; });
+}
+function openReviewForm(pid){
+  var f = $('rvForm'); if (!f) return;
+  var pick = 0;
+  f.innerHTML = '<div style="margin-top:10px">' +
+    '<div class="od-h">قيّم الصنف</div>' +
+    '<div class="starpick" id="rvStars">' + [1,2,3,4,5].map(function(n){ return '<b data-n="' + n + '">★</b>'; }).join('') + '</div>' +
+    '<label class="field">ملاحظتك (اختياري)<input class="input" id="rvBody" placeholder="مثال: متوفر دائمًا وسعره مناسب"></label>' +
+    '<button class="btn" id="rvSend" type="button">أرسل التقييم</button>' +
+    '<p class="caption">يظهر التقييم للعملاء بعد مراجعة الصيدلية.</p></div>';
+  var stars = f.querySelectorAll('#rvStars b');
+  Array.prototype.forEach.call(stars, function(b){
+    b.onclick = function(){ pick = +b.getAttribute('data-n'); Array.prototype.forEach.call(stars, function(x){ x.classList.toggle('on', +x.getAttribute('data-n') <= pick); }); };
+  });
+  $('rvSend').onclick = function(){
+    if (!pick) { $('rvSend').textContent = 'اختر عدد النجوم الأول'; return; }
+    var body = { product_id: pid, device: DEVICE, stars: pick, body: (($('rvBody').value) || '').slice(0, 500), status: 'pending' };
+    sbPost('/rest/v1/reviews', body, 'return=minimal').then(function(r){
+      if (!r.ok) throw new Error('rv');
+      f.innerHTML = '<p class="caption" style="color:var(--blue);font-weight:700">تم إرسال تقييمك — هيظهر بعد مراجعة الصيدلية. شكرًا لك!</p>';
+    }).catch(function(){ f.innerHTML = '<p class="caption">تعذّر إرسال التقييم. جرّب تاني.</p>'; });
+  };
+}
+function openLoyalty(){
+  $('loyBody').innerHTML = '<div class="od-top"><strong>نقاطي</strong><button class="mini" id="loyClose" type="button">إغلاق</button></div>' +
+    '<div class="od-body">' +
+      '<p class="caption">اكتب رقم الجوال اللي بتطلب بيه عشان تشوف نقاطك ورصيد مشترياتك.</p>' +
+      '<label class="field">رقم الجوال<input class="input" id="loyPh" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"></label>' +
+      '<button class="btn" id="loyGo" type="button">اعرض نقاطي</button>' +
+      '<div id="loyOut"></div>' +
+      '<p class="caption">كل ريال بتشتري بيه = نقطة، وتقدر تستخدم نقاطك عند الكاشير أو على واتساب.</p>' +
+    '</div>';
+  $('loyClose').onclick = function(){ $('loyDlg').close(); };
+  $('loyGo').onclick = function(){
+    var raw = ($('loyPh').value || '').replace(/[^\d+]/g, '');
+    var out = $('loyOut');
+    if (raw.replace(/\D/g, '').length < 8) { out.innerHTML = '<p class="caption">اكتب رقم جوال صحيح.</p>'; return; }
+    var cands = [raw];
+    var alt = raw.replace(/^\+?966/, '0'); if (cands.indexOf(alt) < 0) cands.push(alt);
+    var alt2 = raw.replace(/^0/, ''); if (cands.indexOf(alt2) < 0) cands.push(alt2);
+    out.innerHTML = '<p class="caption">جارٍ التحقق…</p>';
+    (function next(i){
+      if (i >= cands.length) { out.innerHTML = '<p class="caption">مفيش نقاط على الرقم ده لسه — أول طلب يبدأ يحسبلك نقاط.</p>'; return; }
+      sbPost('/rest/v1/rpc/loyalty_points', { p_phone: cands[i] }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+        var l = rows && rows[0];
+        if (!l) return next(i + 1);
+        out.innerHTML = '<div class="od-res"><div class="loy-big">' + (Math.round(l.points) || 0) + ' <span>نقطة</span></div>' +
+          '<div style="font-size:13px;color:var(--ink2);margin-top:4px">' + (l.orders_count || 0) + ' طلب · إجمالي مشتريات ' + money(l.total_spent) + '</div></div>';
+      }).catch(function(){ out.innerHTML = '<p class="caption">تعذّر الاتصال. جرّب تاني.</p>'; });
+    })(0);
+  };
+  $('loyDlg').showModal();
+}
+if (location.hash === '#orders') { setTimeout(openOrders, 400); }
+if (location.hash === '#loyalty') { setTimeout(openLoyalty, 400); }
 </script>
 <script src="lang.js"></script>
 </body>

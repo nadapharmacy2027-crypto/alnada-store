@@ -44,6 +44,8 @@
     'تسوّق واطلب عبر واتساب': 'Shop and order on WhatsApp',
     'أسعار استرشادية تُحدَّث من إدارة الصيدلية. الصور المعنونة «صورة توضيحية» رسوم عامة للقسم وليست صور المنتج الفعلي.': 'Indicative prices updated by the pharmacy. Images marked "illustrative" are generic category art, not the actual product.',
     'الأسعار بالريال السعودي وقابلة للتحديث من إدارة الصيدلية. آخر مراجعة 28 نوفمبر 2026.': 'Prices in Saudi riyals, updatable by the pharmacy. Last reviewed 28 November 2026.',
+    'صيدليتنا مفتوحة لك ٢٤ ساعة، والتوصيل مجانًا علينا': 'Our pharmacy is open for you 24 hours, and delivery is on us',
+    '🕐 مفتوحين لك ٢٤ ساعة، والتوصيل مجانًا علينا': '🕐 Open for you 24 hours, and delivery is on us',
     'الأقسام': 'Categories',
     'إنهاء الطلب': 'Checkout',
     'استشر الصيدلي': 'Ask the pharmacist',
