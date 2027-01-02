@@ -196,6 +196,10 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
 .od-res { margin-top:12px; padding:12px; border:1px solid var(--hair); border-radius:12px; background:#fff; }
 .loy-big { font-size:34px; font-weight:800; color:var(--blue); line-height:1.2; }
 .loy-big span { font-size:14px; font-weight:700; color:var(--ink2); }
+#drugsDlg { padding: 0; overflow: hidden; max-height: 92vh; }
+#drugsDlg > div { max-height: 92vh; display: flex; flex-direction: column; }
+.dg-body { padding: 12px 14px 18px; overflow: auto; max-height: calc(92vh - 54px); }
+.dg-note { font-size: 12.5px; color: var(--ink2); line-height: 1.8; margin: 0 0 10px; }
 #ordDlg, #loyDlg { padding: 0; overflow: hidden; max-height: 90vh; }
 #ordDlg > div, #loyDlg > div { max-height: 90vh; display: flex; flex-direction: column; }
 #prodDlg { max-height: 92vh; }
@@ -368,6 +372,7 @@ html[dir="ltr"] body { font-family: 'Tajawal', "Segoe UI", Tahoma, sans-serif; }
 </dialog>
 
 <dialog id="prodDlg" aria-label="بيانات الصنف"><div id="prodBody"></div></dialog>
+<dialog id="drugsDlg" aria-label="الأدوية حسب التخصص"><div id="drugsBody"></div></dialog>
 <dialog id="ordDlg" aria-label="طلباتي"><div id="ordBody"></div></dialog>
 <dialog id="loyDlg" aria-label="نقاطي"><div id="loyBody"></div></dialog>
 
@@ -1012,6 +1017,11 @@ function renderMoreMenu(){
         <span class="mt"><b>طلباتي وتتبع الطلب</b><i>شوف حالة طلبك برقم الطلب</i></span>
         <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
+      <button type="button" class="mitem" data-drugs="1">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+        <span class="mt"><b>الأدوية حسب التخصص</b><i>كل الأدوية المسجّلة في الهيئة</i></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
       <button type="button" class="mitem" data-loy="1">
         <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>
         <span class="mt"><b>نقاطي</b><i>نقاط الولاء ورصيد مشترياتك</i></span>
@@ -1038,6 +1048,7 @@ function renderMoreMenu(){
   $('moreBody').querySelectorAll('[data-info]').forEach(b => b.onclick = () => { moreOpen(false); openInfo(b.dataset.info); });
   $('moreBody').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { moreOpen(false); openOrders(); });
   $('moreBody').querySelectorAll('[data-loy]').forEach(b => b.onclick = () => { moreOpen(false); openLoyalty(); });
+  $('moreBody').querySelectorAll('[data-drugs]').forEach(b => b.onclick = () => { moreOpen(false); openDrugGroups(); });
 }
 async function renderMoreCat(id){
   const cat = MORE_CATS.find(c => c.id === id); if (!cat) return;
@@ -1528,7 +1539,44 @@ function openLoyalty(){
   };
   $('loyDlg').showModal();
 }
+/* ===== الأدوية حسب التخصص (كل سجل الهيئة) ===== */
+var DG = null, DG_ITEMS = {};
+function dgBodyEl(){ const d = $('drugsBody'); return d ? d.querySelector('.dg-body') : null; }
+async function openDrugGroups(){
+  $('drugsBody').innerHTML = '<div class="dhead"><strong>الأدوية حسب التخصص</strong><button class="mini" id="drugsClose" type="button">إغلاق</button></div><div class="dg-body"><p class="caption">جارٍ التحميل…</p></div>';
+  $('drugsClose').onclick = () => $('drugsDlg').close();
+  if (!$('drugsDlg').open) $('drugsDlg').showModal();
+  if (!DG) { try { const r = await fetch('data/drugs-groups.json'); DG = r.ok ? await r.json() : []; } catch (e) { DG = []; } }
+  const total = (DG || []).reduce((n, x) => n + x.n, 0);
+  const b = dgBodyEl(); if (!b) return;
+  b.innerHTML = '<p class="dg-note">كل الأدوية المسجّلة في هيئة الغذاء والدواء، مقسّمة حسب التخصص (' + total + ' صنف). الأدوية التي تُصرف بوصفة تظهر للاستعلام فقط وتُطلب عبر واتساب.</p>' +
+    '<div class="mlist">' + (DG || []).map(g => `<button class="mitem" type="button" data-dg="${g.g}"><span class="mt"><b>${g.ar}</b><i>${g.en} · ${g.n} صنف${g.otc ? ' · ' + g.otc + ' بدون وصفة' : ''}</i></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('') + '</div>';
+  b.querySelectorAll('[data-dg]').forEach(x => x.onclick = () => openDrugGroup(x.dataset.dg));
+}
+async function openDrugGroup(g){
+  const meta = (DG || []).find(x => x.g === g) || { g: g, ar: g, en: '' };
+  const b = dgBodyEl(); if (!b) return;
+  b.innerHTML = '<div class="dhead" style="margin-bottom:8px"><button class="mini" id="dgBack" type="button">الأقسام ‹</button><strong>' + meta.ar + '</strong></div><p class="caption">جارٍ تحميل ' + meta.n + ' صنف…</p>';
+  $('dgBack').onclick = openDrugGroups;
+  if (!DG_ITEMS[g]) {
+    try { const r = await fetch('data/dg-' + g + '.json'); DG_ITEMS[g] = r.ok ? await r.json() : []; } catch (e) { DG_ITEMS[g] = []; }
+  }
+  dgRender(g, 60);
+}
+function dgRender(g, shown){
+  const meta = (DG || []).find(x => x.g === g) || { ar: g, en: '' };
+  const all = DG_ITEMS[g] || [];
+  const b = dgBodyEl(); if (!b) return;
+  const part = all.slice(0, shown);
+  b.innerHTML = '<div class="dhead" style="margin-bottom:8px"><button class="mini" id="dgBack" type="button">الأقسام ‹</button><strong>' + meta.ar + ' <span class="dg-count">(' + all.length + ')</span></strong></div>' +
+    '<ul class="drugs">' + part.map(sfdaRow).join('') + '</ul>' +
+    (all.length > shown ? '<button class="btn" id="dgMore" type="button" style="margin-top:10px">اعرض المزيد (' + (all.length - shown) + ')</button>' : '');
+  $('dgBack').onclick = openDrugGroups;
+  if ($('dgMore')) $('dgMore').onclick = () => dgRender(g, shown + 100);
+  b.scrollTop = 0;
+}
 if (location.hash === '#orders') { setTimeout(openOrders, 400); }
+if (location.hash === '#drugs') { setTimeout(openDrugGroups, 400); }
 if (location.hash === '#loyalty') { setTimeout(openLoyalty, 400); }
 </script>
 <script src="lang.js"></script>
