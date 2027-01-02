@@ -1173,6 +1173,7 @@ $('askFab').onclick = () => $('askDlg').showModal();
   window.addEventListener('load', function () { setTimeout(attempt, 800); });
 })();
 </script>
+<script src="zxing.min.js"></script>
 <script>
 /* ===== بطاقة الصنف + مسح الباركود + معلومات الصيدلية ===== */
 function byBarcode(code){
@@ -1223,17 +1224,18 @@ document.addEventListener('click', e => {
 });
 
 /* مسح الباركود */
-const SCAN = { stream: null, timer: null, detector: null };
+const SCAN = { stream: null, timer: null, detector: null, reader: null };
 function scanStop(){
   if (SCAN.timer) clearInterval(SCAN.timer);
   SCAN.timer = null;
+  if (SCAN.reader) { try { SCAN.reader.reset(); } catch(e) {} SCAN.reader = null; }
   if (SCAN.stream) SCAN.stream.getTracks().forEach(t => t.stop());
   SCAN.stream = null;
   const v = $('scanVid'); if (v) v.srcObject = null;
 }
 async function scanStart(){
   const msg = $('scanMsg');
-  if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     msg.textContent = 'قراءة الباركود بالكاميرا مش مدعومة هنا — اكتب رقم الباركود تحت.';
     $('scanVid').style.display = 'none';
     return;
@@ -1241,19 +1243,35 @@ async function scanStart(){
   try {
     SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     const v = $('scanVid');
+    v.style.display = '';
     v.srcObject = SCAN.stream;
     await v.play();
-    SCAN.detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
     msg.textContent = 'وجّه الكاميرا نحو الباركود…';
-    SCAN.timer = setInterval(async () => {
-      if (!SCAN.detector || !v.videoWidth) return;
-      try {
-        const codes = await SCAN.detector.detect(v);
-        if (codes && codes.length) scanHit(codes[0].rawValue);
-      } catch (e) {}
-    }, 500);
+    if ('BarcodeDetector' in window) {
+      SCAN.detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
+      SCAN.timer = setInterval(async () => {
+        if (!SCAN.detector || !v.videoWidth) return;
+        try {
+          const codes = await SCAN.detector.detect(v);
+          if (codes && codes.length) scanHit(codes[0].rawValue);
+        } catch (e) {}
+      }, 500);
+      return;
+    }
+    if (window.ZXing && ZXing.BrowserMultiFormatReader) {
+      const hints = new Map();
+      hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+        ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A,
+        ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39,
+        ZXing.BarcodeFormat.QR_CODE
+      ]);
+      SCAN.reader = new ZXing.BrowserMultiFormatReader(hints, 350);
+      SCAN.reader.decodeFromVideoElement(v, function (res) { if (res) scanHit(res.getText()); });
+      return;
+    }
+    msg.textContent = 'قراءة الباركود بالكاميرا مش مدعومة على الجهاز ده — اكتب رقم الباركود تحت.';
   } catch (e) {
-    msg.textContent = 'تعذّر فتح الكاميرا (إذن الكاميرا) — اكتب الباركود تحت.';
+    msg.textContent = 'محتاجين إذن الكاميرا عشان نمسح الباركود — اسمح بالكاميرا من إعدادات التطبيق أو اكتب الباركود تحت.';
   }
 }
 function scanHit(code){
